@@ -42,7 +42,11 @@ public class InventoryManager : MonoBehaviour
     public int GetFreeSpace(StorageType s) => GetCapacity(s) - GetUsed(s);
     public IReadOnlyList<ItemBatch> Batches => batches;
 
-    public Freshness GetFreshness(ItemBatch b) => PricingService.GetFreshness(GetData(b.type), currentDay - b.dayAdded);
+    public Freshness GetFreshness(ItemBatch b)
+    {
+        var data = GetData(b.type);
+        return data == null ? Freshness.Fresh : PricingService.GetFreshness(data, currentDay - b.dayAdded);
+    }
 
     // Spoiled hariç (satılabilir/yenilebilir) adet
     public int GetCount(ItemType t) =>
@@ -51,12 +55,18 @@ public class InventoryManager : MonoBehaviour
     public int GetSpoiledCount() => batches.Where(b => GetFreshness(b) == Freshness.Spoiled).Sum(b => b.amount);
 
     // ---- Değişiklikler ----
-    public bool TryAdd(ItemType t, int amount)
+    public bool TryAdd(ItemType t, int amount, bool ignoreCapacity = false)
     {
         if (amount <= 0) return false;
-        var s = StorageOf(t);
-        if (GetFreeSpace(s) < amount)
+        if (GetData(t) == null)
         {
+            Debug.LogError($"[Inventory] {t} için ItemData yok. Asset'i oluşturup InventoryManager 'items' listesine ekle.");
+            return false;
+        }
+        var s = StorageOf(t);
+        if (!ignoreCapacity && GetFreeSpace(s) < amount)
+        {
+            Debug.LogWarning($"[Inventory] {s} dolu ({GetUsed(s)}/{GetCapacity(s)}), {amount} {t} eklenemedi.");
             OnStorageFull?.Invoke(s);
             return false;
         }

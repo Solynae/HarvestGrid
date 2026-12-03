@@ -41,7 +41,7 @@ public class DebugPanel : MonoBehaviour
 
         if (GUILayout.Button("Tüm ürünlerden +10"))
             foreach (ItemType t in System.Enum.GetValues(typeof(ItemType)))
-                InventoryManager.Instance?.TryAdd(t, 10);
+                InventoryManager.Instance?.TryAdd(t, 10, ignoreCapacity: true); // debug: kapasiteyi aşabilir
 
         if (GUILayout.Button(fastTime ? "Zaman x1" : "Zaman x5"))
         {
