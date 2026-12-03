@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// Partiler (batch): aynı gün eklenen aynı ürün tek partide tutulur -> "Buğday x12, Fresh".
+[Serializable]
+public class ItemBatch
+{
+    public ItemType type;
+    public int amount;
+    public int dayAdded;
+}
+
+// Gerçek envanter (ilk günden). Silo ve Ambar kapasitesi burada uygulanır.
+public class InventoryManager : MonoBehaviour
+{
+    public static InventoryManager Instance { get; private set; }
+
+    [SerializeField] List<ItemData> items = new List<ItemData>(); // 8 ItemData asset'i
+    [SerializeField] int siloCapacity = 50;
+    [SerializeField] int barnCapacity = 30;
+
+    readonly List<ItemBatch> batches = new List<ItemBatch>();
+    Dictionary<ItemType, ItemData> lookup;
+    int currentDay;
+
+    public event Action OnItemsChanged;                 // HUD / StoragePanel yeniler
+    public event Action<StorageType> OnStorageFull;     // uyarı sesi + toast
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+        lookup = items.Where(i => i != null).ToDictionary(i => i.type);
+    }
+
+    // ---- Sorgular ----
+    public ItemData GetData(ItemType t) => lookup.TryGetValue(t, out var d) ? d : null;
+    public int GetCapacity(StorageType s) => s == StorageType.Silo ? siloCapacity : barnCapacity;
+    public int GetUsed(StorageType s) => batches.Where(b => StorageOf(b.type) == s).Sum(b => b.amount);
+    public int GetFreeSpace(StorageType s) => GetCapacity(s) - GetUsed(s);
+    public IReadOnlyList<ItemBatch> Batches => batches;
+
+    public Freshness GetFreshness(ItemBatch b) => PricingService.GetFreshness(GetData(b.type), currentDay - b.dayAdded);
+
+    // Spoiled hariç (satılabilir/yenilebilir) adet
+    public int GetCount(ItemType t) =>
+        batches.Where(b => b.type == t && GetFreshness(b) != Freshness.Spoiled).Sum(b => b.amount);
+
+    public int GetSpoiledCount() => batches.Where(b => GetFreshness(b) == Freshness.Spoiled).Sum(b => b.amount);
+
+    // ---- Değişiklikler ----
+    public bool TryAdd(ItemType t, int amount)
+    {
+        if (amount <= 0) return false;
+        var s = StorageOf(t);
+        if (GetFreeSpace(s) < amount)
+        {
+            OnStorageFull?.Invoke(s);
+            return false;
+        }
+        var batch = batches.FirstOrDefault(b => b.type == t && b.dayAdded == currentDay);
+        if (batch != null) batch.amount += amount;
+        else batches.Add(new ItemBatch { type = t, amount = amount, dayAdded = currentDay });
+        OnItemsChanged?.Invoke();
+        return true;
+    }
+
+    // FIFO: önce en eski (bozuk olmayan) parti kullanılır.
+    public bool TryRemove(ItemType t, int amount) => TryRemoveFifo(t, amount, out _);
+
+    // Satış için: FIFO çıkarır ve toplam fiyatı döndürür (Aging %60).
+    public bool TryRemoveFifo(ItemType t, int amount, out int totalPrice)
+    {
+        totalPrice = 0;
+        if (amount <= 0 || GetCount(t) < amount) return false;
+        int left = amount;
+        foreach (var b in batches.Where(b => b.type == t && GetFreshness(b) != Freshness.Spoiled)
+                                 .OrderBy(b => b.dayAdded).ToList())
+        {
+            int take = Mathf.Min(left, b.amount);
+            totalPrice += take * PricingService.GetSellPrice(GetData(t), GetFreshness(b));
+            b.amount -= take;
+            left -= take;
+            if (left == 0) break;
+        }
+        batches.RemoveAll(b => b.amount <= 0);
+        OnItemsChanged?.Invoke();
+        return true;
+    }
+
+    // Kompost için: en fazla 'max' bozuk ürün çeker, kaç tane alındığını döndürür.
+    public int TakeSpoiled(int max)
+    {
+        int taken = 0;
+        foreach (var b in batches.Where(b => GetFreshness(b) == Freshness.Spoiled)
+                                 .OrderBy(b => b.dayAdded).ToList())
+        {
+            int take = Mathf.Min(max - taken, b.amount);
+            b.amount -= take;
+            taken += take;
+            if (taken == max) break;
+        }
+        if (taken > 0)
+        {
+            batches.RemoveAll(b => b.amount <= 0);
+            OnItemsChanged?.Invoke();
+        }
+        return taken;
+    }
+
+    // 1. Kişi'nin TimeManager.OnDayStarted'ına bağlanacak. O gelene kadar DebugPanel'den çağrılabilir.
+    public void OnNewDay(int day)
+    {
+        currentDay = day;
+        OnItemsChanged?.Invoke(); // renkler (yeşil/sarı/kahverengi) güncellensin
+    }
+
+    StorageType StorageOf(ItemType t) => GetData(t) != null ? GetData(t).storage : StorageType.Barn;
+
+    // Kayıt (G8'de EconomySaveData'ya taşınacak)
+    public List<ItemBatch> GetSaveData() => batches.Select(b => new ItemBatch { type = b.type, amount = b.amount, dayAdded = b.dayAdded }).ToList();
+    public void LoadSaveData(List<ItemBatch> data, int day)
+    {
+        batches.Clear();
+        if (data != null) batches.AddRange(data);
+        currentDay = day;
+        OnItemsChanged?.Invoke();
+    }
+}
