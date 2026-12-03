@@ -257,7 +257,9 @@ GameObject:
   - component: {fileID: 623124472}
   - component: {fileID: 623124475}
   - component: {fileID: 623124474}
-  - component: {fileID: 623124473}
+  - component: {fileID: 623124478}
+  - component: {fileID: 623124477}
+  - component: {fileID: 623124476}
   m_Layer: 0
   m_Name: P2_Sandbox
   m_TagString: Untagged
@@ -280,18 +282,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &623124473
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 623124471}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a9046290434eaee41b60505d857ac75d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventoryTester
 --- !u!114 &623124474
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -328,6 +318,52 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EconomyManager
   startingCoins: 100
+--- !u!114 &623124476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623124471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39931f647fcfaa341ad853d250e55cf9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DebugPanel
+--- !u!114 &623124477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623124471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea42e247e05e27b4cb74d9eef8b15828, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnlockManager
+  rules:
+  - feature: 0
+    level: 3
+  - feature: 1
+    level: 5
+  - feature: 2
+    level: 8
+--- !u!114 &623124478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623124471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bf229be339545b4c9b9cfa123a0212c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProgressionManager
+  introLevels: 6400000096000000c8000000
+  stepAfterIntro: 100
+  steepAfter10: 1.25
 --- !u!1 &1784813161
 GameObject:
   m_ObjectHideFlags: 0
