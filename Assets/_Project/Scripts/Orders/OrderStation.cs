@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 // Tren istasyonu veya heliped. Tren ve helikopter aynı script, farkı OrderProfile asset'i.
 // Araç hareket etmez: sipariş gelince görünür (+ses), teslim veya süre dolunca kaybolur.
 [RequireComponent(typeof(Collider))]
-public class OrderStation : MonoBehaviour
+public class OrderStation : MonoBehaviour, IInteractable
 {
     [SerializeField] OrderProfile profile;
     [SerializeField] GameObject vehicle; // tren/helikopter modeli (bu objenin çocuğu)
@@ -72,6 +72,19 @@ public class OrderStation : MonoBehaviour
         }
     }
 
+    // ---- IInteractable (InteractionManager çağırır) ----
+    public void OnPrimaryClick() => TryDeliver();
+    public void OnHoverEnter() { } // TODO: vurgulama
+    public void OnHoverExit() { }
+
+    public string GetLabel()
+    {
+        bool open = UnlockManager.Instance != null && UnlockManager.Instance.IsUnlocked(profile.requiredFeature);
+        if (!open) return $"{profile.displayName}: Kilitli";
+        return current != null ? $"{profile.displayName}: {Describe(current)}" : $"{profile.displayName}: Sipariş bekleniyor";
+    }
+
+    // GEÇİCİ: InteractionManager develop'a girince bu metod ve Update'teki çağrısı silinecek.
     void CheckClick()
     {
         if (Mouse.current == null || Camera.main == null) return;
@@ -79,7 +92,7 @@ public class OrderStation : MonoBehaviour
 
         Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.transform.IsChildOf(transform))
-            TryDeliver();
+            OnPrimaryClick();
     }
 
     // GEÇİCİ: RequestBubble gelene kadar siparişi ekranda yazı olarak göster.

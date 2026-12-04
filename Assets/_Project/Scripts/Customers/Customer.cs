@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 // Köylü: başlangıç noktasından tezgâha düz yürür, bekler, alır ya da kızıp gider.
 // Collider gerekli (tıklama için).
 [RequireComponent(typeof(Collider))]
-public class Customer : MonoBehaviour
+public class Customer : MonoBehaviour, IInteractable
 {
     enum State { Walking, Waiting, Leaving }
 
@@ -66,8 +66,19 @@ public class Customer : MonoBehaviour
 
     public void Leave() { if (state != State.Leaving) state = State.Leaving; }
 
-    // GEÇİCİ: 3. Kişi'nin IInteractable/InteractionManager'ı gelince OnPrimaryClick'e taşınır.
-    // Sol tık bu karede basıldıysa fareden ışın atar; ışın bu müşteriye çarparsa satış dener.
+    // ---- IInteractable (InteractionManager çağırır) ----
+    public void OnPrimaryClick()
+    {
+        if (IsWaiting) SalesStand.Instance?.TryServe(this);
+    }
+
+    public void OnHoverEnter() { } // TODO: vurgulama (3. Kişi'nin highlight yöntemi belli olunca)
+    public void OnHoverExit() { }
+
+    public string GetLabel() => $"Müşteri: {WantedItem} x{WantedAmount}";
+
+    // GEÇİCİ: InteractionManager develop'a girince bu metod ve Update'teki çağrısı silinecek,
+    // yoksa bir tıklama iki kez işlenir.
     void CheckClick()
     {
         if (Mouse.current == null || Camera.main == null) return;
@@ -75,7 +86,7 @@ public class Customer : MonoBehaviour
 
         Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.gameObject == gameObject)
-            SalesStand.Instance?.TryServe(this);
+            OnPrimaryClick();
     }
 
     // GEÇİCİ: RequestBubble gelene kadar isteği ekranda yazı olarak göster.
