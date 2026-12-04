@@ -36,6 +36,11 @@ public class BalanceSettings : ScriptableObject
     public ItemType[] customerItems =
         { ItemType.Wheat, ItemType.Corn, ItemType.Carrot, ItemType.Tomato, ItemType.Strawberry, ItemType.Egg, ItemType.Milk };
 
+    [Header("Hava (büyüme çarpanı) – 1. Kişi kullanır")]
+    public float sunnyGrowthMultiplier = 1.0f;
+    public float rainyGrowthMultiplier = 1.5f;
+    public float dryGrowthMultiplier   = 0.7f;
+
     // Resources klasöründen bir kez yüklenir. Asset yoksa varsayılan değerlerle geçici bir tane oluşturur.
     static BalanceSettings instance;
     public static BalanceSettings Instance
