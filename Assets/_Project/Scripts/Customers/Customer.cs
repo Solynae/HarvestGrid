@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // Köylü: başlangıç noktasından tezgâha düz yürür, bekler, alır ya da kızıp gider.
 // Collider gerekli (tıklama için).
@@ -41,6 +42,7 @@ public class Customer : MonoBehaviour
                 break;
             case State.Waiting:
                 patienceLeft -= dt;
+                CheckClick(); // GEÇİCİ: InteractionManager gelince kaldırılacak
                 if (patienceLeft <= 0f)
                 {
                     ReputationManager.Instance?.OnCustomerMissed();
@@ -65,9 +67,15 @@ public class Customer : MonoBehaviour
     public void Leave() { if (state != State.Leaving) state = State.Leaving; }
 
     // GEÇİCİ: 3. Kişi'nin IInteractable/InteractionManager'ı gelince OnPrimaryClick'e taşınır.
-    void OnMouseDown()
+    // Sol tık bu karede basıldıysa fareden ışın atar; ışın bu müşteriye çarparsa satış dener.
+    void CheckClick()
     {
-        if (IsWaiting) SalesStand.Instance?.TryServe(this);
+        if (Mouse.current == null || Camera.main == null) return;
+        if (!Mouse.current.leftButton.wasPressedThisFrame) return;
+
+        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+        if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.gameObject == gameObject)
+            SalesStand.Instance?.TryServe(this);
     }
 
     // GEÇİCİ: RequestBubble gelene kadar isteği ekranda yazı olarak göster.

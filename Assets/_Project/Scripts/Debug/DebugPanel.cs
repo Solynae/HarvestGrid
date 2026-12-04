@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // F1 ile açılır. Sadece Editor ve Development Build'de çalışır; final build'de kendini siler.
 public class DebugPanel : MonoBehaviour
@@ -15,7 +16,8 @@ public class DebugPanel : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F1)) visible = !visible;
+        // Yeni Input System: F1 bu karede basıldıysa paneli aç/kapat
+        if (Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame) visible = !visible;
     }
 
     void OnGUI()
