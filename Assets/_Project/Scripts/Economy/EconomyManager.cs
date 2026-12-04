@@ -36,10 +36,32 @@ public class EconomyManager : MonoBehaviour
         OnCoinsChanged?.Invoke(Coins);
     }
 
-    // Kayıt (G8'de EconomySaveData'ya taşınacak)
-    public void SetCoins(int value)
+    // ---- Kayıt ----
+    // 2. Kişi'nin tüm sistemlerini (coin, envanter, XP/level, itibar) tek veri sınıfında toplar.
+    public EconomySaveData GetSaveData()
     {
-        Coins = Mathf.Max(0, value);
+        var data = new EconomySaveData { coins = Coins };
+
+        if (InventoryManager.Instance != null) data.items = InventoryManager.Instance.GetSaveData();
+        if (ProgressionManager.Instance != null)
+        {
+            data.level = ProgressionManager.Instance.Level;
+            data.xp = ProgressionManager.Instance.XP;
+        }
+        if (ReputationManager.Instance != null) data.reputation = ReputationManager.Instance.Reputation;
+        return data;
+    }
+
+    public void LoadSaveData(EconomySaveData data)
+    {
+        if (data == null) return;
+
+        Coins = Mathf.Max(0, data.coins);
         OnCoinsChanged?.Invoke(Coins);
+
+        InventoryManager.Instance?.LoadSaveData(data.items);
+        ReputationManager.Instance?.Load(data.reputation);
+        ProgressionManager.Instance?.Load(data.level, data.xp);
+        UnlockManager.Instance?.CheckUnlocks(data.level); // tren/heliped level'e göre yeniden açılır
     }
 }

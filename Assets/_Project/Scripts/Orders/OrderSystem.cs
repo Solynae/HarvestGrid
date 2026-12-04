@@ -25,13 +25,29 @@ public class OrderSystem : MonoBehaviour
         var pool = new List<ItemType>(p.possibleItems);
         int count = Mathf.Min(p.differentItems, pool.Count);
 
+        // Kenar durum: siparişin tamamı depoya sığmalı. Her depo için kapasitenin en fazla yarısı istenir.
+        var inv = InventoryManager.Instance;
+        int siloLeft = inv != null ? inv.GetCapacity(StorageType.Silo) / 2 : int.MaxValue;
+        int barnLeft = inv != null ? inv.GetCapacity(StorageType.Barn) / 2 : int.MaxValue;
+
         for (int i = 0; i < count; i++)
         {
             int index = UnityEngine.Random.Range(0, pool.Count);
-            order.items.Add(pool[index]);
-            order.amounts.Add(UnityEngine.Random.Range(p.amountRange.x, p.amountRange.y + 1));
+            ItemType item = pool[index];
             pool.RemoveAt(index); // aynı ürün iki kez gelmesin
+
+            int amount = UnityEngine.Random.Range(p.amountRange.x, p.amountRange.y + 1);
+            bool inSilo = inv != null && inv.GetData(item) != null && inv.GetData(item).storage == StorageType.Silo;
+            int left = inSilo ? siloLeft : barnLeft;
+            amount = Mathf.Min(amount, left);
+            if (amount <= 0) continue; // bu depo için yer kalmadı, bu ürünü atla
+
+            if (inSilo) siloLeft -= amount; else barnLeft -= amount;
+            order.items.Add(item);
+            order.amounts.Add(amount);
         }
+
+        if (order.items.Count == 0) return null; // hiç ürün eklenemediyse sipariş yok
 
         activeOrders.Add(order);
         OnOrdersChanged?.Invoke();

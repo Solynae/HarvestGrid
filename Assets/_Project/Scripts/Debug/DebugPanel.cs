@@ -24,7 +24,7 @@ public class DebugPanel : MonoBehaviour
     {
         if (!visible) return;
 
-        GUILayout.BeginArea(new Rect(10, 10, 220, 320), "DEBUG (F1)", GUI.skin.window);
+        GUILayout.BeginArea(new Rect(10, 10, 220, 400), "DEBUG (F1)", GUI.skin.window);
 
         if (GUILayout.Button("+100 coin"))
             EconomyManager.Instance?.AddCoins(100);
@@ -50,6 +50,10 @@ public class DebugPanel : MonoBehaviour
             TimeManager.Instance?.SetTimeMultiplier(fastTime ? 5f : 1f);
         }
 
+        GUILayout.Space(8);
+        if (GUILayout.Button("Kaydet (P2 test)")) SaveTest();
+        if (GUILayout.Button("Yükle (P2 test)")) LoadTest();
+
         var prog = ProgressionManager.Instance;
         var eco = EconomyManager.Instance;
         GUILayout.Space(8);
@@ -57,6 +61,51 @@ public class DebugPanel : MonoBehaviour
         GUILayout.Label($"XP: {prog?.XP}/{prog?.XPToNext}");
 
         GUILayout.EndArea();
+
+        DrawStorage(); // GEÇİCİ: Zeynep'in StoragePanel'i gelene kadar
+    }
+
+    // Sağ üstte depo listesi: doluluk + her parti (ürün, adet, tazelik)
+    void DrawStorage()
+    {
+        var inv = InventoryManager.Instance;
+        if (inv == null) return;
+
+        GUILayout.BeginArea(new Rect(Screen.width - 240, 10, 230, 400), "DEPO", GUI.skin.window);
+        GUILayout.Label($"Silo: {inv.GetUsed(StorageType.Silo)}/{inv.GetCapacity(StorageType.Silo)}");
+        GUILayout.Label($"Ambar: {inv.GetUsed(StorageType.Barn)}/{inv.GetCapacity(StorageType.Barn)}");
+        GUILayout.Space(6);
+
+        foreach (var b in inv.Batches)
+        {
+            var f = inv.GetFreshness(b);
+            // Tazelik rengi: yeşil / sarı / kahverengi
+            GUI.contentColor = f == Freshness.Fresh ? Color.green
+                             : f == Freshness.Aging ? Color.yellow
+                             : new Color(0.6f, 0.4f, 0.2f);
+            GUILayout.Label($"{b.type} x{b.amount}  ({f}, gün {b.dayAdded})");
+        }
+        GUI.contentColor = Color.white;
+        GUILayout.EndArea();
+    }
+
+    // GEÇİCİ: Zeynep'in SaveSystem'i gelene kadar ekonomi kaydını tek başına JSON olarak dener.
+    string TestPath => System.IO.Path.Combine(Application.persistentDataPath, "p2_economy_test.json");
+
+    void SaveTest()
+    {
+        if (EconomyManager.Instance == null) return;
+        string json = JsonUtility.ToJson(EconomyManager.Instance.GetSaveData(), true);
+        System.IO.File.WriteAllText(TestPath, json);
+        Debug.Log($"[Debug] Kaydedildi: {TestPath}\n{json}");
+    }
+
+    void LoadTest()
+    {
+        if (EconomyManager.Instance == null || !System.IO.File.Exists(TestPath)) { Debug.LogWarning("[Debug] Test kaydı yok."); return; }
+        var data = JsonUtility.FromJson<EconomySaveData>(System.IO.File.ReadAllText(TestPath));
+        EconomyManager.Instance.LoadSaveData(data);
+        Debug.Log("[Debug] Yüklendi.");
     }
 
     void SkipDay()

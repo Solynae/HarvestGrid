@@ -49,6 +49,7 @@ public class OrderStation : MonoBehaviour
     void Arrive()
     {
         current = OrderSystem.Instance.CreateOrder(profile);
+        if (current == null) { cooldownLeft = profile.cooldown; return; } // sipariş oluşmadı, sonra tekrar dene
         if (vehicle != null) vehicle.SetActive(true);
         // TODO: AudioManager.Play(SfxId.TrainWhistle / Helicopter)
         Debug.Log($"[Order] {profile.displayName} geldi: {Describe(current)}");
