@@ -6,11 +6,6 @@ public class ProgressionManager : MonoBehaviour
 {
     public static ProgressionManager Instance { get; private set; }
 
-    [Header("XP eğrisi")]
-    [SerializeField] int[] introLevels = { 100, 150, 200 }; // L1, L2, L3 için gereken XP (kısa giriş)
-    [SerializeField] int stepAfterIntro = 100;               // L4–L10: her level +100
-    [SerializeField] float steepAfter10 = 1.25f;             // L10 sonrası her level x1.25
-
     public int Level { get; private set; } = 1;
     public int XP { get; private set; }                      // bu level içindeki XP
     public int XPToNext => GetRequiredXP(Level);
@@ -26,8 +21,14 @@ public class ProgressionManager : MonoBehaviour
 
     void Start() => OnXPChanged?.Invoke(XP, XPToNext, Level);
 
+    // Gereken XP: L1–L3 sabit liste, L10'a kadar sabit artış, sonrası katlanarak (değerler BalanceSettings'te)
     public int GetRequiredXP(int level)
     {
+        var s = BalanceSettings.Instance;
+        int[] introLevels = s.introLevelXP;
+        int stepAfterIntro = s.xpStepAfterIntro;
+        float steepAfter10 = s.xpGrowthAfter10;
+
         if (level <= introLevels.Length) return introLevels[level - 1];
         int last = introLevels[introLevels.Length - 1];
         if (level <= 10) return last + (level - introLevels.Length) * stepAfterIntro;

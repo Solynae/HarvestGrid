@@ -6,7 +6,6 @@ public class EconomyManager : MonoBehaviour
 {
     public static EconomyManager Instance { get; private set; }
 
-    [SerializeField] int startingCoins = 100;
     public int Coins { get; private set; }
 
     public event Action<int> OnCoinsChanged;
@@ -15,7 +14,7 @@ public class EconomyManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        Coins = startingCoins;
+        Coins = BalanceSettings.Instance.startingCoins;
     }
 
     void Start() => OnCoinsChanged?.Invoke(Coins); // HUD ilk değeri alsın

@@ -7,16 +7,6 @@ public class UnlockManager : MonoBehaviour
 {
     public static UnlockManager Instance { get; private set; }
 
-    [Serializable]
-    public struct UnlockRule { public FeatureId feature; public int level; }
-
-    [SerializeField] List<UnlockRule> rules = new List<UnlockRule>
-    {
-        new UnlockRule { feature = FeatureId.LandExpansion, level = 3 },
-        new UnlockRule { feature = FeatureId.TrainStation,  level = 5 },
-        new UnlockRule { feature = FeatureId.Helipad,       level = 8 },
-    };
-
     readonly HashSet<FeatureId> unlocked = new HashSet<FeatureId>();
 
     public event Action<FeatureId> OnFeatureUnlocked; // istasyon/heliped görünür, toast çıkar
@@ -40,19 +30,26 @@ public class UnlockManager : MonoBehaviour
 
     public bool IsUnlocked(FeatureId f) => unlocked.Contains(f);
 
+    // Hangi özellik kaçıncı levelde açılır (BalanceSettings'ten)
     public int GetRequiredLevel(FeatureId f)
     {
-        foreach (var r in rules) if (r.feature == f) return r.level;
-        return int.MaxValue;
+        var s = BalanceSettings.Instance;
+        switch (f)
+        {
+            case FeatureId.LandExpansion: return s.landExpansionLevel;
+            case FeatureId.TrainStation:  return s.trainStationLevel;
+            case FeatureId.Helipad:       return s.helipadLevel;
+            default:                      return int.MaxValue;
+        }
     }
 
     // Kayıt yüklendikten sonra da çağrılır: level'e göre açık olanları yeniden hesaplar.
     public void CheckUnlocks(int level)
     {
-        foreach (var r in rules)
+        foreach (FeatureId f in Enum.GetValues(typeof(FeatureId)))
         {
-            if (level >= r.level && unlocked.Add(r.feature))
-                OnFeatureUnlocked?.Invoke(r.feature);
+            if (level >= GetRequiredLevel(f) && unlocked.Add(f))
+                OnFeatureUnlocked?.Invoke(f);
         }
     }
 }

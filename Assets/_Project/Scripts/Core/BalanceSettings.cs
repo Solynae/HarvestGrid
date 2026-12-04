@@ -1,0 +1,57 @@
+using UnityEngine;
+
+// Tek ayar dosyası: ürün/ekin verisinde olmayan denge değerleri burada.
+// Asset yeri ve adı sabit: Assets/_Project/Data/Resources/BalanceSettings.asset
+// Kodda erişim: BalanceSettings.Instance.siloCapacity
+[CreateAssetMenu(menuName = "HarvestGrid/Balance Settings", fileName = "BalanceSettings")]
+public class BalanceSettings : ScriptableObject
+{
+    [Header("Ekonomi ve depo")]
+    public int startingCoins = 100;
+    public int siloCapacity = 50;
+    public int barnCapacity = 30;
+    [Range(0f, 1f)] public float agingPriceMultiplier = 0.6f; // Aging ürün fiyatı
+
+    [Header("XP ve level")]
+    public int[] introLevelXP = { 100, 150, 200 }; // L1, L2, L3 (kısa giriş)
+    public int xpStepAfterIntro = 100;             // L4–L10: her level +100
+    public float xpGrowthAfter10 = 1.25f;          // L10 sonrası her level x1.25
+
+    [Header("Kilit açılımları (level)")]
+    public int landExpansionLevel = 3;
+    public int trainStationLevel = 5;
+    public int helipadLevel = 8;
+
+    [Header("İtibar")]
+    public int startReputation = 50;
+    public int reputationOnServe = 2;
+    public int reputationOnMiss = 10;
+    public float spawnMultiplierAtZeroRep = 2f;    // itibar 0: müşteriler 2 kat seyrek
+    public float spawnMultiplierAtFullRep = 0.7f;  // itibar 100: biraz daha sık
+
+    [Header("Müşteriler")]
+    public float customerSpawnInterval = 20f;      // oyun saniyesi
+    public float customerPatience = 60f;
+    public Vector2Int customerAmountRange = new Vector2Int(1, 3);
+    public ItemType[] customerItems =
+        { ItemType.Wheat, ItemType.Corn, ItemType.Carrot, ItemType.Tomato, ItemType.Strawberry, ItemType.Egg, ItemType.Milk };
+
+    // Resources klasöründen bir kez yüklenir. Asset yoksa varsayılan değerlerle geçici bir tane oluşturur.
+    static BalanceSettings instance;
+    public static BalanceSettings Instance
+    {
+        get
+        {
+            if (instance == null)
+            {
+                instance = Resources.Load<BalanceSettings>("BalanceSettings");
+                if (instance == null)
+                {
+                    Debug.LogWarning("[BalanceSettings] Data/Resources/BalanceSettings.asset bulunamadı, varsayılanlar kullanılıyor.");
+                    instance = CreateInstance<BalanceSettings>();
+                }
+            }
+            return instance;
+        }
+    }
+}

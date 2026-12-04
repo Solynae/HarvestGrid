@@ -18,8 +18,6 @@ public class InventoryManager : MonoBehaviour
     public static InventoryManager Instance { get; private set; }
 
     [SerializeField] List<ItemData> items = new List<ItemData>(); // 8 ItemData asset'i
-    [SerializeField] int siloCapacity = 50;
-    [SerializeField] int barnCapacity = 30;
 
     readonly List<ItemBatch> batches = new List<ItemBatch>();
     Dictionary<ItemType, ItemData> lookup;
@@ -39,7 +37,8 @@ public class InventoryManager : MonoBehaviour
 
     // ---- Sorgular ----
     public ItemData GetData(ItemType t) => lookup.TryGetValue(t, out var d) ? d : null;
-    public int GetCapacity(StorageType s) => s == StorageType.Silo ? siloCapacity : barnCapacity;
+    public int GetCapacity(StorageType s) =>
+        s == StorageType.Silo ? BalanceSettings.Instance.siloCapacity : BalanceSettings.Instance.barnCapacity;
     public int GetUsed(StorageType s) => batches.Where(b => StorageOf(b.type) == s).Sum(b => b.amount);
     public int GetFreeSpace(StorageType s) => GetCapacity(s) - GetUsed(s);
     public IReadOnlyList<ItemBatch> Batches => batches;

@@ -6,12 +6,6 @@ public class ReputationManager : MonoBehaviour
 {
     public static ReputationManager Instance { get; private set; }
 
-    [SerializeField] int startReputation = 50;
-    [SerializeField] int gainOnServe = 2;
-    [SerializeField] int lossOnMiss = 10;
-    [SerializeField] float slowestSpawnMultiplier = 2f;   // itibar 0 iken müşteriler 2 kat seyrek
-    [SerializeField] float fastestSpawnMultiplier = 0.7f; // itibar 100 iken biraz daha sık
-
     public int Reputation { get; private set; }
     public event Action<int> OnReputationChanged; // HUD
 
@@ -19,13 +13,13 @@ public class ReputationManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        Reputation = startReputation;
+        Reputation = BalanceSettings.Instance.startReputation;
     }
 
     void Start() => OnReputationChanged?.Invoke(Reputation);
 
-    public void OnCustomerServed() => Add(gainOnServe);
-    public void OnCustomerMissed() => Add(-lossOnMiss);
+    public void OnCustomerServed() => Add(BalanceSettings.Instance.reputationOnServe);
+    public void OnCustomerMissed() => Add(-BalanceSettings.Instance.reputationOnMiss);
 
     public void Add(int amount) // helikopter siparişi ekstra itibar için de kullanılır
     {
@@ -35,7 +29,8 @@ public class ReputationManager : MonoBehaviour
 
     // CustomerSpawner bekleme süresini bununla çarpar.
     public float SpawnIntervalMultiplier =>
-        Mathf.Lerp(slowestSpawnMultiplier, fastestSpawnMultiplier, Reputation / 100f);
+        Mathf.Lerp(BalanceSettings.Instance.spawnMultiplierAtZeroRep,
+                   BalanceSettings.Instance.spawnMultiplierAtFullRep, Reputation / 100f);
 
     public void Load(int value)
     {
