@@ -23,7 +23,9 @@ public class InventoryManager : MonoBehaviour
 
     readonly List<ItemBatch> batches = new List<ItemBatch>();
     Dictionary<ItemType, ItemData> lookup;
-    int currentDay;
+
+    // Gün bilgisi TimeManager'dan okunur (sahnede yoksa 1. gün sayılır).
+    int CurrentDay => TimeManager.Instance != null ? TimeManager.Instance.CurrentDay : 1;
 
     public event Action OnItemsChanged;                 // HUD / StoragePanel yeniler
     public event Action<StorageType> OnStorageFull;     // uyarı sesi + toast
@@ -45,7 +47,7 @@ public class InventoryManager : MonoBehaviour
     public Freshness GetFreshness(ItemBatch b)
     {
         var data = GetData(b.type);
-        return data == null ? Freshness.Fresh : PricingService.GetFreshness(data, currentDay - b.dayAdded);
+        return data == null ? Freshness.Fresh : PricingService.GetFreshness(data, CurrentDay - b.dayAdded);
     }
 
     // Spoiled hariç (satılabilir/yenilebilir) adet
@@ -70,9 +72,9 @@ public class InventoryManager : MonoBehaviour
             OnStorageFull?.Invoke(s);
             return false;
         }
-        var batch = batches.FirstOrDefault(b => b.type == t && b.dayAdded == currentDay);
+        var batch = batches.FirstOrDefault(b => b.type == t && b.dayAdded == CurrentDay);
         if (batch != null) batch.amount += amount;
-        else batches.Add(new ItemBatch { type = t, amount = amount, dayAdded = currentDay });
+        else batches.Add(new ItemBatch { type = t, amount = amount, dayAdded = CurrentDay });
         OnItemsChanged?.Invoke();
         return true;
     }
@@ -120,22 +122,18 @@ public class InventoryManager : MonoBehaviour
         return taken;
     }
 
-    // 1. Kişi'nin TimeManager.OnDayStarted'ına bağlanacak. O gelene kadar DebugPanel'den çağrılabilir.
-    public void OnNewDay(int day)
-    {
-        currentDay = day;
-        OnItemsChanged?.Invoke(); // renkler (yeşil/sarı/kahverengi) güncellensin
-    }
+    // Yeni günde tazelik renkleri (yeşil/sarı/kahverengi) güncellensin diye.
+    // TODO: GameEvents.OnDayStarted gelince ona abone olunacak.
+    public void RefreshDay() => OnItemsChanged?.Invoke();
 
     StorageType StorageOf(ItemType t) => GetData(t) != null ? GetData(t).storage : StorageType.Barn;
 
     // Kayıt (G8'de EconomySaveData'ya taşınacak)
     public List<ItemBatch> GetSaveData() => batches.Select(b => new ItemBatch { type = b.type, amount = b.amount, dayAdded = b.dayAdded }).ToList();
-    public void LoadSaveData(List<ItemBatch> data, int day)
+    public void LoadSaveData(List<ItemBatch> data)
     {
         batches.Clear();
         if (data != null) batches.AddRange(data);
-        currentDay = day;
         OnItemsChanged?.Invoke();
     }
 }

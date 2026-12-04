@@ -449,6 +449,7 @@ GameObject:
   - component: {fileID: 623124476}
   - component: {fileID: 623124480}
   - component: {fileID: 623124479}
+  - component: {fileID: 623124481}
   m_Layer: 0
   m_Name: P2_Sandbox
   m_TagString: Untagged
@@ -592,6 +593,23 @@ MonoBehaviour:
   lossOnMiss: 10
   slowestSpawnMultiplier: 2
   fastestSpawnMultiplier: 0.7
+--- !u!114 &623124481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623124471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 428ac028439c2184d84b14191309f972, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimeManager
+  dayLengthSeconds: 180
+  timeMultiplier: 1
+  maxTimeMultiplier: 10
+  currentDay: 1
+  dayTimer: 0
 --- !u!1 &1239323848
 GameObject:
   m_ObjectHideFlags: 0

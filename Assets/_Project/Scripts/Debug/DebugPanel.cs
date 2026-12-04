@@ -5,7 +5,6 @@ public class DebugPanel : MonoBehaviour
 {
     bool visible;
     bool fastTime;
-    int fallbackDay; // TimeManager gelene kadar kendi gün sayacımız
 
     void Awake()
     {
@@ -46,13 +45,13 @@ public class DebugPanel : MonoBehaviour
         if (GUILayout.Button(fastTime ? "Zaman x1" : "Zaman x5"))
         {
             fastTime = !fastTime;
-            Time.timeScale = fastTime ? 5f : 1f; // TODO: TimeManager zaman çarpanına bağla
+            TimeManager.Instance?.SetTimeMultiplier(fastTime ? 5f : 1f);
         }
 
         var prog = ProgressionManager.Instance;
         var eco = EconomyManager.Instance;
         GUILayout.Space(8);
-        GUILayout.Label($"Coin: {eco?.Coins}  Level: {prog?.Level}");
+        GUILayout.Label($"Gün: {TimeManager.Instance?.CurrentDay}  Coin: {eco?.Coins}  Level: {prog?.Level}");
         GUILayout.Label($"XP: {prog?.XP}/{prog?.XPToNext}");
 
         GUILayout.EndArea();
@@ -60,9 +59,8 @@ public class DebugPanel : MonoBehaviour
 
     void SkipDay()
     {
-        // TODO: TimeManager gelince bunun yerine TimeManager.Instance.SkipDay();
-        fallbackDay++;
-        InventoryManager.Instance?.OnNewDay(fallbackDay);
-        Debug.Log($"[Debug] Gün {fallbackDay}");
+        if (TimeManager.Instance == null) { Debug.LogWarning("[Debug] Sahnede TimeManager yok."); return; }
+        TimeManager.Instance.SkipDay();
+        InventoryManager.Instance?.RefreshDay(); // GEÇİCİ: GameEvents.OnDayStarted gelince kaldırılacak
     }
 }

@@ -33,7 +33,7 @@ public class Customer : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime; // TODO: TimeManager.GameDeltaTime
+        float dt = TimeManager.GameDeltaTime;
         switch (state)
         {
             case State.Walking:

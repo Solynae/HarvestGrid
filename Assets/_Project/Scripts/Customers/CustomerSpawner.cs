@@ -22,7 +22,7 @@ public class CustomerSpawner : MonoBehaviour
 
     void Update()
     {
-        timer -= Time.deltaTime; // TODO: TimeManager.GameDeltaTime
+        timer -= TimeManager.GameDeltaTime;
         if (timer > 0f) return;
 
         float mult = ReputationManager.Instance != null ? ReputationManager.Instance.SpawnIntervalMultiplier : 1f;
