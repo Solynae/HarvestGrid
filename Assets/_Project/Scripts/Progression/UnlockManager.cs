@@ -2,14 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Hangi özellik hangi levelde açılır. Diğerleri IsUnlocked / OnFeatureUnlocked kullanır.
+// Hangi özellik hangi levelde açılır. Diğerleri IsUnlocked / GameEvents.OnFeatureUnlocked kullanır.
 public class UnlockManager : MonoBehaviour
 {
     public static UnlockManager Instance { get; private set; }
 
     readonly HashSet<FeatureId> unlocked = new HashSet<FeatureId>();
 
-    public event Action<FeatureId> OnFeatureUnlocked; // istasyon/heliped görünür, toast çıkar
 
     void Awake()
     {
@@ -17,16 +16,16 @@ public class UnlockManager : MonoBehaviour
         Instance = this;
     }
 
+    void OnEnable()  => GameEvents.OnLevelUp += HandleLevelUp;
+    void OnDisable() => GameEvents.OnLevelUp -= HandleLevelUp;
+
     void Start()
     {
-        ProgressionManager.Instance.OnLevelUp += CheckUnlocks;
-        CheckUnlocks(ProgressionManager.Instance.Level);
+        if (ProgressionManager.Instance != null)
+            CheckUnlocks(ProgressionManager.Instance.Level, showToast: false);
     }
 
-    void OnDestroy()
-    {
-        if (ProgressionManager.Instance != null) ProgressionManager.Instance.OnLevelUp -= CheckUnlocks;
-    }
+    void HandleLevelUp(int level) => CheckUnlocks(level, showToast: true);
 
     public bool IsUnlocked(FeatureId f) => unlocked.Contains(f);
 
@@ -44,12 +43,27 @@ public class UnlockManager : MonoBehaviour
     }
 
     // Kayıt yüklendikten sonra da çağrılır: level'e göre açık olanları yeniden hesaplar.
-    public void CheckUnlocks(int level)
+    // showToast=false: kayıt yüklenirken bildirim yağmuru olmasın.
+    public void CheckUnlocks(int level, bool showToast = false)
     {
         foreach (FeatureId f in Enum.GetValues(typeof(FeatureId)))
         {
             if (level >= GetRequiredLevel(f) && unlocked.Add(f))
-                OnFeatureUnlocked?.Invoke(f);
+            {
+                GameEvents.RaiseFeatureUnlocked(f);
+                if (showToast) GameEvents.RaiseToast(UnlockMessage(f));
+            }
+        }
+    }
+
+    static string UnlockMessage(FeatureId f)
+    {
+        switch (f)
+        {
+            case FeatureId.LandExpansion: return "Yeni araziler satın alınabilir!";
+            case FeatureId.TrainStation:  return "Tren istasyonu açıldı!";
+            case FeatureId.Helipad:       return "Heliped açıldı!";
+            default:                      return $"{f} açıldı!";
         }
     }
 }

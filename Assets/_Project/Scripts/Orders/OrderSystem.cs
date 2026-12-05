@@ -66,7 +66,7 @@ public class OrderSystem : MonoBehaviour
             if (inv.GetCount(order.items[i]) < order.amounts[i])
             {
                 Debug.Log($"[Order] Yeterli {order.items[i]} yok ({inv.GetCount(order.items[i])}/{order.amounts[i]})");
-                // TODO: Toast "Siparişi tamamlamak için ürün eksik"
+                GameEvents.RaiseToast($"Sipariş için yeterli {order.items[i]} yok");
                 return false;
             }
         }
@@ -85,6 +85,7 @@ public class OrderSystem : MonoBehaviour
         if (p.reputationReward > 0) ReputationManager.Instance?.Add(p.reputationReward);
 
         Remove(order);
+        GameEvents.RaiseOrderCompleted();
         return true;
     }
 

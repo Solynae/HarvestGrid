@@ -20,20 +20,16 @@ public class UnlockableBuilding : MonoBehaviour
             lockedLabel.text = $"Kilitli\nLevel {unlocks.GetRequiredLevel(feature)}";
         SetVisible(open);
 
-        if (unlocks != null) unlocks.OnFeatureUnlocked += HandleUnlocked;
     }
 
-    void OnDestroy()
-    {
-        if (UnlockManager.Instance != null) UnlockManager.Instance.OnFeatureUnlocked -= HandleUnlocked;
-    }
+    void OnEnable()  => GameEvents.OnFeatureUnlocked += HandleUnlocked;
+    void OnDisable() => GameEvents.OnFeatureUnlocked -= HandleUnlocked;
 
     void HandleUnlocked(FeatureId f)
     {
         if (f != feature) return;
         SetVisible(true);
         Debug.Log($"[Unlock] {feature} açıldı!");
-        // TODO: ToastNotifier ("Tren istasyonu açıldı!") + AudioManager açılış sesi
     }
 
     void SetVisible(bool open)

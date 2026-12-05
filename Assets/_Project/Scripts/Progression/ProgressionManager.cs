@@ -10,8 +10,6 @@ public class ProgressionManager : MonoBehaviour
     public int XP { get; private set; }                      // bu level içindeki XP
     public int XPToNext => GetRequiredXP(Level);
 
-    public event Action<int, int, int> OnXPChanged;          // (xp, gerekli, level) → HUD
-    public event Action<int> OnLevelUp;                      // (yeni level) → Unlock, Toast
 
     void Awake()
     {
@@ -19,7 +17,7 @@ public class ProgressionManager : MonoBehaviour
         Instance = this;
     }
 
-    void Start() => OnXPChanged?.Invoke(XP, XPToNext, Level);
+    void Start() => GameEvents.RaiseXPChanged(XP, XPToNext);
 
     // Gereken XP: L1–L3 sabit liste, L10'a kadar sabit artış, sonrası katlanarak (değerler BalanceSettings'te)
     public int GetRequiredXP(int level)
@@ -44,9 +42,10 @@ public class ProgressionManager : MonoBehaviour
         {
             XP -= XPToNext;
             Level++;
-            OnLevelUp?.Invoke(Level);
+            GameEvents.RaiseToast($"Level {Level}!"); // önce level bildirimi, sonra açılan özellik
+            GameEvents.RaiseLevelUp(Level);
         }
-        OnXPChanged?.Invoke(XP, XPToNext, Level);
+        GameEvents.RaiseXPChanged(XP, XPToNext);
     }
 
     // Kayıt (G8'de EconomySaveData'ya taşınacak)
@@ -54,6 +53,6 @@ public class ProgressionManager : MonoBehaviour
     {
         Level = Mathf.Max(1, level);
         XP = Mathf.Max(0, xp);
-        OnXPChanged?.Invoke(XP, XPToNext, Level);
+        GameEvents.RaiseXPChanged(XP, XPToNext);
     }
 }
