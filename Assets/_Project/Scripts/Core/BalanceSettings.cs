@@ -41,6 +41,9 @@ public class BalanceSettings : ScriptableObject
     public float rainyGrowthMultiplier = 1.5f;
     public float dryGrowthMultiplier   = 0.7f;
 
+    [Header("Gübre – 1. Kişi kullanır")]
+    public float fertilizerGrowthMultiplier = 2f; // gübrelenmiş parsel bu kat hızlı büyür
+
     // Resources klasöründen bir kez yüklenir. Asset yoksa varsayılan değerlerle geçici bir tane oluşturur.
     static BalanceSettings instance;
     public static BalanceSettings Instance
