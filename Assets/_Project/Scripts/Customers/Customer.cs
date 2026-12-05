@@ -46,6 +46,7 @@ public class Customer : MonoBehaviour, IInteractable
                 if (patienceLeft <= 0f)
                 {
                     ReputationManager.Instance?.OnCustomerMissed();
+                    GameEvents.RaiseCustomerLeft();
                     // TODO: AudioManager.Play(SfxId.AngryCustomer)
                     Leave();
                 }
@@ -65,6 +66,13 @@ public class Customer : MonoBehaviour, IInteractable
     }
 
     public void Leave() { if (state != State.Leaving) state = State.Leaving; }
+
+    // SalesStand satıştan sonra çağırır: olayı yayınlar ve müşteri mutlu ayrılır.
+    public void Served()
+    {
+        GameEvents.RaiseCustomerServed();
+        Leave();
+    }
 
     // ---- IInteractable (InteractionManager çağırır) ----
     public void OnPrimaryClick()

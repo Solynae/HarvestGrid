@@ -19,7 +19,7 @@ public class SalesStand : MonoBehaviour
         if (!inv.TryRemoveFifo(c.WantedItem, c.WantedAmount, out int price))
         {
             Debug.Log($"Yeterli {c.WantedItem} yok ({inv.GetCount(c.WantedItem)}/{c.WantedAmount})");
-            // TODO: ToastNotifier.Show("Depoda yeterli ürün yok")
+            GameEvents.RaiseToast($"Depoda yeterli {c.WantedItem} yok");
             return false;
         }
 
@@ -29,7 +29,7 @@ public class SalesStand : MonoBehaviour
         ReputationManager.Instance?.OnCustomerServed();
         // TODO: AudioManager.Play(SfxId.CashRegister)
 
-        c.Leave();
+        c.Served();
         return true;
     }
 }

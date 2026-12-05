@@ -1,14 +1,13 @@
 using System;
 using UnityEngine;
 
-// Coin tutar. UI sadece OnCoinsChanged'i dinler, coin'i doğrudan değiştirmez.
+// Coin tutar. UI sadece GameEvents.OnCoinsChanged'i dinler, coin'i doğrudan değiştirmez.
 public class EconomyManager : MonoBehaviour
 {
     public static EconomyManager Instance { get; private set; }
 
     public int Coins { get; private set; }
 
-    public event Action<int> OnCoinsChanged;
 
     void Awake()
     {
@@ -17,7 +16,7 @@ public class EconomyManager : MonoBehaviour
         Coins = BalanceSettings.Instance.startingCoins;
     }
 
-    void Start() => OnCoinsChanged?.Invoke(Coins); // HUD ilk değeri alsın
+    void Start() => GameEvents.RaiseCoinsChanged(Coins); // HUD ilk değeri alsın
 
     public bool CanAfford(int amount) => amount >= 0 && Coins >= amount;
 
@@ -25,7 +24,7 @@ public class EconomyManager : MonoBehaviour
     {
         if (!CanAfford(amount)) return false;
         Coins -= amount;
-        OnCoinsChanged?.Invoke(Coins);
+        GameEvents.RaiseCoinsChanged(Coins);
         return true;
     }
 
@@ -33,7 +32,7 @@ public class EconomyManager : MonoBehaviour
     {
         if (amount <= 0) return;
         Coins += amount;
-        OnCoinsChanged?.Invoke(Coins);
+        GameEvents.RaiseCoinsChanged(Coins);
     }
 
     // ---- Kayıt ----
@@ -57,7 +56,7 @@ public class EconomyManager : MonoBehaviour
         if (data == null) return;
 
         Coins = Mathf.Max(0, data.coins);
-        OnCoinsChanged?.Invoke(Coins);
+        GameEvents.RaiseCoinsChanged(Coins);
 
         InventoryManager.Instance?.LoadSaveData(data.items);
         ReputationManager.Instance?.Load(data.reputation);

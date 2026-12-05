@@ -112,6 +112,6 @@ public class DebugPanel : MonoBehaviour
     {
         if (TimeManager.Instance == null) { Debug.LogWarning("[Debug] Sahnede TimeManager yok."); return; }
         TimeManager.Instance.SkipDay();
-        InventoryManager.Instance?.RefreshDay(); // GEÇİCİ: GameEvents.OnDayStarted gelince kaldırılacak
+        InventoryManager.Instance?.RefreshDay(); // Sandbox'ta WeatherSystem yoksa OnDayStarted gelmez, elle yenile
     }
 }

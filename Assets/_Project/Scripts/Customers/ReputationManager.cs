@@ -7,7 +7,6 @@ public class ReputationManager : MonoBehaviour
     public static ReputationManager Instance { get; private set; }
 
     public int Reputation { get; private set; }
-    public event Action<int> OnReputationChanged; // HUD
 
     void Awake()
     {
@@ -16,7 +15,7 @@ public class ReputationManager : MonoBehaviour
         Reputation = BalanceSettings.Instance.startReputation;
     }
 
-    void Start() => OnReputationChanged?.Invoke(Reputation);
+    void Start() => GameEvents.RaiseReputationChanged(Reputation);
 
     public void OnCustomerServed() => Add(BalanceSettings.Instance.reputationOnServe);
     public void OnCustomerMissed() => Add(-BalanceSettings.Instance.reputationOnMiss);
@@ -24,7 +23,7 @@ public class ReputationManager : MonoBehaviour
     public void Add(int amount) // helikopter siparişi ekstra itibar için de kullanılır
     {
         Reputation = Mathf.Clamp(Reputation + amount, 0, 100);
-        OnReputationChanged?.Invoke(Reputation);
+        GameEvents.RaiseReputationChanged(Reputation);
     }
 
     // CustomerSpawner bekleme süresini bununla çarpar.
@@ -35,6 +34,6 @@ public class ReputationManager : MonoBehaviour
     public void Load(int value)
     {
         Reputation = Mathf.Clamp(value, 0, 100);
-        OnReputationChanged?.Invoke(Reputation);
+        GameEvents.RaiseReputationChanged(Reputation);
     }
 }

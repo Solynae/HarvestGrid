@@ -25,8 +25,6 @@ public class InventoryManager : MonoBehaviour
     // Gün bilgisi TimeManager'dan okunur (sahnede yoksa 1. gün sayılır).
     int CurrentDay => TimeManager.Instance != null ? TimeManager.Instance.CurrentDay : 1;
 
-    public event Action OnItemsChanged;                 // HUD / StoragePanel yeniler
-    public event Action<StorageType> OnStorageFull;     // uyarı sesi + toast
 
     void Awake()
     {
@@ -68,13 +66,14 @@ public class InventoryManager : MonoBehaviour
         if (!ignoreCapacity && GetFreeSpace(s) < amount)
         {
             Debug.LogWarning($"[Inventory] {s} dolu ({GetUsed(s)}/{GetCapacity(s)}), {amount} {t} eklenemedi.");
-            OnStorageFull?.Invoke(s);
+            GameEvents.RaiseStorageFull(s);
+            GameEvents.RaiseToast(s == StorageType.Silo ? "Silo dolu!" : "Ambar dolu!");
             return false;
         }
         var batch = batches.FirstOrDefault(b => b.type == t && b.dayAdded == CurrentDay);
         if (batch != null) batch.amount += amount;
         else batches.Add(new ItemBatch { type = t, amount = amount, dayAdded = CurrentDay });
-        OnItemsChanged?.Invoke();
+        GameEvents.RaiseItemsChanged();
         return true;
     }
 
@@ -97,7 +96,7 @@ public class InventoryManager : MonoBehaviour
             if (left == 0) break;
         }
         batches.RemoveAll(b => b.amount <= 0);
-        OnItemsChanged?.Invoke();
+        GameEvents.RaiseItemsChanged();
         return true;
     }
 
@@ -116,14 +115,17 @@ public class InventoryManager : MonoBehaviour
         if (taken > 0)
         {
             batches.RemoveAll(b => b.amount <= 0);
-            OnItemsChanged?.Invoke();
+            GameEvents.RaiseItemsChanged();
         }
         return taken;
     }
 
     // Yeni günde tazelik renkleri (yeşil/sarı/kahverengi) güncellensin diye.
-    // TODO: GameEvents.OnDayStarted gelince ona abone olunacak.
-    public void RefreshDay() => OnItemsChanged?.Invoke();
+    void OnEnable()  => GameEvents.OnDayStarted += HandleDayStarted;
+    void OnDisable() => GameEvents.OnDayStarted -= HandleDayStarted;
+    void HandleDayStarted(WeatherType today, WeatherType tomorrow) => RefreshDay();
+
+    public void RefreshDay() => GameEvents.RaiseItemsChanged();
 
     StorageType StorageOf(ItemType t) => GetData(t) != null ? GetData(t).storage : StorageType.Barn;
 
@@ -133,6 +135,6 @@ public class InventoryManager : MonoBehaviour
     {
         batches.Clear();
         if (data != null) batches.AddRange(data);
-        OnItemsChanged?.Invoke();
+        GameEvents.RaiseItemsChanged();
     }
 }
