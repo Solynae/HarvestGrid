@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6955659463444083508}
   - component: {fileID: 2595955830595046290}
   - component: {fileID: 3774004423246594603}
+  - component: {fileID: 1258701819651462259}
   m_Layer: 0
   m_Name: FarmPlot
   m_TagString: Untagged
@@ -133,3 +134,20 @@ MonoBehaviour:
   growingColor: {r: 0.3, g: 0.55, b: 0.2, a: 1}
   readyColor: {r: 0.95, g: 0.8, b: 0.2, a: 1}
   hoverLighten: 0.3
+--- !u!114 &1258701819651462259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7808779356509391101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d558a8c4edba57d48af9593038685cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CropGrowthFSM
+  crop: {fileID: 0}
+  stage: 0
+  stageTimer: 0
+  isFertilized: 0
+  youngModelScale: 0.6
