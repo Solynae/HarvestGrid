@@ -46,15 +46,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmPlotSpawner
   plotPrefab: {fileID: 3774004423246594603, guid: ce47fc0a04766db44b9ee56aaa03a3cd, type: 3}
   areas:
-  - name: 
+  - name: "ba\u015Flang\u0131\xE7"
     start: {x: 2, y: 2}
     size: {x: 4, y: 3}
     locked: 0
-  - name: 
+  - name: arazi 1
     start: {x: 7, y: 2}
     size: {x: 3, y: 3}
     locked: 1
-  - name: 
+  - name: arazi 2
     start: {x: 2, y: 6}
+    size: {x: 4, y: 3}
+    locked: 1
+  - name: arazi 3
+    start: {x: 7, y: 6}
+    size: {x: 3, y: 3}
+    locked: 1
+  - name: arazi 4
+    start: {x: 2, y: 10}
+    size: {x: 4, y: 3}
+    locked: 1
+  - name: arazi 5
+    start: {x: 7, y: 10}
     size: {x: 3, y: 3}
     locked: 1
