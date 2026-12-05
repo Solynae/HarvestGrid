@@ -4,9 +4,13 @@ using UnityEngine;
 public enum PlotState { Locked, Empty, Plowed, Growing, Ready }
 
 // Tek bir tarla parseli. Grid'de bir hücreye oturur, fareyle tıklanabilir.
-// Bu PR'da sadece durum ve sürme var. Ekim, büyüme ve hasat PR 2'de CropGrowthFSM ile gelecek.
+// Akış: boş parsele tık = sür, TryPlant = ek, büyür (CropGrowthFSM), hazır parsele tık = hasat.
+// Araçlar (tohum, gübre) hotbar'dan seçilir; hotbar TryPlant ve TryFertilize'ı çağırır.
 public class FarmPlot : MonoBehaviour, IInteractable
 {
+    // Bir hasatta envantere eklenen ürün sayısı
+    private const int HarvestAmount = 1;
+
     [Header("Durum (sadece izlemek için)")]
     [SerializeField] private PlotState state = PlotState.Empty;
     [SerializeField] private Vector2Int cell;
@@ -22,14 +26,27 @@ public class FarmPlot : MonoBehaviour, IInteractable
     [Range(0f, 1f)] [SerializeField] private float hoverLighten = 0.3f;
 
     private Renderer rend;
+    private CropGrowthFSM growth;
     private bool isHovered;
 
     public PlotState State => state;
     public Vector2Int Cell => cell;
+    public CropGrowthFSM Growth => growth;
 
     private void Awake()
     {
         rend = GetComponentInChildren<Renderer>();
+
+        growth = GetComponent<CropGrowthFSM>();
+        if (growth != null)
+            growth.OnMatured += HandleCropMatured;
+        else
+            Debug.LogError($"[FarmPlot] {name}: CropGrowthFSM bileşeni yok. FarmPlot prefab'ına ekleyin.");
+    }
+
+    private void OnDestroy()
+    {
+        if (growth != null) growth.OnMatured -= HandleCropMatured;
     }
 
     private void Start()
@@ -61,8 +78,83 @@ public class FarmPlot : MonoBehaviour, IInteractable
         if (state == PlotState.Locked) SetState(PlotState.Empty);
     }
 
+    // ---------- Ekim, gübre, hasat ----------
+
+    // Tohum aracıyla tıklanınca hotbar çağırır (ToolMode.Seed).
+    // Sadece sürülmüş parsele ekilir. Tohum yoksa coin ile alınır (SeedInventory).
+    public bool TryPlant(CropData crop)
+    {
+        if (crop == null || growth == null) return false;
+
+        if (state != PlotState.Plowed)
+        {
+            GameEvents.RaiseToast(state == PlotState.Empty ? "Önce toprağı sür." : "Buraya ekilemez.");
+            return false;
+        }
+
+        // Sandbox sahnesinde SeedInventory yoksa ücretsiz ek
+        if (SeedInventory.Instance != null && !SeedInventory.Instance.TryUseSeed(crop))
+            return false;
+
+        growth.StartGrowing(crop);
+        SetState(PlotState.Growing);
+        AddXP(crop.xpOnPlant);
+        // TODO AudioManager (3. Kişi) gelince: AudioManager.Instance.Play(SfxId.Dig);
+        return true;
+    }
+
+    // Gübre aracıyla tıklanınca hotbar çağırır (ToolMode.Fertilizer).
+    public bool TryFertilize()
+    {
+        if (state != PlotState.Growing)
+        {
+            GameEvents.RaiseToast("Gübre sadece büyüyen ekine verilir.");
+            return false;
+        }
+        return FertilizerTool.TryApply(growth);
+    }
+
+    // Ekin olgunlaşınca CropGrowthFSM haber verir
+    private void HandleCropMatured()
+    {
+        SetState(PlotState.Ready);
+    }
+
+    // Hazır ekini envantere ekler. Depo doluysa ekin parselde bekler.
+    private void TryHarvest()
+    {
+        CropData crop = growth.Crop;
+
+        // Depo doluysa InventoryManager kendisi toast gösterir, ekin parselde kalır
+        if (InventoryManager.Instance != null && !InventoryManager.Instance.TryAdd(crop.itemType, HarvestAmount))
+            return;
+
+        AddXP(crop.xpOnHarvest);
+        growth.Clear();
+        SetState(PlotState.Empty); // hasattan sonra yeniden sürmek gerekir
+        // TODO AudioManager (3. Kişi) gelince: AudioManager.Instance.Play(SfxId.Harvest);
+    }
+
+    private void AddXP(int amount)
+    {
+        if (ProgressionManager.Instance != null) ProgressionManager.Instance.AddXP(amount);
+    }
+
+    // Ekinin oyunda görünen adı (ItemData'dan). Envanter yoksa enum adı.
+    private string GetCropName()
+    {
+        ItemType type = growth.Crop.itemType;
+        if (InventoryManager.Instance != null)
+        {
+            ItemData data = InventoryManager.Instance.GetData(type);
+            if (data != null) return data.displayName;
+        }
+        return type.ToString();
+    }
+
     // ---------- IInteractable ----------
 
+    // Araçsız tıklama (ToolMode.None): sür veya hasat et
     public void OnPrimaryClick()
     {
         switch (state)
@@ -74,9 +166,18 @@ public class FarmPlot : MonoBehaviour, IInteractable
             case PlotState.Empty:
                 // Boş parsele tıklanınca toprak sürülür
                 SetState(PlotState.Plowed);
+                // TODO AudioManager (3. Kişi) gelince: AudioManager.Instance.Play(SfxId.Dig);
                 break;
 
-            // Plowed (ekim), Growing, Ready (hasat) PR 2'de CropGrowthFSM ile eklenecek
+            case PlotState.Plowed:
+                GameEvents.RaiseToast("Ekmek için bir tohum seç.");
+                break;
+
+            case PlotState.Ready:
+                TryHarvest();
+                break;
+
+            // Growing: bir şey olmaz, etiket kalan süreyi gösterir
         }
     }
 
@@ -98,9 +199,11 @@ public class FarmPlot : MonoBehaviour, IInteractable
         {
             case PlotState.Locked:  return "Kilitli arazi";
             case PlotState.Empty:   return "Boş parsel – sürmek için tıkla";
-            case PlotState.Plowed:  return "Sürülmüş toprak";
-            case PlotState.Growing: return "Büyüyor";
-            case PlotState.Ready:   return "Hasada hazır";
+            case PlotState.Plowed:  return "Sürülmüş toprak – tohum seçip tıkla";
+            case PlotState.Growing:
+                string fertilized = growth.IsFertilized ? " (gübreli)" : "";
+                return $"{GetCropName()} büyüyor{fertilized} – {Mathf.CeilToInt(growth.GetRemainingSeconds())} sn";
+            case PlotState.Ready:   return $"{GetCropName()} hasada hazır – tıkla";
             default:                return "";
         }
     }

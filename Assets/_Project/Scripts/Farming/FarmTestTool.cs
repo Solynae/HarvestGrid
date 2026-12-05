@@ -1,0 +1,106 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// GEÇİCİ TEST ARACI – 3. Kişi'nin hotbar'ı ve InteractionManager'ı gelince silinir.
+// Tuşlar: 1–5 tohum (SeedInventory sırası), 6 gübre, 0 araç yok. Sol tık: parsele uygula.
+// Hotbar da aynı şeyi yapacak: araca göre FarmPlot.TryPlant / TryFertilize / OnPrimaryClick.
+public class FarmTestTool : MonoBehaviour
+{
+    [Header("Durum (sadece izlemek için)")]
+    [SerializeField] private ToolMode tool = ToolMode.None;
+    [SerializeField] private CropData selectedCrop;
+
+    [Header("Görünüm")]
+    [Tooltip("Sol üstteki test kutusunun büyütme oranı.")]
+    [Range(1f, 4f)] [SerializeField] private float guiScale = 2f;
+
+    private FarmPlot hoveredPlot;
+
+    private void Update()
+    {
+        if (Keyboard.current == null || Mouse.current == null) return;
+
+        ReadToolKeys();
+        UpdateHover();
+
+        if (Mouse.current.leftButton.wasPressedThisFrame && hoveredPlot != null)
+            UseTool(hoveredPlot);
+    }
+
+    // 1–5 tohum, 6 gübre, 0 araç yok
+    private void ReadToolKeys()
+    {
+        Key[] seedKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5 };
+
+        for (int i = 0; i < seedKeys.Length; i++)
+        {
+            if (Keyboard.current[seedKeys[i]].wasPressedThisFrame && SeedInventory.Instance != null
+                && i < SeedInventory.Instance.Crops.Count)
+            {
+                tool = ToolMode.Seed;
+                selectedCrop = SeedInventory.Instance.Crops[i];
+            }
+        }
+
+        if (Keyboard.current.digit6Key.wasPressedThisFrame) tool = ToolMode.Fertilizer;
+        if (Keyboard.current.digit0Key.wasPressedThisFrame) tool = ToolMode.None;
+    }
+
+    // Farenin altındaki parseli bulur ve hover olaylarını çağırır
+    private void UpdateHover()
+    {
+        if (Camera.main == null) return; // kameranın tag'i "MainCamera" olmalı
+
+        FarmPlot plot = null;
+        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+        if (Physics.Raycast(ray, out RaycastHit hit))
+            plot = hit.collider.GetComponentInParent<FarmPlot>();
+
+        if (plot == hoveredPlot) return;
+
+        if (hoveredPlot != null) hoveredPlot.OnHoverExit();
+        hoveredPlot = plot;
+        if (hoveredPlot != null) hoveredPlot.OnHoverEnter();
+    }
+
+    // Araç parselin durumuna uymuyorsa normal tıklama yapılır
+    // (örnek: tohum seçiliyken hazır parsele tıklamak hasat eder).
+    private void UseTool(FarmPlot plot)
+    {
+        if (tool == ToolMode.Seed && plot.State == PlotState.Plowed)
+            plot.TryPlant(selectedCrop);
+        else if (tool == ToolMode.Fertilizer && plot.State == PlotState.Growing)
+            plot.TryFertilize();
+        else
+            plot.OnPrimaryClick();
+    }
+
+    // Ekranın sol üstünde seçili araç ve parsel etiketi (HUD gelene kadar)
+    private void OnGUI()
+    {
+        string toolText = "Araç yok (0)";
+        if (tool == ToolMode.Seed && selectedCrop != null)
+            toolText = $"Tohum: {selectedCrop.itemType} ({SeedInventory.Instance.GetSeedCount(selectedCrop)} ücretsiz)";
+        else if (tool == ToolMode.Fertilizer)
+            toolText = "Gübre (6)";
+
+        // Coin ve gübre sayısı (sahnede yöneticiler yoksa "-")
+        string coins = EconomyManager.Instance != null ? EconomyManager.Instance.Coins.ToString() : "-";
+        string fertilizer = InventoryManager.Instance != null
+            ? InventoryManager.Instance.GetCount(ItemType.Fertilizer).ToString() : "-";
+
+        string label = hoveredPlot != null ? hoveredPlot.GetLabel() : "";
+
+        // GUI.matrix ile kutu ve yazı 2 kat büyük çizilir
+        Matrix4x4 oldMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(guiScale, guiScale, 1f));
+
+        // Sağ üst köşe: sol üstte DebugPanel (F1) açılıyor, üst üste binmesinler.
+        // Matris büyüttüğü için ekran genişliği de aynı orana bölünür.
+        float boxWidth = 420f;
+        float x = Screen.width / guiScale - boxWidth - 10f;
+        GUI.Box(new Rect(x, 10, boxWidth, 65), $"Coin: {coins}   Gübre: {fertilizer}\n{toolText}\n{label}");
+
+        GUI.matrix = oldMatrix; // diğer GUI çizimleri etkilenmesin
+    }
+}
