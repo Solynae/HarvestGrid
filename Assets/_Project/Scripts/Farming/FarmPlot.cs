@@ -8,9 +8,6 @@ public enum PlotState { Locked, Empty, Plowed, Growing, Ready }
 // Araçlar (tohum, gübre) hotbar'dan seçilir; hotbar TryPlant ve TryFertilize'ı çağırır.
 public class FarmPlot : MonoBehaviour, IInteractable
 {
-    // Bir hasatta envantere eklenen ürün sayısı
-    private const int HarvestAmount = 1;
-
     [Header("Durum (sadece izlemek için)")]
     [SerializeField] private PlotState state = PlotState.Empty;
     [SerializeField] private Vector2Int cell;
@@ -126,7 +123,7 @@ public class FarmPlot : MonoBehaviour, IInteractable
         CropData crop = growth.Crop;
 
         // Depo doluysa InventoryManager kendisi toast gösterir, ekin parselde kalır
-        if (InventoryManager.Instance != null && !InventoryManager.Instance.TryAdd(crop.itemType, HarvestAmount))
+        if (InventoryManager.Instance != null && !InventoryManager.Instance.TryAdd(crop.itemType, BalanceSettings.Instance.harvestAmount))
             return;
 
         AddXP(crop.xpOnHarvest);
