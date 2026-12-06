@@ -82,6 +82,16 @@ public class WeatherSystem : MonoBehaviour
         GameEvents.RaiseDayStarted(today, tomorrow);
     }
 
+    // Kayıt yüklenince havayı geri koyar ve HUD/pano güncellensin diye olayı yayınlar.
+    // firstDayChosen = true: TimeManager'ın ilk günü, kayıtlı havayı rastgele ile ezmesin.
+    public void LoadState(WeatherType savedToday, WeatherType savedTomorrow)
+    {
+        today = savedToday;
+        tomorrow = savedTomorrow;
+        firstDayChosen = true;
+        GameEvents.RaiseDayStarted(today, tomorrow);
+    }
+
     // Üç hava türünden birini eşit olasılıkla seçer
     private WeatherType GetRandomWeather()
     {
