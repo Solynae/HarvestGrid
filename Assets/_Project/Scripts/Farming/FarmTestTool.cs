@@ -15,6 +15,20 @@ public class FarmTestTool : MonoBehaviour
     [Range(1f, 5f)] [SerializeField] private float guiScale = 3f;
 
     private FarmPlot hoveredPlot;
+
+    // Toast'ı 3. Kişi'nin Toast paneli gelene kadar burada gösteririz
+    private string toastText = "";
+    private float toastUntil;
+    private const float ToastSeconds = 3f;
+
+    private void OnEnable()  => GameEvents.OnToast += ShowToast;
+    private void OnDisable() => GameEvents.OnToast -= ShowToast;
+
+    private void ShowToast(string message)
+    {
+        toastText = message;
+        toastUntil = Time.unscaledTime + ToastSeconds; // pause'da da süre işlesin
+    }
     private ProductionBuilding hoveredBuilding; // kümes, ahır, kompost
 
     private void Update()
@@ -110,6 +124,14 @@ public class FarmTestTool : MonoBehaviour
         float boxHeight = 65f;
         float y = Screen.height / guiScale - boxHeight - 10f;
         GUI.Box(new Rect(10f, y, boxWidth, boxHeight), $"Coin: {coins}   Gübre: {fertilizer}\n{toolText}\n{label}");
+
+        // Toast: ekranın alt ortasında son mesaj
+        if (Time.unscaledTime < toastUntil)
+        {
+            float toastWidth = 500f;
+            float toastX = (Screen.width / guiScale - toastWidth) * 0.5f;
+            GUI.Box(new Rect(toastX, Screen.height / guiScale - 120f, toastWidth, 40f), toastText);
+        }
 
         GUI.matrix = oldMatrix; // diğer GUI çizimleri etkilenmesin
     }

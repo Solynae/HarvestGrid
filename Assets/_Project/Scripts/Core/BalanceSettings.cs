@@ -47,6 +47,9 @@ public class BalanceSettings : ScriptableObject
     [Header("Hasat – 1. Kişi kullanır")]
     public int harvestAmount = 1; // bir hasatta envantere eklenen ürün sayısı
 
+    [Header("Arazi genişletme – 1. Kişi kullanır")]
+    public int[] landPrices = { 200, 400, 700, 1100, 1600 }; // 5 kilitli arazi, sırayla açılır (coin)
+
     [Header("Üretim binaları – 1. Kişi kullanır (süreler oyun saniyesi)")]
     public int coopWheatInput = 2;         // kümes: 2 buğday ...
     public int coopEggOutput = 1;          // ... 1 yumurta olur

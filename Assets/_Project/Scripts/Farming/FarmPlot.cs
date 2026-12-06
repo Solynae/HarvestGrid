@@ -149,6 +149,44 @@ public class FarmPlot : MonoBehaviour, IInteractable
         return type.ToString();
     }
 
+    // ---------- Kayıt ----------
+
+    // Parselin durumunu kayıt verisine çevirir
+    public PlotSaveData GetSaveData()
+    {
+        PlotSaveData data = new PlotSaveData { cell = cell, state = state };
+
+        if (growth != null && growth.Crop != null)
+        {
+            data.crop = growth.Crop.itemType;
+            data.stage = growth.Stage;
+            data.stageTimer = growth.StageTimer;
+            data.fertilized = growth.IsFertilized;
+        }
+        return data;
+    }
+
+    // Kayıttan durumu geri yükler. Kilitli parsele dokunulmaz (arazi satın alma kaydı açar).
+    public void LoadSaveData(PlotSaveData data)
+    {
+        if (state == PlotState.Locked || data.state == PlotState.Locked) return;
+
+        growth.Clear(); // eski ekin modelini sil
+
+        bool hasCrop = data.state == PlotState.Growing || data.state == PlotState.Ready;
+        CropData crop = hasCrop && SeedInventory.Instance != null ? SeedInventory.Instance.FindCrop(data.crop) : null;
+
+        if (crop == null)
+        {
+            // Ekin yok ya da ekin asset'i bulunamadı: sürülmüş ya da boş parsel
+            SetState(data.state == PlotState.Plowed ? PlotState.Plowed : PlotState.Empty);
+            return;
+        }
+
+        growth.Restore(crop, data.stage, data.stageTimer, data.fertilized);
+        SetState(growth.Stage == CropStage.Mature ? PlotState.Ready : PlotState.Growing);
+    }
+
     // ---------- IInteractable ----------
 
     // Araçsız tıklama (ToolMode.None): sür veya hasat et
@@ -157,7 +195,11 @@ public class FarmPlot : MonoBehaviour, IInteractable
         switch (state)
         {
             case PlotState.Locked:
-                GameEvents.RaiseToast("Bu arazi kilitli.");
+                // Satın alma kuralları (level, fiyat, sıra) LandExpansionManager'da
+                if (LandExpansionManager.Instance != null)
+                    LandExpansionManager.Instance.OnLockedPlotClicked(this);
+                else
+                    GameEvents.RaiseToast("Bu arazi kilitli.");
                 break;
 
             case PlotState.Empty:
@@ -194,7 +236,9 @@ public class FarmPlot : MonoBehaviour, IInteractable
     {
         switch (state)
         {
-            case PlotState.Locked:  return "Kilitli arazi";
+            case PlotState.Locked:
+                return LandExpansionManager.Instance != null
+                    ? LandExpansionManager.Instance.GetLabel(this) : "Kilitli arazi";
             case PlotState.Empty:   return "Boş parsel – sürmek için tıkla";
             case PlotState.Plowed:  return "Sürülmüş toprak – tohum seçip tıkla";
             case PlotState.Growing:

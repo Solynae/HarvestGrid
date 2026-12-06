@@ -29,6 +29,7 @@ public class CropGrowthFSM : MonoBehaviour
     public CropData Crop => crop;
     public CropStage Stage => stage;
     public bool IsFertilized => isFertilized;
+    public float StageTimer => stageTimer; // kayıt için
     public bool IsGrowing => crop != null && stage != CropStage.Mature;
 
     // Büyüme süresi 3 geçişe (Seed->Sprout->Young->Mature) eşit bölünür.
@@ -67,6 +68,16 @@ public class CropGrowthFSM : MonoBehaviour
     public void ApplyFertilizer()
     {
         isFertilized = true;
+    }
+
+    // Kayıt yüklenince çağrılır: ekini kaydedilen aşamada ve süredeyle geri koyar.
+    // Mature aşamasına konursa OnMatured yayınlanır, FarmPlot parseli Ready yapar.
+    public void Restore(CropData data, CropStage savedStage, float savedTimer, bool fertilized)
+    {
+        crop = data;
+        stageTimer = savedTimer;
+        isFertilized = fertilized;
+        SetStage(savedStage);
     }
 
     // Hasattan sonra parseli temizler
