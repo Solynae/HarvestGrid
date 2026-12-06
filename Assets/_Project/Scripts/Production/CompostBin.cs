@@ -4,6 +4,7 @@ using UnityEngine;
 // Sayılar BalanceSettings'ten okunur.
 public class CompostBin : ProductionBuilding
 {
+    protected override int XpOnStart => BalanceSettings.Instance.compostXP;
     protected override string BuildingName => "Kompost";
     protected override float Seconds => BalanceSettings.Instance.compostSeconds;
     protected override ItemType OutputItem => ItemType.Fertilizer;

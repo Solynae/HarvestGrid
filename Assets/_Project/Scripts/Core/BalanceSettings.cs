@@ -57,6 +57,8 @@ public class BalanceSettings : ScriptableObject
     public int compostSpoiledInput = 3;    // kompost: 3 bozuk ürün ...
     public int compostFertilizerOutput = 1; // ... 1 gübre olur
     public float compostSeconds = 20f;
+    public int animalFeedXP = 5;           // kümes/ahıra girdi koyunca
+    public int compostXP = 5;              // komposta bozuk ürün atınca
 
     // Resources klasöründen bir kez yüklenir. Asset yoksa varsayılan değerlerle geçici bir tane oluşturur.
     static BalanceSettings instance;
