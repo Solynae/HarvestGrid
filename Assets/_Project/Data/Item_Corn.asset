@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: "M\u0131s\u0131r"
   icon: {fileID: 0}
   storage: 0
-  basePrice: 10
-  xpOnSell: 2
+  basePrice: 6
+  xpOnSell: 1
   perishable: 1
-  freshDays: 2
-  agingDays: 2
+  freshDays: 3
+  agingDays: 3

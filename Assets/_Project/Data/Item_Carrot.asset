@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "Havu\xE7"
   icon: {fileID: 0}
   storage: 1
-  basePrice: 10
+  basePrice: 8
   xpOnSell: 2
   perishable: 1
   freshDays: 2
