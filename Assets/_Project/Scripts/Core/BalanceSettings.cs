@@ -44,6 +44,20 @@ public class BalanceSettings : ScriptableObject
     [Header("Gübre – 1. Kişi kullanır")]
     public float fertilizerGrowthMultiplier = 2f; // gübrelenmiş parsel bu kat hızlı büyür
 
+    [Header("Hasat – 1. Kişi kullanır")]
+    public int harvestAmount = 1; // bir hasatta envantere eklenen ürün sayısı
+
+    [Header("Üretim binaları – 1. Kişi kullanır (süreler oyun saniyesi)")]
+    public int coopWheatInput = 2;         // kümes: 2 buğday ...
+    public int coopEggOutput = 1;          // ... 1 yumurta olur
+    public float coopSeconds = 30f;
+    public int barnCornInput = 2;          // ahır: 2 mısır ...
+    public int barnMilkOutput = 1;         // ... 1 süt olur
+    public float barnSeconds = 45f;
+    public int compostSpoiledInput = 3;    // kompost: 3 bozuk ürün ...
+    public int compostFertilizerOutput = 1; // ... 1 gübre olur
+    public float compostSeconds = 20f;
+
     // Resources klasöründen bir kez yüklenir. Asset yoksa varsayılan değerlerle geçici bir tane oluşturur.
     static BalanceSettings instance;
     public static BalanceSettings Instance
