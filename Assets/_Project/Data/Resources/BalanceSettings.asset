@@ -36,6 +36,7 @@ MonoBehaviour:
   dryGrowthMultiplier: 0.7
   fertilizerGrowthMultiplier: 2
   harvestAmount: 1
+  landPrices: c800000090010000bc0200004c04000040060000
   coopWheatInput: 2
   coopEggOutput: 1
   coopSeconds: 30
@@ -45,3 +46,5 @@ MonoBehaviour:
   compostSpoiledInput: 3
   compostFertilizerOutput: 1
   compostSeconds: 20
+  animalFeedXP: 5
+  compostXP: 5
