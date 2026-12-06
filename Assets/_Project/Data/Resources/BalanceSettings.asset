@@ -31,3 +31,17 @@ MonoBehaviour:
   customerPatience: 60
   customerAmountRange: {x: 1, y: 3}
   customerItems: 00000000010000000200000003000000040000000500000006000000
+  sunnyGrowthMultiplier: 1
+  rainyGrowthMultiplier: 1.5
+  dryGrowthMultiplier: 0.7
+  fertilizerGrowthMultiplier: 2
+  harvestAmount: 1
+  coopWheatInput: 2
+  coopEggOutput: 1
+  coopSeconds: 30
+  barnCornInput: 2
+  barnMilkOutput: 1
+  barnSeconds: 45
+  compostSpoiledInput: 3
+  compostFertilizerOutput: 1
+  compostSeconds: 20
