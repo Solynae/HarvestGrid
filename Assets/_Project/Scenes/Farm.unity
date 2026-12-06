@@ -914,6 +914,7 @@ GameObject:
   m_Component:
   - component: {fileID: 491603739}
   - component: {fileID: 491603740}
+  - component: {fileID: 491603741}
   m_Layer: 0
   m_Name: ChickenCoop
   m_TagString: Untagged
@@ -951,6 +952,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridBlock
   cell: {x: 13, y: 6}
   size: {x: 2, y: 2}
+--- !u!114 &491603741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 491603738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e869e650926e854384a369c47090613, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChickenCoop
+  state: 0
+  remainingSeconds: 0
+  idleColor: {r: 0.65, g: 0.65, b: 0.65, a: 1}
+  workingColor: {r: 0.4, g: 0.6, b: 0.9, a: 1}
+  readyColor: {r: 0.95, g: 0.8, b: 0.2, a: 1}
 --- !u!1 &534305917
 GameObject:
   m_ObjectHideFlags: 0
@@ -961,6 +979,7 @@ GameObject:
   m_Component:
   - component: {fileID: 534305918}
   - component: {fileID: 534305919}
+  - component: {fileID: 534305920}
   m_Layer: 0
   m_Name: CompostBin
   m_TagString: Untagged
@@ -998,6 +1017,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridBlock
   cell: {x: 20, y: 6}
   size: {x: 1, y: 1}
+--- !u!114 &534305920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534305917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dee5aaff411fe1c48a166765bcc44212, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CompostBin
+  state: 0
+  remainingSeconds: 0
+  idleColor: {r: 0.65, g: 0.65, b: 0.65, a: 1}
+  workingColor: {r: 0.4, g: 0.6, b: 0.9, a: 1}
+  readyColor: {r: 0.95, g: 0.8, b: 0.2, a: 1}
 --- !u!1 &613925277
 GameObject:
   m_ObjectHideFlags: 0
@@ -2578,6 +2614,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1947375934}
   - component: {fileID: 1947375935}
+  - component: {fileID: 1947375936}
   m_Layer: 0
   m_Name: CowBarn
   m_TagString: Untagged
@@ -2615,6 +2652,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridBlock
   cell: {x: 16, y: 6}
   size: {x: 3, y: 2}
+--- !u!114 &1947375936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1947375933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a0618e0dde03e54d9d45c8fd134ebfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CowBarn
+  state: 0
+  remainingSeconds: 0
+  idleColor: {r: 0.65, g: 0.65, b: 0.65, a: 1}
+  workingColor: {r: 0.4, g: 0.6, b: 0.9, a: 1}
+  readyColor: {r: 0.95, g: 0.8, b: 0.2, a: 1}
 --- !u!1 &2001797671
 GameObject:
   m_ObjectHideFlags: 0
