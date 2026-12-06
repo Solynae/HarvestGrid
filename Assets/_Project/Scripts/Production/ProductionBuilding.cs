@@ -29,6 +29,7 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     protected abstract string InputText { get; }          // etiket için: "2 buğday"
     protected abstract bool TryTakeInput();               // girdiyi envanterden alır
     protected virtual SfxId ReadySound => SfxId.None;     // üretim bitince çalacak ses
+    protected virtual int XpOnStart => 0;                 // üretim başlatınca verilen XP
 
     private void Awake()
     {
@@ -54,6 +55,9 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
         remainingSeconds = Seconds;
         state = ProductionState.Working;
         UpdateVisual();
+
+        if (ProgressionManager.Instance != null && XpOnStart > 0)
+            ProgressionManager.Instance.AddXP(XpOnStart);
     }
 
     private void FinishProduction()
