@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: "G\xFCbre"
   icon: {fileID: 0}
   storage: 1
-  basePrice: 10
-  xpOnSell: 2
+  basePrice: 5
+  xpOnSell: 1
   perishable: 0
   freshDays: 2
   agingDays: 2

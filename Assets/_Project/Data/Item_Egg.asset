@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Yumurta
   icon: {fileID: 0}
   storage: 1
-  basePrice: 10
-  xpOnSell: 2
+  basePrice: 14
+  xpOnSell: 3
   perishable: 1
-  freshDays: 2
+  freshDays: 1
   agingDays: 2
