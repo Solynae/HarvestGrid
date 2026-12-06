@@ -1,6 +1,7 @@
 // Ahır: mısır -> süt. Tüm sayılar BalanceSettings'ten okunur.
 public class CowBarn : ProductionBuilding
 {
+    protected override int XpOnStart => BalanceSettings.Instance.animalFeedXP;
     protected override string BuildingName => "Ahır";
     protected override float Seconds => BalanceSettings.Instance.barnSeconds;
     protected override ItemType OutputItem => ItemType.Milk;
