@@ -19,6 +19,9 @@ MonoBehaviour:
   amountRange: {x: 5, y: 10}
   timeLimit: 360
   cooldown: 60
+  travelDuration: 3
+  arriveFrom: {x: -17, y: 0, z: 0}
+  leaveTo: {x: 11, y: 0, z: 0}
   coinMultiplier: 1.5
   xpReward: 30
   reputationReward: 0
