@@ -45,6 +45,37 @@ public class SeedInventory : MonoBehaviour
         return seeds.TryGetValue(crop, out int count) ? count : 0;
     }
 
+    // ItemType'tan CropData'yı bulur (kayıt yüklerken kullanılır)
+    public CropData FindCrop(ItemType type)
+    {
+        foreach (CropData crop in crops)
+        {
+            if (crop != null && crop.itemType == type) return crop;
+        }
+        return null;
+    }
+
+    // Kayıt: kalan ücretsiz tohumlar
+    public System.Collections.Generic.List<SeedSaveData> GetSaveData()
+    {
+        var list = new System.Collections.Generic.List<SeedSaveData>();
+        foreach (CropData crop in crops)
+        {
+            if (crop != null) list.Add(new SeedSaveData { crop = crop.itemType, count = GetSeedCount(crop) });
+        }
+        return list;
+    }
+
+    public void LoadSaveData(System.Collections.Generic.List<SeedSaveData> data)
+    {
+        if (data == null) return;
+        foreach (SeedSaveData entry in data)
+        {
+            CropData crop = FindCrop(entry.crop);
+            if (crop != null) seeds[crop] = entry.count;
+        }
+    }
+
     // Bir ekim için tohum kullanır: önce ücretsiz tohum, yoksa coin ile satın alır.
     // Ekim yapılamıyorsa false döner ve toast gösterir.
     public bool TryUseSeed(CropData crop)
