@@ -7,6 +7,9 @@ public class DebugPanel : MonoBehaviour
     bool visible;
     bool fastTime;
 
+    [Tooltip("Paneller bu kat büyük çizilir (2K/4K ekranda okunur olsun).")]
+    [Range(1f, 4f)] [SerializeField] float guiScale = 2f;
+
     void Awake()
     {
 #if !(UNITY_EDITOR || DEVELOPMENT_BUILD)
@@ -23,6 +26,10 @@ public class DebugPanel : MonoBehaviour
     void OnGUI()
     {
         if (!visible) return;
+
+        // GUI.matrix ile tüm paneller büyük çizilir; işimiz bitince eski haline döner
+        Matrix4x4 oldMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(guiScale, guiScale, 1f));
 
         GUILayout.BeginArea(new Rect(10, 10, 220, 400), "DEBUG (F1)", GUI.skin.window);
 
@@ -63,6 +70,8 @@ public class DebugPanel : MonoBehaviour
         GUILayout.EndArea();
 
         DrawStorage(); // GEÇİCİ: Zeynep'in StoragePanel'i gelene kadar
+
+        GUI.matrix = oldMatrix;
     }
 
     // Sağ üstte depo listesi: doluluk + her parti (ürün, adet, tazelik)
@@ -71,7 +80,7 @@ public class DebugPanel : MonoBehaviour
         var inv = InventoryManager.Instance;
         if (inv == null) return;
 
-        GUILayout.BeginArea(new Rect(Screen.width - 240, 10, 230, 400), "DEPO", GUI.skin.window);
+        GUILayout.BeginArea(new Rect(Screen.width / guiScale - 240, 10, 230, 400), "DEPO", GUI.skin.window);
         GUILayout.Label($"Silo: {inv.GetUsed(StorageType.Silo)}/{inv.GetCapacity(StorageType.Silo)}");
         GUILayout.Label($"Ambar: {inv.GetUsed(StorageType.Barn)}/{inv.GetCapacity(StorageType.Barn)}");
         GUILayout.Space(6);
