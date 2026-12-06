@@ -1,6 +1,7 @@
 // Kümes: buğday -> yumurta. Tüm sayılar BalanceSettings'ten okunur.
 public class ChickenCoop : ProductionBuilding
 {
+    protected override int XpOnStart => BalanceSettings.Instance.animalFeedXP;
     protected override string BuildingName => "Kümes";
     protected override float Seconds => BalanceSettings.Instance.coopSeconds;
     protected override ItemType OutputItem => ItemType.Egg;
