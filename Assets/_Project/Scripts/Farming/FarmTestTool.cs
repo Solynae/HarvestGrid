@@ -12,9 +12,10 @@ public class FarmTestTool : MonoBehaviour
 
     [Header("Görünüm")]
     [Tooltip("Sol üstteki test kutusunun büyütme oranı.")]
-    [Range(1f, 4f)] [SerializeField] private float guiScale = 2f;
+    [Range(1f, 5f)] [SerializeField] private float guiScale = 3f;
 
     private FarmPlot hoveredPlot;
+    private ProductionBuilding hoveredBuilding; // kümes, ahır, kompost
 
     private void Update()
     {
@@ -23,8 +24,11 @@ public class FarmTestTool : MonoBehaviour
         ReadToolKeys();
         UpdateHover();
 
-        if (Mouse.current.leftButton.wasPressedThisFrame && hoveredPlot != null)
-            UseTool(hoveredPlot);
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            if (hoveredPlot != null) UseTool(hoveredPlot);
+            else if (hoveredBuilding != null) hoveredBuilding.OnPrimaryClick();
+        }
     }
 
     // 1–5 tohum, 6 gübre, 0 araç yok
@@ -46,15 +50,19 @@ public class FarmTestTool : MonoBehaviour
         if (Keyboard.current.digit0Key.wasPressedThisFrame) tool = ToolMode.None;
     }
 
-    // Farenin altındaki parseli bulur ve hover olaylarını çağırır
+    // Farenin altındaki parseli veya üretim binasını bulur ve hover olaylarını çağırır
     private void UpdateHover()
     {
         if (Camera.main == null) return; // kameranın tag'i "MainCamera" olmalı
 
         FarmPlot plot = null;
+        hoveredBuilding = null;
         Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit))
+        {
             plot = hit.collider.GetComponentInParent<FarmPlot>();
+            hoveredBuilding = hit.collider.GetComponentInParent<ProductionBuilding>();
+        }
 
         if (plot == hoveredPlot) return;
 
@@ -89,17 +97,19 @@ public class FarmTestTool : MonoBehaviour
         string fertilizer = InventoryManager.Instance != null
             ? InventoryManager.Instance.GetCount(ItemType.Fertilizer).ToString() : "-";
 
-        string label = hoveredPlot != null ? hoveredPlot.GetLabel() : "";
+        string label = hoveredPlot != null ? hoveredPlot.GetLabel()
+                     : hoveredBuilding != null ? hoveredBuilding.GetLabel() : "";
 
         // GUI.matrix ile kutu ve yazı 2 kat büyük çizilir
         Matrix4x4 oldMatrix = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(new Vector3(guiScale, guiScale, 1f));
 
-        // Sağ üst köşe: sol üstte DebugPanel (F1) açılıyor, üst üste binmesinler.
-        // Matris büyüttüğü için ekran genişliği de aynı orana bölünür.
+        // Sol alt köşe: sol üstte DebugPanel (F1), sağ üstte DEPO paneli var, üst üste binmesinler.
+        // Matris büyüttüğü için ekran ölçüleri de aynı orana bölünür.
         float boxWidth = 420f;
-        float x = Screen.width / guiScale - boxWidth - 10f;
-        GUI.Box(new Rect(x, 10, boxWidth, 65), $"Coin: {coins}   Gübre: {fertilizer}\n{toolText}\n{label}");
+        float boxHeight = 65f;
+        float y = Screen.height / guiScale - boxHeight - 10f;
+        GUI.Box(new Rect(10f, y, boxWidth, boxHeight), $"Coin: {coins}   Gübre: {fertilizer}\n{toolText}\n{label}");
 
         GUI.matrix = oldMatrix; // diğer GUI çizimleri etkilenmesin
     }
