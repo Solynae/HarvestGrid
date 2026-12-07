@@ -1,3 +1,10 @@
+### P1 Audio (`Assets/_Project/Audio/P1/`)
+Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma eklendi).
+- `sfx_dig.wav` — "Shovel_dirt.wav" (#353907) by dr19 (https://freesound.org/people/dr19/sounds/353907/) — License: CC0
+- `sfx_harvest.wav` — "leaves.WAV" (#461800) by m.selassie (https://freesound.org/people/m.selassie/sounds/461800/) — License: CC0
+- `sfx_chicken_cluck.wav` — "Chicken clucking" (#456803) by Breviceps (https://freesound.org/people/Breviceps/sounds/456803/) — License: CC0
+- `sfx_cow_moo.wav` — "COW_MOO" (#867553) by calebmills99 (https://freesound.org/people/calebmills99/sounds/867553/) — License: CC0
+
 ### P2 Audio (`Assets/_Project/Audio/P2/`)
 - `sfx_cash_register.ogg` — Freesound Sound #223343 by jalastram (https://freesound.org/people/jalastram/sounds/223343/) — License: CC0
 - `sfx_storage_full.wav` — "Error" (#653813) by EilasSFX (https://freesound.org/people/EilasSFX/sounds/653813/) — License: CC0
