@@ -27,7 +27,7 @@ public class SalesStand : MonoBehaviour
         var data = inv.GetData(c.WantedItem);
         ProgressionManager.Instance?.AddXP((data != null ? data.xpOnSell : 2) * c.WantedAmount);
         ReputationManager.Instance?.OnCustomerServed();
-        // TODO: AudioManager.Play(SfxId.CashRegister)
+        if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.CashRegister);
 
         c.Served();
         return true;

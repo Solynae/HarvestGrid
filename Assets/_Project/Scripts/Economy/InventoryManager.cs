@@ -67,6 +67,7 @@ public class InventoryManager : MonoBehaviour
         {
             Debug.LogWarning($"[Inventory] {s} dolu ({GetUsed(s)}/{GetCapacity(s)}), {amount} {t} eklenemedi.");
             GameEvents.RaiseStorageFull(s);
+            if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.StorageFull);
             GameEvents.RaiseToast(s == StorageType.Silo ? "Silo dolu!" : "Ambar dolu!");
             return false;
         }

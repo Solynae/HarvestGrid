@@ -17,6 +17,9 @@ public class OrderProfile : ScriptableObject
     public float timeLimit = 360f;    // tren: 2 gün, helikopter: kısa (acil)
     public float cooldown = 60f;      // teslim/iptal sonrası yeni siparişe kadar bekleme
 
+    [Header("Ses")]
+    public SfxId arriveSound = SfxId.TrainArrive; // helikopter asset'inde HelicopterArrive seç
+
     [Header("Araç hareketi (sadece görsel)")]
     public float travelDuration = 3f;                    // geliş/gidiş süresi (oyun saniyesi)
     public Vector3 arriveFrom = new Vector3(-17f, 0f, 0f); // araç bekleme yerine göre nereden gelir

@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Köylü: başlangıç noktasından tezgâha düz yürür, bekler, alır ya da kızıp gider.
 // Collider gerekli (tıklama için).
@@ -42,12 +41,11 @@ public class Customer : MonoBehaviour, IInteractable
                 break;
             case State.Waiting:
                 patienceLeft -= dt;
-                CheckClick(); // GEÇİCİ: InteractionManager gelince kaldırılacak
                 if (patienceLeft <= 0f)
                 {
                     ReputationManager.Instance?.OnCustomerMissed();
                     GameEvents.RaiseCustomerLeft();
-                    // TODO: AudioManager.Play(SfxId.AngryCustomer)
+                    if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.AngryCustomer);
                     Leave();
                 }
                 break;
@@ -84,25 +82,4 @@ public class Customer : MonoBehaviour, IInteractable
     public void OnHoverExit() { }
 
     public string GetLabel() => $"Müşteri: {WantedItem} x{WantedAmount}";
-
-    // GEÇİCİ: InteractionManager develop'a girince bu metod ve Update'teki çağrısı silinecek,
-    // yoksa bir tıklama iki kez işlenir.
-    void CheckClick()
-    {
-        if (Mouse.current == null || Camera.main == null) return;
-        if (!Mouse.current.leftButton.wasPressedThisFrame) return;
-
-        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
-        if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.gameObject == gameObject)
-            OnPrimaryClick();
-    }
-
-    // GEÇİCİ: RequestBubble gelene kadar isteği ekranda yazı olarak göster.
-    void OnGUI()
-    {
-        if (state == State.Leaving || Camera.main == null) return;
-        Vector3 p = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 2f);
-        if (p.z < 0) return;
-        GUI.Label(new Rect(p.x - 50, Screen.height - p.y, 120, 20), $"{WantedItem} x{WantedAmount} ({Patience01:P0})");
-    }
 }
