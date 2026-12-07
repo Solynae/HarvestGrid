@@ -69,33 +69,7 @@ public class DebugPanel : MonoBehaviour
 
         GUILayout.EndArea();
 
-        DrawStorage(); // GEÇİCİ: Zeynep'in StoragePanel'i gelene kadar
-
         GUI.matrix = oldMatrix;
-    }
-
-    // Sağ üstte depo listesi: doluluk + her parti (ürün, adet, tazelik)
-    void DrawStorage()
-    {
-        var inv = InventoryManager.Instance;
-        if (inv == null) return;
-
-        GUILayout.BeginArea(new Rect(Screen.width / guiScale - 240, 10, 230, 400), "DEPO", GUI.skin.window);
-        GUILayout.Label($"Silo: {inv.GetUsed(StorageType.Silo)}/{inv.GetCapacity(StorageType.Silo)}");
-        GUILayout.Label($"Ambar: {inv.GetUsed(StorageType.Barn)}/{inv.GetCapacity(StorageType.Barn)}");
-        GUILayout.Space(6);
-
-        foreach (var b in inv.Batches)
-        {
-            var f = inv.GetFreshness(b);
-            // Tazelik rengi: yeşil / sarı / kahverengi
-            GUI.contentColor = f == Freshness.Fresh ? Color.green
-                             : f == Freshness.Aging ? Color.yellow
-                             : new Color(0.6f, 0.4f, 0.2f);
-            GUILayout.Label($"{b.type} x{b.amount}  ({f}, gün {b.dayAdded})");
-        }
-        GUI.contentColor = Color.white;
-        GUILayout.EndArea();
     }
 
     // GEÇİCİ: Zeynep'in SaveSystem'i gelene kadar ekonomi kaydını tek başına JSON olarak dener.

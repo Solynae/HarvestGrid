@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 // Tren istasyonu veya heliped. Tren ve helikopter aynı script, farkı OrderProfile asset'i.
 // Akış: bekle (cooldown) → araç gelir → sipariş açılır → teslim/süre dolar → araç gider → bekle
@@ -57,7 +56,6 @@ public class OrderStation : MonoBehaviour, IInteractable
                     StartLeaving();
                     break;
                 }
-                CheckClick(); // GEÇİCİ: InteractionManager gelince OnPrimaryClick olacak
                 break;
 
             case State.Leaving:
@@ -87,7 +85,7 @@ public class OrderStation : MonoBehaviour, IInteractable
             vehicle.transform.localPosition = restPos + profile.arriveFrom;
             vehicle.SetActive(true);
         }
-        // TODO: AudioManager.Play(SfxId.TrainArrive / SfxId.HelicopterArrive)
+        if (AudioManager.Instance != null) AudioManager.Instance.Play(profile.arriveSound);
     }
 
     void OnArrived()
@@ -121,7 +119,7 @@ public class OrderStation : MonoBehaviour, IInteractable
         if (state == State.Waiting && current != null && OrderSystem.Instance.TryDeliver(current))
         {
             Debug.Log($"[Order] {profile.displayName} siparişi teslim edildi.");
-            // TODO: AudioManager.Play(SfxId.OrderComplete)
+            if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.OrderComplete);
             StartLeaving();
         }
     }
@@ -136,27 +134,6 @@ public class OrderStation : MonoBehaviour, IInteractable
         bool open = UnlockManager.Instance != null && UnlockManager.Instance.IsUnlocked(profile.requiredFeature);
         if (!open) return $"{profile.displayName}: Kilitli";
         return current != null ? $"{profile.displayName}: {Describe(current)}" : $"{profile.displayName}: Sipariş bekleniyor";
-    }
-
-    // GEÇİCİ: InteractionManager develop'a girince bu metod ve Update'teki çağrısı silinecek.
-    void CheckClick()
-    {
-        if (Mouse.current == null || Camera.main == null) return;
-        if (!Mouse.current.leftButton.wasPressedThisFrame) return;
-
-        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
-        if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.transform.IsChildOf(transform))
-            OnPrimaryClick();
-    }
-
-    // GEÇİCİ: RequestBubble gelene kadar siparişi ekranda yazı olarak göster.
-    void OnGUI()
-    {
-        if (current == null || Camera.main == null) return;
-        Vector3 p = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 3f);
-        if (p.z < 0) return;
-        GUI.Label(new Rect(p.x - 80, Screen.height - p.y, 220, 40),
-                  $"{profile.displayName}: {Describe(current)} ({current.TimeLeft01:P0})");
     }
 
     static string Describe(Order o)
