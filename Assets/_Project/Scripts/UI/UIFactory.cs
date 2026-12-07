@@ -1,0 +1,142 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+// 3. Kişi – UI yardımcıları.
+// Arayüzü Unity editöründe elle kurmak yerine koddan oluşturuyoruz.
+// Bu sınıf tekrar eden işleri (panel, yazı, buton oluşturma) tek yerde toplar.
+// Hepsi "static": nesne oluşturmadan UIFactory.CreateText(...) diye çağrılır.
+public static class UIFactory
+{
+    // Ortak renkler: tüm paneller aynı görünsün diye tek yerde
+    public static readonly Color PanelColor = new Color(0.10f, 0.14f, 0.10f, 0.85f);
+    public static readonly Color ButtonColor = new Color(0.27f, 0.42f, 0.22f, 1f);
+    public static readonly Color ButtonSelectedColor = new Color(0.85f, 0.62f, 0.18f, 1f);
+    public static readonly Color FreshColor = new Color(0.42f, 0.83f, 0.42f);
+    public static readonly Color AgingColor = new Color(0.90f, 0.78f, 0.29f);
+    public static readonly Color SpoiledColor = new Color(0.60f, 0.42f, 0.24f);
+
+    // Boş bir UI nesnesi (RectTransform'lu) oluşturur ve parent'ın altına koyar
+    public static RectTransform CreateRect(string name, Transform parent)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        return (RectTransform)go.transform;
+    }
+
+    // Bir nesneyi ekranda konumlandırır.
+    // anchor: ekranın hangi noktasına bağlı (0,0 sol alt, 0.5,1 üst orta, 1,1 sağ üst)
+    // pivot: nesnenin kendi hangi noktası o konuma gelsin
+    public static void Place(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
+    {
+        rt.anchorMin = anchor;
+        rt.anchorMax = anchor;
+        rt.pivot = pivot;
+        rt.anchoredPosition = position;
+        rt.sizeDelta = size;
+    }
+
+    // Nesneyi parent'ını tamamen kaplayacak şekilde gerer
+    public static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+    }
+
+    // Arka planı renkli dikdörtgen panel
+    public static Image CreatePanel(string name, Transform parent, Color color)
+    {
+        RectTransform rt = CreateRect(name, parent);
+        Image image = rt.gameObject.AddComponent<Image>();
+        image.color = color;
+        return image;
+    }
+
+    // Yazı (TextMeshPro). raycastTarget = false: yazı fare tıklamasını engellemesin
+    public static TextMeshProUGUI CreateText(string name, Transform parent, string text, float fontSize,
+        TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+    {
+        RectTransform rt = CreateRect(name, parent);
+        TextMeshProUGUI tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        tmp.text = text;
+        tmp.fontSize = fontSize;
+        tmp.alignment = alignment;
+        tmp.color = Color.white;
+        tmp.raycastTarget = false;
+        return tmp;
+    }
+
+    // Üzerinde yazı olan buton. Tıklanınca onClick çalışır ve buton sesi çalar.
+    public static Button CreateButton(string name, Transform parent, string label, float fontSize, UnityAction onClick)
+    {
+        Image image = CreatePanel(name, parent, ButtonColor);
+        Button button = image.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+
+        TextMeshProUGUI text = CreateText("Label", image.transform, label, fontSize);
+        Stretch(text.rectTransform);
+
+        button.onClick.AddListener(onClick);
+        button.onClick.AddListener(PlayClickSound);
+        return button;
+    }
+
+    public static void SetButtonLabel(Button button, string label)
+    {
+        GetLabelText(button).text = label;
+    }
+
+    // Butonun içindeki yazı nesnesi (yazısı sonradan değişecek butonlar için)
+    public static TextMeshProUGUI GetLabelText(Button button)
+    {
+        return button.GetComponentInChildren<TextMeshProUGUI>();
+    }
+
+    // Seçili butonu turuncu, diğerlerini yeşil gösterir
+    public static void SetButtonSelected(Button button, bool selected)
+    {
+        button.targetGraphic.color = selected ? ButtonSelectedColor : ButtonColor;
+    }
+
+    // İçindekileri alt alta dizen düzen (menü butonları için)
+    public static void AddVerticalLayout(GameObject target, float spacing, int padding)
+    {
+        VerticalLayoutGroup layout = target.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = spacing;
+        layout.padding = new RectOffset(padding, padding, padding, padding);
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = true;
+        layout.childControlHeight = false;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+    }
+
+    // Ürünün oyunda görünen adı (ItemData'dan). Veri yoksa enum adı.
+    public static string ItemName(ItemType type)
+    {
+        if (InventoryManager.Instance != null)
+        {
+            ItemData data = InventoryManager.Instance.GetData(type);
+            if (data != null && !string.IsNullOrEmpty(data.displayName)) return data.displayName;
+        }
+        return type.ToString();
+    }
+
+    public static string WeatherName(WeatherType weather)
+    {
+        switch (weather)
+        {
+            case WeatherType.Rainy: return "Yağmurlu";
+            case WeatherType.Dry:   return "Kurak";
+            default:                return "Güneşli";
+        }
+    }
+
+    private static void PlayClickSound()
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.ButtonClick);
+    }
+}
