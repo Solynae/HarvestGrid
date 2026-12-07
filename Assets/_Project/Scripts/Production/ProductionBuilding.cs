@@ -66,7 +66,9 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
         state = ProductionState.Ready;
         UpdateVisual();
         GameEvents.RaiseToast($"{BuildingName}: {GetItemName(OutputItem)} hazır!");
-        // TODO AudioManager (3. Kişi) gelince: AudioManager.Instance.Play(ReadySound);
+        // Kompostun sesi yok (SfxId.None). Sandbox'ta AudioManager olmayabilir.
+        if (AudioManager.Instance != null && ReadySound != SfxId.None)
+            AudioManager.Instance.Play(ReadySound);
     }
 
     // Çıktıyı envantere ekler. Depo doluysa InventoryManager toast gösterir, çıktı binada kalır.

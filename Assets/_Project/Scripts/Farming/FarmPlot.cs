@@ -96,7 +96,7 @@ public class FarmPlot : MonoBehaviour, IInteractable
         growth.StartGrowing(crop);
         SetState(PlotState.Growing);
         AddXP(crop.xpOnPlant);
-        // TODO AudioManager (3. Kişi) gelince: AudioManager.Instance.Play(SfxId.Dig);
+        PlaySound(SfxId.Dig);
         return true;
     }
 
@@ -129,7 +129,13 @@ public class FarmPlot : MonoBehaviour, IInteractable
         AddXP(crop.xpOnHarvest);
         growth.Clear();
         SetState(PlotState.Empty); // hasattan sonra yeniden sürmek gerekir
-        // TODO AudioManager (3. Kişi) gelince: AudioManager.Instance.Play(SfxId.Harvest);
+        PlaySound(SfxId.Harvest);
+    }
+
+    // Sandbox sahnesinde AudioManager olmayabilir
+    private void PlaySound(SfxId id)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.Play(id);
     }
 
     private void AddXP(int amount)
@@ -205,7 +211,7 @@ public class FarmPlot : MonoBehaviour, IInteractable
             case PlotState.Empty:
                 // Boş parsele tıklanınca toprak sürülür
                 SetState(PlotState.Plowed);
-                // TODO AudioManager (3. Kişi) gelince: AudioManager.Instance.Play(SfxId.Dig);
+                PlaySound(SfxId.Dig);
                 break;
 
             case PlotState.Plowed:
