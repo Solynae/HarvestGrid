@@ -30,6 +30,7 @@ public class UIRoot : MonoBehaviour
         }
         Instance = this;
 
+        RemoveStaleChildren();
         CreateCanvas();
         CreateEventSystemIfMissing();
     }
@@ -37,6 +38,19 @@ public class UIRoot : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+    }
+
+    // Güvenlik: prefab yanlışlıkla Play modundayken kaydedilirse, kodun oluşturduğu
+    // Canvas ve EventSystem prefab'ın içinde kalır ve ekranda iki kopya görünür.
+    // Bu yüzden başlarken eski kopyaları siliyoruz; arayüzü her zaman kod yeniden kurar.
+    private void RemoveStaleChildren()
+    {
+        for (int i = transform.childCount - 1; i >= 0; i--)
+        {
+            GameObject child = transform.GetChild(i).gameObject;
+            if (child.name == "UI_Canvas" || child.name == "EventSystem")
+                DestroyImmediate(child);
+        }
     }
 
     private void CreateCanvas()

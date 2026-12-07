@@ -35,6 +35,8 @@ public class CameraController : MonoBehaviour
     [Header("Harita sınırları (zemindeki X ve Z)")]
     [SerializeField] private Vector2 minBounds = new Vector2(0f, 0f);
     [SerializeField] private Vector2 maxBounds = new Vector2(24f, 24f);
+    [Tooltip("Zoom büyüdükçe sınırlar bu oranda içeri çekilir, böylece ekranın kenarında haritanın dışı görünmez. 0 = kapalı.")]
+    [SerializeField] private float boundsMarginPerZoom = 0.7f;
 
     private Camera cam;
     private Vector3 focus;
@@ -78,9 +80,20 @@ public class CameraController : MonoBehaviour
         if (Mathf.Abs(scroll) > 0.01f)
             cam.orthographicSize = Mathf.Clamp(cam.orthographicSize - scroll * zoomSpeed, minZoom, maxZoom);
 
-        focus.x = Mathf.Clamp(focus.x, minBounds.x, maxBounds.x);
-        focus.z = Mathf.Clamp(focus.z, minBounds.y, maxBounds.y);
+        // Uzaklaştıkça ekran daha geniş alan gösterir; sınırları o kadar içeri çekiyoruz
+        float margin = cam.orthographicSize * boundsMarginPerZoom;
+        focus.x = ClampWithMargin(focus.x, minBounds.x, maxBounds.x, margin);
+        focus.z = ClampWithMargin(focus.z, minBounds.y, maxBounds.y, margin);
         ApplyPosition();
+    }
+
+    // Değeri [min+margin, max-margin] arasında tutar. Pay haritadan büyükse haritanın ortasına sabitler.
+    private static float ClampWithMargin(float value, float min, float max, float margin)
+    {
+        float low = min + margin;
+        float high = max - margin;
+        if (low > high) return (min + max) * 0.5f;
+        return Mathf.Clamp(value, low, high);
     }
 
     // Kamerayı odak noktasından "distance" kadar geriye, bakış yönünün tersine koyar
