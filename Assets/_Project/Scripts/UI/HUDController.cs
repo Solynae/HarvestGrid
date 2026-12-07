@@ -1,0 +1,208 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 3. Kişi – Oyun içi bilgi ekranı (HUD).
+// Üst orta: coin, level + XP çubuğu, itibar, gün ve hava (bugün / yarın), Silo ve Ambar doluluğu.
+// Alt orta: hotbar (1–5 tohum, 6 gübre) ve farenin altındaki nesnenin yazısı.
+// Sol üst DebugPanel'e (F1) ait olduğu için HUD oraya konmadı.
+//
+// Değerler GameEvents ile gelir: bir olay gelince "dirty" (yenilenmeli) işaretlenir,
+// aynı karede birden çok olay gelse bile ekran tek kez yenilenir.
+public class HUDController : MonoBehaviour
+{
+    [Tooltip("Hotbar yazıları (tohum sayısı) kaç saniyede bir yenilensin. Tohum için ayrı bir olay yok.")]
+    [SerializeField] private float hotbarRefreshSeconds = 0.5f;
+
+    private TextMeshProUGUI coinText;
+    private TextMeshProUGUI levelText;
+    private RectTransform xpFill;
+    private TextMeshProUGUI reputationText;
+    private TextMeshProUGUI dayText;
+    private TextMeshProUGUI storageText;
+    private TextMeshProUGUI hoverText;
+    private readonly Button[] slotButtons = new Button[ToolModeController.SlotCount];
+
+    private bool dirty = true;
+    private float hotbarTimer;
+    private const float XpBarWidth = 160f;
+
+    private void OnEnable()
+    {
+        GameEvents.OnCoinsChanged += HandleInt;
+        GameEvents.OnXPChanged += HandleXP;
+        GameEvents.OnLevelUp += HandleInt;
+        GameEvents.OnReputationChanged += HandleInt;
+        GameEvents.OnItemsChanged += MarkDirty;
+        GameEvents.OnDayStarted += HandleDay;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.OnCoinsChanged -= HandleInt;
+        GameEvents.OnXPChanged -= HandleXP;
+        GameEvents.OnLevelUp -= HandleInt;
+        GameEvents.OnReputationChanged -= HandleInt;
+        GameEvents.OnItemsChanged -= MarkDirty;
+        GameEvents.OnDayStarted -= HandleDay;
+        if (ToolModeController.Instance != null) ToolModeController.Instance.OnToolChanged -= RefreshHotbar;
+    }
+
+    // Olayların parametreleri farklı; hepsi sadece "yenile" demek için kullanılıyor
+    private void HandleInt(int _) => dirty = true;
+    private void HandleXP(int cur, int req) => dirty = true;
+    private void HandleDay(WeatherType today, WeatherType tomorrow) => dirty = true;
+    private void MarkDirty() => dirty = true;
+
+    private void Start()
+    {
+        BuildTopBar();
+        BuildHotbar();
+
+        if (ToolModeController.Instance != null) ToolModeController.Instance.OnToolChanged += RefreshHotbar;
+        RefreshHotbar();
+    }
+
+    private void Update()
+    {
+        if (dirty)
+        {
+            dirty = false;
+            RefreshTopBar();
+        }
+
+        // Pause'da da çalışsın diye unscaled zaman (bu bir oyun zamanlayıcısı değil, ekran yenileme)
+        hotbarTimer -= Time.unscaledDeltaTime;
+        if (hotbarTimer <= 0f)
+        {
+            hotbarTimer = hotbarRefreshSeconds;
+            RefreshHotbar();
+        }
+
+        if (hoverText != null)
+            hoverText.text = InteractionManager.Instance != null ? InteractionManager.Instance.HoverLabel : "";
+    }
+
+    // ---------- Üst bar ----------
+
+    private void BuildTopBar()
+    {
+        Transform layer = UIRoot.Instance.HudLayer;
+
+        Image bar = UIFactory.CreatePanel("TopBar", layer, UIFactory.PanelColor);
+        UIFactory.Place(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(1240f, 64f));
+
+        // Soldan sağa: coin | level + XP | itibar | gün + hava | depo
+        coinText = CreateBarText(bar.transform, -530f, 160f);
+        levelText = CreateBarText(bar.transform, -330f, 200f);
+        reputationText = CreateBarText(bar.transform, -130f, 170f);
+        dayText = CreateBarText(bar.transform, 120f, 300f);
+        storageText = CreateBarText(bar.transform, 430f, 300f);
+
+        // XP çubuğu: koyu arka plan + genişliği XP oranına göre değişen yeşil dolgu
+        Image xpBack = UIFactory.CreatePanel("XpBack", bar.transform, new Color(0f, 0f, 0f, 0.5f));
+        UIFactory.Place(xpBack.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-330f, -21f), new Vector2(XpBarWidth, 8f));
+        Image fill = UIFactory.CreatePanel("XpFill", xpBack.transform, UIFactory.FreshColor);
+        xpFill = fill.rectTransform;
+        UIFactory.Place(xpFill, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 8f));
+    }
+
+    private TextMeshProUGUI CreateBarText(Transform parent, float x, float width)
+    {
+        TextMeshProUGUI text = UIFactory.CreateText("Text", parent, "", 24f);
+        UIFactory.Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 4f), new Vector2(width, 50f));
+        return text;
+    }
+
+    private void RefreshTopBar()
+    {
+        if (coinText == null) return;
+
+        coinText.text = EconomyManager.Instance != null ? $"Coin: {EconomyManager.Instance.Coins}" : "Coin: -";
+
+        if (ProgressionManager.Instance != null)
+        {
+            ProgressionManager p = ProgressionManager.Instance;
+            levelText.text = $"Level {p.Level}  ({p.XP}/{p.XPToNext} XP)";
+            float ratio = p.XPToNext > 0 ? Mathf.Clamp01((float)p.XP / p.XPToNext) : 0f;
+            xpFill.sizeDelta = new Vector2(XpBarWidth * ratio, xpFill.sizeDelta.y);
+        }
+
+        reputationText.text = ReputationManager.Instance != null ? $"İtibar: {ReputationManager.Instance.Reputation}" : "İtibar: -";
+
+        string day = TimeManager.Instance != null ? $"Gün {TimeManager.Instance.CurrentDay}" : "Gün -";
+        string weather = WeatherSystem.Instance != null
+            ? $"{UIFactory.WeatherName(WeatherSystem.Instance.Today)}  (Yarın: {UIFactory.WeatherName(WeatherSystem.Instance.Tomorrow)})"
+            : "";
+        dayText.text = $"{day}  {weather}";
+
+        InventoryManager inv = InventoryManager.Instance;
+        storageText.text = inv != null
+            ? $"Silo {inv.GetUsed(StorageType.Silo)}/{inv.GetCapacity(StorageType.Silo)}   Ambar {inv.GetUsed(StorageType.Barn)}/{inv.GetCapacity(StorageType.Barn)}"
+            : "";
+    }
+
+    // ---------- Hotbar ----------
+
+    private void BuildHotbar()
+    {
+        Transform layer = UIRoot.Instance.HudLayer;
+
+        RectTransform bar = UIFactory.CreateRect("Hotbar", layer);
+        UIFactory.Place(bar, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(1000f, 80f));
+
+        float slotWidth = 150f;
+        float gap = 16f;
+        float startX = -(ToolModeController.SlotCount - 1) * (slotWidth + gap) * 0.5f;
+
+        for (int i = 0; i < ToolModeController.SlotCount; i++)
+        {
+            int slot = i; // butonun tıklama fonksiyonu doğru slotu hatırlasın diye kopya
+            Button button = UIFactory.CreateButton($"Slot{i + 1}", bar, "", 20f, () => SelectSlot(slot));
+            UIFactory.Place((RectTransform)button.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(startX + i * (slotWidth + gap), 0f), new Vector2(slotWidth, 72f));
+            slotButtons[i] = button;
+        }
+
+        // Farenin altındaki nesnenin yazısı (örn. "Buğday büyüyor – 12 sn"), hotbar'ın hemen üstünde
+        hoverText = UIFactory.CreateText("HoverLabel", layer, "", 24f);
+        UIFactory.Place(hoverText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 104f), new Vector2(900f, 36f));
+    }
+
+    private void SelectSlot(int slot)
+    {
+        if (ToolModeController.Instance != null) ToolModeController.Instance.SelectSlot(slot);
+    }
+
+    // Slot yazıları: "1 Buğday / 3 tohum" ya da tohum bitince "1 Buğday / 2 coin", gübre slotu "6 Gübre / x4"
+    private void RefreshHotbar()
+    {
+        if (slotButtons[0] == null) return;
+
+        int selected = ToolModeController.Instance != null ? ToolModeController.Instance.SelectedSlot : -1;
+
+        for (int i = 0; i < ToolModeController.SlotCount; i++)
+        {
+            string label;
+            if (i == ToolModeController.FertilizerSlot)
+            {
+                int count = InventoryManager.Instance != null ? InventoryManager.Instance.GetCount(ItemType.Fertilizer) : 0;
+                label = $"6  {UIFactory.ItemName(ItemType.Fertilizer)}\nx{count}";
+            }
+            else if (SeedInventory.Instance != null && i < SeedInventory.Instance.Crops.Count)
+            {
+                CropData crop = SeedInventory.Instance.Crops[i];
+                int seeds = SeedInventory.Instance.GetSeedCount(crop);
+                string cost = seeds > 0 ? $"{seeds} tohum" : $"{crop.seedCost} coin";
+                label = $"{i + 1}  {UIFactory.ItemName(crop.itemType)}\n{cost}";
+            }
+            else
+            {
+                label = $"{i + 1}  -";
+            }
+
+            UIFactory.SetButtonLabel(slotButtons[i], label);
+            UIFactory.SetButtonSelected(slotButtons[i], i == selected);
+        }
+    }
+}
