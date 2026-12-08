@@ -46,6 +46,7 @@ public class Customer : MonoBehaviour, IInteractable
                     ReputationManager.Instance?.OnCustomerMissed();
                     GameEvents.RaiseCustomerLeft();
                     if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.AngryCustomer);
+                    if (TryGetComponent(out CustomerWalkBob bob)) bob.PlayAngry();
                     Leave();
                 }
                 break;
@@ -69,6 +70,7 @@ public class Customer : MonoBehaviour, IInteractable
     public void Served()
     {
         GameEvents.RaiseCustomerServed();
+        if (TryGetComponent(out CustomerWalkBob bob)) bob.PlayHappy();
         Leave();
     }
 

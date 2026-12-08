@@ -12,3 +12,15 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `sfx_angry_customer.wav` — Freesound Sound #468593 by juliantoquica (https://freesound.org/people/juliantoquica/sounds/468593/) — License: CC0
 - `sfx_train_arrive.wav` — Freesound Sound #663758 by TWreckx (https://freesound.org/people/TWreckx/sounds/663758/) — License: CC0
 - `sfx_helicopter_arrive.wav` — Freesound Sound #624907 by jedwards8319 (https://freesound.org/people/jedwards8319/sounds/624907/) — License: CC0
+
+### P2 Modeller (`Assets/_Project/Art/Models/`)
+AI ile üretildi: referans görseller ChatGPT (OpenAI) ile çizildi, 3D modeller Tencent Hunyuan 3D ile görselden üretildi (OBJ + PBR doku). Dokular 4096'dan 1024'e küçültüldü, metallic/roughness haritaları kullanılmadı.
+Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney Kore'de geçerli değil). AI kullanımı raporda Bölüm 4.7 ve Ek E'de beyan edildi.
+- `Villagers/Villager1-3` — köylü müşteriler
+- `Stand` — pazar tezgâhı
+- `Train/Empty`, `Train/Full` — boş ve dolu vagonlu tren
+- `Station` — tren istasyonu platformu
+- `Tunnel` — tren tüneli
+- `Helikopter` — kargo helikopteri (pervane Unity'de küplerle yapıldı)
+- `Helipad` — helikopter pisti
+- `Sign` — kilit tabelası
