@@ -16,8 +16,8 @@ MonoBehaviour:
   seedCost: 1
   startingSeeds: 5
   totalGrowSeconds: 30
-  seedPrefab: {fileID: 0}
-  sproutPrefab: {fileID: 0}
-  maturePrefab: {fileID: 0}
+  seedPrefab: {fileID: 5905878317777359925, guid: 3ccd0b29b8eaa724280e76f07a7e130b, type: 3}
+  sproutPrefab: {fileID: 4392993326281002082, guid: 7afd53e168d30bb44b20e3fb019c7a33, type: 3}
+  maturePrefab: {fileID: 5361008325877157259, guid: 0e92e954e91430d428fefefb8aa2ffdd, type: 3}
   xpOnPlant: 1
   xpOnHarvest: 2
