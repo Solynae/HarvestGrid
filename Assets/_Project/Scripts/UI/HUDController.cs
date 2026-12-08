@@ -22,6 +22,9 @@ public class HUDController : MonoBehaviour
     private TextMeshProUGUI storageText;
     private TextMeshProUGUI hoverText;
     private readonly Button[] slotButtons = new Button[ToolModeController.SlotCount];
+    private readonly Image[] slotIcons = new Image[ToolModeController.SlotCount];
+    private readonly Image[] slotBadges = new Image[ToolModeController.SlotCount];
+    private readonly TextMeshProUGUI[] slotBadgeTexts = new TextMeshProUGUI[ToolModeController.SlotCount];
 
     private bool dirty = true;
     private float hotbarTimer;
@@ -89,19 +92,19 @@ public class HUDController : MonoBehaviour
     {
         Transform layer = UIRoot.Instance.HudLayer;
 
-        Image bar = UIFactory.CreatePanel("TopBar", layer, UIFactory.PanelColor);
-        UIFactory.Place(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(1240f, 64f));
+        Image bar = UIFactory.CreateStyledPanel("TopBar", layer);
+        UIFactory.Place(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(1400f, 64f));
 
         // Soldan sağa: coin | level + XP | itibar | gün + hava | depo
-        coinText = CreateBarText(bar.transform, -530f, 160f);
-        levelText = CreateBarText(bar.transform, -330f, 200f);
-        reputationText = CreateBarText(bar.transform, -130f, 170f);
-        dayText = CreateBarText(bar.transform, 120f, 300f);
-        storageText = CreateBarText(bar.transform, 430f, 300f);
+        coinText = CreateBarText(bar.transform, -580f, 170f);
+        levelText = CreateBarText(bar.transform, -380f, 230f);
+        reputationText = CreateBarText(bar.transform, -180f, 170f);
+        dayText = CreateBarText(bar.transform, 110f, 390f);
+        storageText = CreateBarText(bar.transform, 480f, 320f);
 
         // XP çubuğu: koyu arka plan + genişliği XP oranına göre değişen yeşil dolgu
         Image xpBack = UIFactory.CreatePanel("XpBack", bar.transform, new Color(0f, 0f, 0f, 0.5f));
-        UIFactory.Place(xpBack.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-330f, -21f), new Vector2(XpBarWidth, 8f));
+        UIFactory.Place(xpBack.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-380f, -21f), new Vector2(XpBarWidth, 8f));
         Image fill = UIFactory.CreatePanel("XpFill", xpBack.transform, UIFactory.FreshColor);
         xpFill = fill.rectTransform;
         UIFactory.Place(xpFill, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 8f));
@@ -110,6 +113,11 @@ public class HUDController : MonoBehaviour
     private TextMeshProUGUI CreateBarText(Transform parent, float x, float width)
     {
         TextMeshProUGUI text = UIFactory.CreateText("Text", parent, "", 24f);
+        // Tek satırda kalsın; sığmazsa yazı biraz küçülsün (alt alta kaymasın)
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 16f;
+        text.fontSizeMax = 24f;
         UIFactory.Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 4f), new Vector2(width, 50f));
         return text;
     }
@@ -149,7 +157,7 @@ public class HUDController : MonoBehaviour
         Transform layer = UIRoot.Instance.HudLayer;
 
         RectTransform bar = UIFactory.CreateRect("Hotbar", layer);
-        UIFactory.Place(bar, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(1000f, 80f));
+        UIFactory.Place(bar, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(1000f, 96f));
 
         float slotWidth = 150f;
         float gap = 16f;
@@ -160,13 +168,33 @@ public class HUDController : MonoBehaviour
             int slot = i; // butonun tıklama fonksiyonu doğru slotu hatırlasın diye kopya
             Button button = UIFactory.CreateButton($"Slot{i + 1}", bar, "", 20f, () => SelectSlot(slot));
             UIFactory.Place((RectTransform)button.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(startX + i * (slotWidth + gap), 0f), new Vector2(slotWidth, 72f));
+                new Vector2(startX + i * (slotWidth + gap), 0f), new Vector2(slotWidth, 88f));
             slotButtons[i] = button;
+
+            // Ürün ikonu: butonun üst ortasında. İkon yoksa gizlenir, sadece yazı kalır.
+            Image icon = UIFactory.CreatePanel("Icon", button.transform, Color.white);
+            icon.preserveAspect = true;  // ikon ezilip uzamasın
+            icon.raycastTarget = false;  // tıklama butona gitsin
+            UIFactory.Place(icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(46f, 46f));
+            slotIcons[i] = icon;
+
+            // Kısayol tuşu: sol üst köşede küçük numara
+            TextMeshProUGUI key = UIFactory.CreateText("Key", button.transform, $"{i + 1}", 18f, TextAlignmentOptions.TopLeft);
+            UIFactory.Place(key.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f, -4f), new Vector2(30f, 24f));
+
+            // Rozet: sağ üst köşede tohum/gübre sayısı
+            Image badge = UIFactory.CreatePanel("Badge", button.transform, new Color(0.75f, 0.2f, 0.15f, 1f));
+            badge.raycastTarget = false;
+            UIFactory.Place(badge.rectTransform, new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-10f, -10f), new Vector2(40f, 26f));
+            TextMeshProUGUI badgeText = UIFactory.CreateText("Count", badge.transform, "", 18f);
+            UIFactory.Stretch(badgeText.rectTransform);
+            slotBadges[i] = badge;
+            slotBadgeTexts[i] = badgeText;
         }
 
         // Farenin altındaki nesnenin yazısı (örn. "Buğday büyüyor – 12 sn"), hotbar'ın hemen üstünde
         hoverText = UIFactory.CreateText("HoverLabel", layer, "", 24f);
-        UIFactory.Place(hoverText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 104f), new Vector2(900f, 36f));
+        UIFactory.Place(hoverText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 36f));
     }
 
     private void SelectSlot(int slot)
@@ -174,7 +202,8 @@ public class HUDController : MonoBehaviour
         if (ToolModeController.Instance != null) ToolModeController.Instance.SelectSlot(slot);
     }
 
-    // Slot yazıları: "1 Buğday / 3 tohum" ya da tohum bitince "1 Buğday / 2 coin", gübre slotu "6 Gübre / x4"
+    // Her slot: ikon (ItemData.icon) + ürün adı + rozet.
+    // Rozet: ücretsiz tohum varsa sayısı, bitince tohum fiyatı ("2c"), gübre slotunda gübre sayısı.
     private void RefreshHotbar()
     {
         if (slotButtons[0] == null) return;
@@ -183,26 +212,44 @@ public class HUDController : MonoBehaviour
 
         for (int i = 0; i < ToolModeController.SlotCount; i++)
         {
-            string label;
+            ItemType? item = null;
+            string badge = "";
+
             if (i == ToolModeController.FertilizerSlot)
             {
+                item = ItemType.Fertilizer;
                 int count = InventoryManager.Instance != null ? InventoryManager.Instance.GetCount(ItemType.Fertilizer) : 0;
-                label = $"6  {UIFactory.ItemName(ItemType.Fertilizer)}\nx{count}";
+                badge = count.ToString();
             }
             else if (SeedInventory.Instance != null && i < SeedInventory.Instance.Crops.Count)
             {
                 CropData crop = SeedInventory.Instance.Crops[i];
+                item = crop.itemType;
                 int seeds = SeedInventory.Instance.GetSeedCount(crop);
-                string cost = seeds > 0 ? $"{seeds} tohum" : $"{crop.seedCost} coin";
-                label = $"{i + 1}  {UIFactory.ItemName(crop.itemType)}\n{cost}";
-            }
-            else
-            {
-                label = $"{i + 1}  -";
+                badge = seeds > 0 ? seeds.ToString() : $"{crop.seedCost}c";
             }
 
-            UIFactory.SetButtonLabel(slotButtons[i], label);
+            // İkon: ItemData'da ikon varsa göster, yazıyı alta al. Yoksa yazı ortada kalır.
+            Sprite sprite = item.HasValue ? GetIcon(item.Value) : null;
+            slotIcons[i].sprite = sprite;
+            slotIcons[i].enabled = sprite != null;
+
+            TextMeshProUGUI label = UIFactory.GetLabelText(slotButtons[i]);
+            label.text = item.HasValue ? UIFactory.ItemName(item.Value) : "-";
+            label.alignment = sprite != null ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Center;
+            label.margin = new Vector4(4f, 0f, 4f, sprite != null ? 6f : 0f);
+
+            slotBadges[i].gameObject.SetActive(badge != "");
+            slotBadgeTexts[i].text = badge;
+
             UIFactory.SetButtonSelected(slotButtons[i], i == selected);
         }
+    }
+
+    private static Sprite GetIcon(ItemType type)
+    {
+        if (InventoryManager.Instance == null) return null;
+        ItemData data = InventoryManager.Instance.GetData(type);
+        return data != null ? data.icon : null;
     }
 }

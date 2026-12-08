@@ -16,7 +16,8 @@ public class CameraController : MonoBehaviour
     public static CameraController Instance { get; private set; }
 
     [Header("İzometrik açı")]
-    [SerializeField] private float pitch = 30f;
+    [Tooltip("Kameranın yere bakış açısı. 45–55 arası gökyüzünü ekrandan çıkarır. Play modunda da değiştirilebilir.")]
+    [Range(20f, 80f)] [SerializeField] private float pitch = 50f;
     [SerializeField] private float yaw = 45f;
     [SerializeField] private float distance = 40f;
     [Tooltip("Oyun başında kameranın baktığı zemin noktası (24x24 grid'in ortası).")]
@@ -39,6 +40,11 @@ public class CameraController : MonoBehaviour
     [Tooltip("Zoom büyüdükçe sınırlar bu oranda içeri çekilir, böylece ekranın kenarında haritanın dışı görünmez. 0 = kapalı.")]
     [SerializeField] private float boundsMarginPerZoom = 0.7f;
 
+    [Header("Arka plan")]
+    [Tooltip("Açıkken gökyüzü yerine düz renk kullanılır; kenarda bir boşluk kalsa bile gök görünmez.")]
+    [SerializeField] private bool solidBackground = true;
+    [SerializeField] private Color backgroundColor = new Color(0.16f, 0.30f, 0.16f);
+
     private Camera cam;
     private Vector3 focus;
     private bool dragging;
@@ -50,6 +56,11 @@ public class CameraController : MonoBehaviour
         cam = GetComponent<Camera>();
         cam.orthographic = true;
         cam.orthographicSize = startZoom;
+        if (solidBackground)
+        {
+            cam.clearFlags = CameraClearFlags.SolidColor; // gökyüzü yerine düz renk
+            cam.backgroundColor = backgroundColor;
+        }
         transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
         focus = startFocus;
         ApplyPosition();
@@ -135,6 +146,8 @@ public class CameraController : MonoBehaviour
     // Kamerayı odak noktasından "distance" kadar geriye, bakış yönünün tersine koyar
     private void ApplyPosition()
     {
+        // Açı her karede uygulanır; böylece Play modunda Inspector'dan Pitch değiştirilince hemen görünür
+        transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
         transform.position = focus - transform.forward * distance;
     }
 

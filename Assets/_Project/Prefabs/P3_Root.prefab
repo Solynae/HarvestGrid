@@ -57,6 +57,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b9b82f1b25474fe1a704d0d69ff3fbc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIRoot
+  font: {fileID: 0}
+  panelSprite: {fileID: 21300000, guid: 4ba9932e7b15474c9150a909ef2acde9, type: 3}
+  buttonSprite: {fileID: 21300000, guid: 238ad20b85c4422782705c9a368e8000, type: 3}
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  panelTint: {r: 0.2, g: 0.3, b: 0.2, a: 0.92}
 --- !u!114 &2309763557173499825
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -193,17 +198,11 @@ MonoBehaviour:
   - id: 205
     clip: {fileID: 8300000, guid: 76546e8d5374f0f46973009b77aa9a3e, type: 3}
     volume: 1
-  - id: 100
-    clip: {fileID: 8300000, guid: 46063e0045aca3a4ca4bf8e0021ab628, type: 3}
+  - id: 300
+    clip: {fileID: 8300000, guid: 272bddcbd0a774037980367a1d27982e, type: 3}
     volume: 1
-  - id: 101
-    clip: {fileID: 8300000, guid: ae2a21ac292360e42856625be6c38951, type: 3}
-    volume: 1
-  - id: 102
-    clip: {fileID: 8300000, guid: 5feb6e823e8f8554cad77cd84595a8c8, type: 3}
-    volume: 1
-  - id: 103
-    clip: {fileID: 8300000, guid: 12b0a59387e89ce4b9e5359ed87f38aa, type: 3}
+  - id: 301
+    clip: {fileID: 8300000, guid: f1e676822c2d24c01ab42b11c063e217, type: 3}
     volume: 1
   music: {fileID: 0}
 --- !u!114 &1367710492266218751

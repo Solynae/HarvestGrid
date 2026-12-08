@@ -12,3 +12,6 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `sfx_angry_customer.wav` — Freesound Sound #468593 by juliantoquica (https://freesound.org/people/juliantoquica/sounds/468593/) — License: CC0
 - `sfx_train_arrive.wav` — Freesound Sound #663758 by TWreckx (https://freesound.org/people/TWreckx/sounds/663758/) — License: CC0
 - `sfx_helicopter_arrive.wav` — Freesound Sound #624907 by jedwards8319 (https://freesound.org/people/jedwards8319/sounds/624907/) — License: CC0
+
+### P3 UI ve Ses (`Assets/ThirdParty/Kenney/`)
+- `UI/Button_Green.png`, `UI/Panel_Grey.png`, `Sounds/click-a.ogg`, `Sounds/switch-a.ogg` — "UI Pack 2.0" by Kenney (https://kenney.nl/assets/ui-pack) — License: CC0

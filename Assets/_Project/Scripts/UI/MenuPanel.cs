@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -22,6 +23,7 @@ public class MenuPanel : MonoBehaviour
     private bool gameStarted;
 
     private GameObject root;        // tüm menü (karartılmış arka plan)
+    private RectTransform box;      // menü kutusu (yüksekliği açık sayfaya göre ayarlanır)
     private GameObject mainView;
     private GameObject settingsView;
     private GameObject howToView;
@@ -29,7 +31,6 @@ public class MenuPanel : MonoBehaviour
     private Button continueButton;
     private TextMeshProUGUI musicText;
     private TextMeshProUGUI sfxText;
-    private TextMeshProUGUI resolutionText;
     private TextMeshProUGUI fullscreenText;
 
     private void Start()
@@ -95,6 +96,16 @@ public class MenuPanel : MonoBehaviour
             continueButton.interactable = SaveSystem.HasSave;
         }
         if (view == settingsView) RefreshSettingsTexts();
+        FitBoxToView((RectTransform)view.transform);
+    }
+
+    // Kutuyu açık sayfanın içeriğine göre uzatıp kısaltır (altta boşluk kalmasın)
+    private void FitBoxToView(RectTransform view)
+    {
+        LayoutRebuilder.ForceRebuildLayoutImmediate(view);
+        float contentHeight = LayoutUtility.GetPreferredHeight(view);
+        view.sizeDelta = new Vector2(view.sizeDelta.x, contentHeight);
+        box.sizeDelta = new Vector2(box.sizeDelta.x, 110f + contentHeight + 20f);
     }
 
     // ---------- Oyunu başlatma ----------
@@ -183,9 +194,10 @@ public class MenuPanel : MonoBehaviour
         ApplySettings();
     }
 
-    private void NextResolution()
+    // Açılır listeden çözünürlük seçilince
+    private void OnResolutionChanged(int index)
     {
-        GameSettings.NextResolution();
+        GameSettings.Current.resolutionIndex = index;
         ApplySettings();
     }
 
@@ -207,7 +219,6 @@ public class MenuPanel : MonoBehaviour
         SettingsSaveData s = GameSettings.Current;
         musicText.text = $"Müzik: %{Mathf.RoundToInt(s.musicVolume * 100f)}";
         sfxText.text = $"Efektler: %{Mathf.RoundToInt(s.sfxVolume * 100f)}";
-        resolutionText.text = $"Çözünürlük: {GameSettings.ResolutionLabel()}";
         fullscreenText.text = $"Tam ekran: {(s.fullscreen ? "Açık" : "Kapalı")}";
     }
 
@@ -220,13 +231,14 @@ public class MenuPanel : MonoBehaviour
         UIFactory.Stretch(dim.rectTransform);
         root = dim.gameObject;
 
-        Image box = UIFactory.CreatePanel("Box", root.transform, UIFactory.PanelColor);
-        UIFactory.Place(box.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 660f));
+        Image boxImage = UIFactory.CreateStyledPanel("Box", root.transform);
+        box = boxImage.rectTransform;
+        UIFactory.Place(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 660f));
 
-        TextMeshProUGUI title = UIFactory.CreateText("Title", box.transform, "<b>Harvest Grid</b>", 56f);
+        TextMeshProUGUI title = UIFactory.CreateText("Title", box, "<b>Harvest Grid</b>", 56f);
         UIFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(520f, 80f));
 
-        mainView = CreateView(box.transform);
+        mainView = CreateView(box);
         resumeButton = AddButton(mainView, "Devam", Close);
         AddButton(mainView, "Yeni Oyun", OnNewGame);
         continueButton = AddButton(mainView, "Kaldığın Yerden Devam Et", OnContinue);
@@ -234,17 +246,70 @@ public class MenuPanel : MonoBehaviour
         AddButton(mainView, "Nasıl Oynanır", () => ShowView(howToView));
         AddButton(mainView, "Çıkış", OnQuit);
 
-        settingsView = CreateView(box.transform);
+        settingsView = CreateView(box);
         musicText = AddValueRow(settingsView, () => ChangeMusic(-0.1f), () => ChangeMusic(0.1f));
         sfxText = AddValueRow(settingsView, () => ChangeSfx(-0.1f), () => ChangeSfx(0.1f));
-        resolutionText = UIFactory.GetLabelText(AddButton(settingsView, "", NextResolution));
+        TextMeshProUGUI resolutionTitle = UIFactory.CreateText("ResolutionTitle", settingsView.transform, "Çözünürlük", 24f);
+        resolutionTitle.rectTransform.sizeDelta = new Vector2(0f, 30f);
+        CreateResolutionDropdown(settingsView);
         fullscreenText = UIFactory.GetLabelText(AddButton(settingsView, "", ToggleFullscreen));
         AddButton(settingsView, "Geri", () => ShowView(mainView));
 
-        howToView = CreateView(box.transform);
+        howToView = CreateView(box);
         TextMeshProUGUI help = UIFactory.CreateText("Help", howToView.transform, HowToText, 21f, TextAlignmentOptions.TopLeft);
         help.rectTransform.sizeDelta = new Vector2(0f, 390f);
         AddButton(howToView, "Geri", () => ShowView(mainView));
+    }
+
+    // Çözünürlük açılır listesi (TMP_Dropdown). TextMeshPro'nun hazır dropdown'ı koddan oluşturulur,
+    // sonra menüye uysun diye yazıları ve satırları büyütülür.
+    private void CreateResolutionDropdown(GameObject view)
+    {
+        GameObject go = TMP_DefaultControls.CreateDropdown(new TMP_DefaultControls.Resources());
+        go.name = "ResolutionDropdown";
+        go.transform.SetParent(view.transform, false);
+        ((RectTransform)go.transform).sizeDelta = new Vector2(0f, 56f);
+        TMP_Dropdown dropdown = go.GetComponent<TMP_Dropdown>();
+
+        // Varsayılan dropdown çok küçük: yazıları ve liste satırlarını büyüt
+        foreach (TMP_Text text in go.GetComponentsInChildren<TMP_Text>(true))
+        {
+            text.fontSize = 24f;
+            if (UIFactory.Font != null) text.font = UIFactory.Font;
+        }
+        RectTransform template = dropdown.template;
+        template.sizeDelta = new Vector2(template.sizeDelta.x, 300f);
+        RectTransform content = (RectTransform)template.Find("Viewport/Content");
+        RectTransform item = (RectTransform)template.Find("Viewport/Content/Item");
+        if (content != null) content.sizeDelta = new Vector2(content.sizeDelta.x, 44f);
+        if (item != null) item.sizeDelta = new Vector2(item.sizeDelta.x, 44f);
+
+        // Seçenekler: ekranın desteklediği çözünürlükler
+        Resolution[] resolutions = Screen.resolutions;
+        List<string> options = new List<string>();
+        foreach (Resolution r in resolutions)
+            options.Add($"{r.width} x {r.height}  ({Mathf.RoundToInt((float)r.refreshRateRatio.value)} Hz)");
+        if (options.Count == 0) options.Add($"{Screen.width} x {Screen.height}");
+
+        dropdown.ClearOptions();
+        dropdown.AddOptions(options);
+
+        // Kayıtlı seçim yoksa şu anki ekran çözünürlüğünü seçili göster
+        int current = GameSettings.Current.resolutionIndex;
+        if (current < 0 || current >= resolutions.Length) current = FindCurrentResolution(resolutions);
+        dropdown.SetValueWithoutNotify(current);
+        dropdown.RefreshShownValue();
+
+        dropdown.onValueChanged.AddListener(OnResolutionChanged);
+    }
+
+    private static int FindCurrentResolution(Resolution[] resolutions)
+    {
+        for (int i = 0; i < resolutions.Length; i++)
+        {
+            if (resolutions[i].width == Screen.width && resolutions[i].height == Screen.height) return i;
+        }
+        return Mathf.Max(0, resolutions.Length - 1);
     }
 
     private GameObject CreateView(Transform parent)
