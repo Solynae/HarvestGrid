@@ -7,8 +7,11 @@ public class DebugPanel : MonoBehaviour
     bool visible;
     bool fastTime;
 
-    [Tooltip("Paneller bu kat büyük çizilir (2K/4K ekranda okunur olsun).")]
-    [Range(1f, 4f)] [SerializeField] float guiScale = 2f;
+    // Ekran yüksekliğine göre otomatik ölçek: 1080p'de 1, 4K'da 2 olur.
+    // extraScale bunun üstüne ek çarpan (1 = normal). Eski 'guiScale' alanı sahnelerde 2'de
+    // kaldığı için ad değişti; böylece her sahne 1'den başlar.
+    [Tooltip("Otomatik ölçeğin üstüne ek çarpan. 1 = normal.")]
+    [Range(0.5f, 2f)] [SerializeField] float extraScale = 1f;
 
     void Awake()
     {
@@ -29,7 +32,9 @@ public class DebugPanel : MonoBehaviour
 
         // GUI.matrix ile tüm paneller büyük çizilir; işimiz bitince eski haline döner
         Matrix4x4 oldMatrix = GUI.matrix;
-        GUI.matrix = Matrix4x4.Scale(new Vector3(guiScale, guiScale, 1f));
+        // Küçük Game penceresinde de okunur kalsın diye en az 1 (eski boyut)
+        float scale = extraScale * Mathf.Max(1f, Screen.height / 1080f);
+        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         GUILayout.BeginArea(new Rect(10, 10, 220, 400), "DEBUG (F1)", GUI.skin.window);
 

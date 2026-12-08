@@ -4,7 +4,8 @@ using UnityEngine;
 // Aynı anda en fazla 3 müşteri. Talep rastgele; sıklık itibara bağlı.
 public class CustomerSpawner : MonoBehaviour
 {
-    [SerializeField] Customer customerPrefab;
+    [SerializeField] Customer customerPrefab;           // ana köylü (Villager1)
+    [SerializeField] Customer[] extraCustomerPrefabs;   // diğer köylüler (Villager2, Villager3...)
     [SerializeField] Transform spawnPoint;       // köylülerin geldiği yer (aynı zamanda çıkış)
     [SerializeField] Transform[] standSlots;     // tezgâh önünde 3 bekleme noktası
 
@@ -28,7 +29,7 @@ public class CustomerSpawner : MonoBehaviour
         int slot = FindFreeSlot();
         if (slot < 0) return;
 
-        var c = Instantiate(customerPrefab, spawnPoint.position, Quaternion.identity);
+        var c = Instantiate(PickPrefab(), spawnPoint.position, Quaternion.identity);
         var s = BalanceSettings.Instance;
         var item = s.customerItems[Random.Range(0, s.customerItems.Length)];
         int amount = Random.Range(s.customerAmountRange.x, s.customerAmountRange.y + 1);
@@ -36,6 +37,16 @@ public class CustomerSpawner : MonoBehaviour
 
         occupied[slot] = c;
         c.OnLeft += _ => occupied.Remove(slot);
+    }
+
+    // Ana köylü + ekstra köylüler arasından rastgele birini seçer (boş alanları atlar).
+    Customer PickPrefab()
+    {
+        var pool = new List<Customer> { customerPrefab };
+        if (extraCustomerPrefabs != null)
+            foreach (var p in extraCustomerPrefabs)
+                if (p != null) pool.Add(p);
+        return pool[Random.Range(0, pool.Count)];
     }
 
     int FindFreeSlot()
