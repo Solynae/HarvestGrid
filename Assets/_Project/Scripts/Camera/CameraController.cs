@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 // 3. Kişi – İzometrik ortografik kamera.
 //  - WASD / ok tuşları ile kaydırma
 //  - Fare ekran kenarına gelince kaydırma (sadece pencere odaklıyken)
+//  - Boş zemini sol tuşla sürükleyerek kaydırma
 //  - Fare tekerleği ile zoom
 //  - Harita sınırları: kameranın baktığı zemin noktası grid'in (0–24) içinde kalır
 // Main Camera'ya eklenir. Açısı ve konumu Play'e basınca otomatik ayarlanır.
@@ -40,6 +41,8 @@ public class CameraController : MonoBehaviour
 
     private Camera cam;
     private Vector3 focus;
+    private bool dragging;
+    private Vector2 lastMouse;
 
     private void Awake()
     {
@@ -76,6 +79,8 @@ public class CameraController : MonoBehaviour
         float zoomFactor = cam.orthographicSize / startZoom;
         focus += (right * move.x + forward * move.y) * panSpeed * zoomFactor * dt;
 
+        HandleDrag(right, forward);
+
         float scroll = ReadScroll();
         if (Mathf.Abs(scroll) > 0.01f)
             cam.orthographicSize = Mathf.Clamp(cam.orthographicSize - scroll * zoomSpeed, minZoom, maxZoom);
@@ -85,6 +90,37 @@ public class CameraController : MonoBehaviour
         focus.x = ClampWithMargin(focus.x, minBounds.x, maxBounds.x, margin);
         focus.z = ClampWithMargin(focus.z, minBounds.y, maxBounds.y, margin);
         ApplyPosition();
+    }
+
+    // Boş zemine sol tuşla basıp sürükleyince kamera kayar (Township gibi)
+    private void HandleDrag(Vector3 right, Vector3 forward)
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null) return;
+
+        Vector2 position = mouse.position.ReadValue();
+
+        if (mouse.leftButton.wasPressedThisFrame)
+        {
+            // Nesnenin ya da UI'ın üstünde başlayan basış tıklamadır, sürükleme değil
+            bool onObject = InteractionManager.Instance != null && InteractionManager.Instance.HasTarget;
+            dragging = !onObject && !UIRoot.IsPointerOverUI;
+            lastMouse = position;
+        }
+
+        if (!mouse.leftButton.isPressed) dragging = false;
+        if (!dragging) return;
+
+        Vector2 delta = position - lastMouse;
+        lastMouse = position;
+
+        // Ekrandaki 1 pikselin dünyada kaç birim olduğu
+        float unitsPerPixel = 2f * cam.orthographicSize / Screen.height;
+
+        // Zemin eğik göründüğü için dikey harekette açının sinüsüne bölünür.
+        // Eksi işareti: zemin fareyle birlikte hareket etsin diye kamera ters yöne gider
+        focus -= right * (delta.x * unitsPerPixel);
+        focus -= forward * (delta.y * unitsPerPixel / Mathf.Sin(pitch * Mathf.Deg2Rad));
     }
 
     // Değeri [min+margin, max-margin] arasında tutar. Pay haritadan büyükse haritanın ortasına sabitler.

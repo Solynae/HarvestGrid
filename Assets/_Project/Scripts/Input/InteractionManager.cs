@@ -18,6 +18,9 @@ public class InteractionManager : MonoBehaviour
     // HUD farenin altındaki nesnenin yazısını buradan okur
     public string HoverLabel => IsAlive(hovered) ? hovered.GetLabel() : "";
 
+    // Kamera, sürüklemeye başlamadan önce farenin altında tıklanabilir bir nesne var mı diye bakar
+    public bool HasTarget => IsAlive(hovered);
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
