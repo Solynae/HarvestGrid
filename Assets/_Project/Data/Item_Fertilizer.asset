@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   type: 7
   displayName: "G\xFCbre"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 28bc232535ae86a4fb18942190fe6ab4, type: 3}
   storage: 1
   basePrice: 5
   xpOnSell: 1

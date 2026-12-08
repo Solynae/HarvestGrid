@@ -24,3 +24,16 @@ Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney K
 - `Helikopter` — kargo helikopteri (pervane Unity'de küplerle yapıldı)
 - `Helipad` — helikopter pisti
 - `Sign` — kilit tabelası
+
+
+### P1 3D Modeller (`Assets/ThirdParty/Quaternius/`)
+Paketlerden sadece kullanılan dosyalar alındı.
+- `Crops/` — "Ultimate Crops Pack" by Quaternius (https://quaternius.com/packs/ultimatecrops.html) — License: CC0
+- `Nature/` — "Ultimate Stylized Nature Pack" by Quaternius (https://quaternius.com/packs/ultimatestylizednature.html) — License: CC0
+
+### P1 Bina Görselleri (`Assets/_Project/Art/Buildings/`)
+- `ambar.png`, `ahir.png`, `kumes.png`, `silo.png`, `kompost.png` — ChatGPT (OpenAI) ile üretildi, arka planı Claude Code ile yazılan bir betikle silindi. `kompost.png`'nin renkleri ve çatı kiremitleri de aynı yolla diğer binalara uyduruldu.
+- `shadow.png` — Claude Code ile yazılan bir betikle üretildi.
+
+### P1 Ürün İkonları (`Assets/_Project/Art/Icons/`)
+- `egg.png`, `milk.png`, `fertilizer.png` — ChatGPT (OpenAI) ile üretildi.
