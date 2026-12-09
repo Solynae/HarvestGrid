@@ -152,7 +152,7 @@ public class OrderStation : MonoBehaviour, IInteractable
     static string Describe(Order o)
     {
         string s = "";
-        for (int i = 0; i < o.items.Count; i++) s += $"{o.items[i]} x{o.amounts[i]}  ";
+        for (int i = 0; i < o.items.Count; i++) s += $"{UIFactory.ItemName(o.items[i])} x{o.amounts[i]}  ";
         return s;
     }
 }
