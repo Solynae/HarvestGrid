@@ -57,3 +57,6 @@ Paketlerden sadece kullanılan dosyalar alındı.
 
 ### P3 UI ve Ses (`Assets/ThirdParty/Kenney/`)
 - `UI/Button_Green.png`, `UI/Panel_Grey.png`, `Sounds/click-a.ogg`, `Sounds/switch-a.ogg` — "UI Pack 2.0" by Kenney (https://kenney.nl/assets/ui-pack) — License: CC0
+
+### P1 Font (`Assets/_Project/Art/Fonts/`)
+- `Baloo2-SemiBold.ttf` — "Baloo 2" by Ek Type (https://github.com/EkType/Baloo2) — License: SIL Open Font License 1.1 (`Baloo2-OFL.txt`). Değişken fontun 600 ağırlığı, Claude Code ile yazılan bir Python (fontTools) betiğiyle ayrı bir TTF olarak çıkarıldı. `Baloo2-SemiBold SDF.asset` TextMeshPro font asset'idir.

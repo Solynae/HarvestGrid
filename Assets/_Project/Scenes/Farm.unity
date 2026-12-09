@@ -6906,6 +6906,7 @@ GameObject:
   - component: {fileID: 183059862}
   - component: {fileID: 183059863}
   - component: {fileID: 183059864}
+  - component: {fileID: 183059865}
   m_Layer: 0
   m_Name: Silo
   m_TagString: Untagged
@@ -6966,6 +6967,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.54, y: 2.7557187, z: 1.54}
   m_Center: {x: 0, y: 1.3778594, z: 0}
+--- !u!114 &183059865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 183059861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2f157cac55581c40985d0a7b0a2eca4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StorageUpgrade
+  storage: 0
+  capacityPerUpgrade: 25
+  baseCost: 150
+  costGrowth: 1.6
+  maxUpgrades: 5
 --- !u!1 &183465771
 GameObject:
   m_ObjectHideFlags: 0
@@ -17502,6 +17520,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 371a0f661763eb74ea5ac89c4fe94ba6, type: 3}
+--- !u!1001 &402247949
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 7104000000000000001, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_Name
+      value: RewardChests
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7104000000000000002, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2851e9eab81dbd44a8200bcf806a6b32, type: 3}
 --- !u!1001 &402431222
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40327,6 +40402,8 @@ MonoBehaviour:
   minBounds: {x: 0, y: 0}
   maxBounds: {x: 24, y: 24}
   boundsMarginPerZoom: 0.15
+  solidBackground: 1
+  backgroundColor: {r: 0.16, g: 0.3, b: 0.16, a: 1}
 --- !u!4 &962201958 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: cac76fcbb45af5f4eb87fbe1c7d3da99, type: 3}
@@ -45972,6 +46049,7 @@ MonoBehaviour:
   stepBounce: 0.04
   avoid: {fileID: 0}
   avoidRadius: 0.85
+  bowlRadius: 0.3
   limitArea: 1
   areaMin: {x: 15.6, y: 3.4}
   areaMax: {x: 19.4, y: 6.6}
@@ -49965,8 +50043,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Yar\u0131n: ..."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: e80288565c6193f49bb9ed12a43e695c, type: 2}
+  m_sharedMaterial: {fileID: -2017294734414040858, guid: e80288565c6193f49bb9ed12a43e695c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -50063,7 +50141,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  - {fileID: -2017294734414040858, guid: e80288565c6193f49bb9ed12a43e695c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -59028,6 +59106,7 @@ GameObject:
   - component: {fileID: 1393250494}
   - component: {fileID: 1393250495}
   - component: {fileID: 1393250496}
+  - component: {fileID: 1393250497}
   m_Layer: 0
   m_Name: Ambar
   m_TagString: Untagged
@@ -59088,6 +59167,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.8, y: 2.5437503, z: 2.8}
   m_Center: {x: 0, y: 1.2718751, z: 0}
+--- !u!114 &1393250497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1393250493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2f157cac55581c40985d0a7b0a2eca4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StorageUpgrade
+  storage: 1
+  capacityPerUpgrade: 25
+  baseCost: 150
+  costGrowth: 1.6
+  maxUpgrades: 5
 --- !u!1 &1393475116
 GameObject:
   m_ObjectHideFlags: 0
@@ -87342,3 +87438,4 @@ SceneRoots:
   - {fileID: 1121321613}
   - {fileID: 1455909667}
   - {fileID: 788258357}
+  - {fileID: 402247949}
