@@ -46,6 +46,7 @@ public class Customer : MonoBehaviour, IInteractable
                     ReputationManager.Instance?.OnCustomerMissed();
                     GameEvents.RaiseCustomerLeft();
                     if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.AngryCustomer);
+                    if (TryGetComponent(out CustomerWalkBob bob)) bob.PlayAngry();
                     Leave();
                 }
                 break;
@@ -69,6 +70,7 @@ public class Customer : MonoBehaviour, IInteractable
     public void Served()
     {
         GameEvents.RaiseCustomerServed();
+        if (TryGetComponent(out CustomerWalkBob bob)) bob.PlayHappy();
         Leave();
     }
 
@@ -81,5 +83,5 @@ public class Customer : MonoBehaviour, IInteractable
     public void OnHoverEnter() { } // TODO: vurgulama (3. Kişi'nin highlight yöntemi belli olunca)
     public void OnHoverExit() { }
 
-    public string GetLabel() => $"Müşteri: {WantedItem} x{WantedAmount}";
+    public string GetLabel() => $"Müşteri: {UIFactory.ItemName(WantedItem)} x{WantedAmount}";
 }

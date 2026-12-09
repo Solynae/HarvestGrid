@@ -36,7 +36,7 @@ public class WeatherBoard : MonoBehaviour
     {
         // Pano sadece yarını gösterir (tahmin). Bugünün havası HUD'da (3. Kişi).
         if (label != null)
-            label.text = $"Yarın: {GetName(tomorrow)}\n{GetHint(tomorrow)}";
+            label.text = $"Yarın: {GetName(tomorrow)}\n<size=70%>{GetHint(tomorrow)}</size>";
 
         if (iconRenderer != null)
         {

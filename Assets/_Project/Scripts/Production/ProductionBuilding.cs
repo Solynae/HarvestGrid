@@ -12,12 +12,11 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     [SerializeField] private ProductionState state = ProductionState.Idle;
     [SerializeField] private float remainingSeconds;
 
-    [Header("Greybox renkleri")]
-    [SerializeField] private Color idleColor    = new Color(0.65f, 0.65f, 0.65f);
-    [SerializeField] private Color workingColor = new Color(0.40f, 0.60f, 0.90f);
-    [SerializeField] private Color readyColor   = new Color(0.95f, 0.80f, 0.20f);
+    [Header("Hazır ürün resmi")]
+    [SerializeField] private float iconHeight = 3.6f;  // binanın üstünde ne kadar yukarıda
+    [SerializeField] private float iconSize = 1.1f;    // dünya birimi cinsinden genişlik
 
-    private Renderer[] renderers;
+    private GameObject productIcon;
 
     public ProductionState State => state;
 
@@ -30,14 +29,6 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     protected abstract bool TryTakeInput();               // girdiyi envanterden alır
     protected virtual SfxId ReadySound => SfxId.None;     // üretim bitince çalacak ses
     protected virtual int XpOnStart => 0;                 // üretim başlatınca verilen XP
-
-    private void Awake()
-    {
-        // Küp birden fazla parçadan oluşabilir, hepsini boyarız
-        renderers = GetComponentsInChildren<Renderer>();
-    }
-
-    private void Start() => UpdateVisual();
 
     private void Update()
     {
@@ -54,7 +45,6 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
 
         remainingSeconds = Seconds;
         state = ProductionState.Working;
-        UpdateVisual();
 
         if (ProgressionManager.Instance != null && XpOnStart > 0)
             ProgressionManager.Instance.AddXP(XpOnStart);
@@ -64,7 +54,7 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     {
         remainingSeconds = 0f;
         state = ProductionState.Ready;
-        UpdateVisual();
+        ShowProductIcon();
         GameEvents.RaiseToast($"{BuildingName}: {GetItemName(OutputItem)} hazır!");
         // Kompostun sesi yok (SfxId.None). Sandbox'ta AudioManager olmayabilir.
         if (AudioManager.Instance != null && ReadySound != SfxId.None)
@@ -83,7 +73,30 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
         if (!InventoryManager.Instance.TryAdd(OutputItem, OutputAmount)) return;
 
         state = ProductionState.Idle;
-        UpdateVisual();
+        if (productIcon != null) Destroy(productIcon);
+    }
+
+    // Ürün hazır olunca resmini (ItemData.icon) binanın üstünde gösterir.
+    // Resim binanın çocuğu olduğu için ona tıklamak da binaya tıklamak sayılır.
+    private void ShowProductIcon()
+    {
+        if (InventoryManager.Instance == null) return;
+
+        ItemData data = InventoryManager.Instance.GetData(OutputItem);
+        if (data == null || data.icon == null) return;
+
+        productIcon = new GameObject("ProductIcon");
+        productIcon.transform.SetParent(transform);
+        productIcon.transform.position = transform.position + Vector3.up * iconHeight;
+        // Kamera dönmediği için resmi bir kez kameraya çevirmek yeterli
+        if (Camera.main != null) productIcon.transform.rotation = Camera.main.transform.rotation;
+
+        productIcon.AddComponent<SpriteRenderer>().sprite = data.icon;
+        Vector2 spriteSize = data.icon.bounds.size;
+        productIcon.transform.localScale = Vector3.one * (iconSize / spriteSize.x);
+
+        BoxCollider box = productIcon.AddComponent<BoxCollider>();
+        box.size = new Vector3(spriteSize.x, spriteSize.y, 0.1f);
     }
 
     // Girdi bir ürün türüyse (buğday, mısır) alt sınıflar bunu kullanır.
@@ -146,17 +159,4 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     // Test için: Play modunda bileşenin ⋮ menüsünden tıklamayı dene
     [ContextMenu("Test/Tıkla")]
     private void TestClick() => OnPrimaryClick();
-
-    // ---------- Görünüm ----------
-
-    private void UpdateVisual()
-    {
-        if (renderers == null) return;
-
-        Color color = state == ProductionState.Ready ? readyColor
-                    : state == ProductionState.Working ? workingColor : idleColor;
-
-        // .material her bina için kendi kopyasını oluşturur
-        foreach (Renderer r in renderers) r.material.color = color;
-    }
 }

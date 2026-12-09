@@ -13,5 +13,45 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `sfx_train_arrive.wav` — Freesound Sound #663758 by TWreckx (https://freesound.org/people/TWreckx/sounds/663758/) — License: CC0
 - `sfx_helicopter_arrive.wav` — Freesound Sound #624907 by jedwards8319 (https://freesound.org/people/jedwards8319/sounds/624907/) — License: CC0
 
+### P2 Modeller (`Assets/_Project/Art/Models/`)
+AI ile üretildi: referans görseller ChatGPT (OpenAI) ile çizildi, 3D modeller Tencent Hunyuan 3D ile görselden üretildi (OBJ + PBR doku). Dokular 4096'dan 1024'e küçültüldü, metallic/roughness haritaları kullanılmadı.
+Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney Kore'de geçerli değil). AI kullanımı raporda Bölüm 4.7 ve Ek E'de beyan edildi.
+- `Villagers/Villager1-3` — köylü müşteriler
+- `Stand` — pazar tezgâhı
+- `Train/Empty`, `Train/Full` — boş ve dolu vagonlu tren
+- `Station` — tren istasyonu platformu
+- `Tunnel` — tren tüneli
+- `Helikopter` — kargo helikopteri (pervane Unity'de küplerle yapıldı)
+- `Helipad` — helikopter pisti
+- `Sign` — kilit tabelası
+- `Buildings/CowBarn`, `Buildings/Ambar`, `Buildings/ChickenCoop`, `Buildings/Silo`, `Buildings/CompostBin` — ahır, ambar, kümes, silo, kompost; Esma'nın `Art/Buildings/` resimlerinden (izniyle) Hunyuan 3D ile üretildi
+- `Pond` — gölet (su yüzeyi `Art/Materials/StylizedWater.shader` ile, Claude Code ile yazıldı)
+- `Dog`, `DogHouse` — çiftlik köpeği ve kulübesi (hareketler `FarmDog.cs` ile koddan)
+
+### P2 Zemin Görselleri (`Assets/_Project/Art/Ground/`)
+- `grass.png` — tekrarlanan çimen dokusu, ChatGPT (OpenAI) ile üretildi; renkleri ve boyutu Claude Code ile yazılan bir betikle ayarlandı.
+- `mud.png` — çamur lekesi, ChatGPT (OpenAI) ile üretildi; kenar yumuşatma ve renk ayarı Claude Code ile yazılan bir betikle yapıldı.
+- Çitler (`FenceBuilder.cs`) ve kelebekler (`Butterflies.cs`) model kullanmaz, Unity'nin hazır şekillerinden koddan kurulur.
+
+
+### P1 3D Modeller (`Assets/ThirdParty/Quaternius/`)
+Paketlerden sadece kullanılan dosyalar alındı.
+- `Crops/` — "Ultimate Crops Pack" by Quaternius (https://quaternius.com/packs/ultimatecrops.html) — License: CC0
+- `Nature/` — "Ultimate Stylized Nature Pack" by Quaternius (https://quaternius.com/packs/ultimatestylizednature.html) — License: CC0
+
+### P1 Bina Görselleri (`Assets/_Project/Art/Buildings/`)
+- `ambar.png`, `ahir.png`, `kumes.png`, `silo.png`, `kompost.png` — ChatGPT (OpenAI) ile üretildi, arka planı Claude Code ile yazılan bir betikle silindi. `kompost.png`'nin renkleri ve çatı kiremitleri de aynı yolla diğer binalara uyduruldu.
+- `shadow.png` — Claude Code ile yazılan bir betikle üretildi.
+
+### P1 Ürün İkonları (`Assets/_Project/Art/Icons/`)
+- `egg.png`, `milk.png`, `fertilizer.png` — ChatGPT (OpenAI) ile üretildi.
+
+### P1 Hava Panosu Görselleri (`Assets/_Project/Art/WeatherBoard/`)
+- `weather_board.png`, `weather_sunny.png`, `weather_rainy.png`, `weather_dry.png` — Claude Code ile yazılan bir Python (Pillow) betiğiyle üretildi.
+
+### P1 Parsel Görselleri (`Assets/_Project/Art/Plots/`)
+- `plot_locked.png`, `plot_empty.png`, `plot_plowed.png`, `plot_growing.png`, `plot_ready.png`, `plot_hover.png`, `plot_tile.obj` — Claude Code ile yazılan Python betikleriyle üretildi.
+
+
 ### P3 UI ve Ses (`Assets/ThirdParty/Kenney/`)
 - `UI/Button_Green.png`, `UI/Panel_Grey.png`, `Sounds/click-a.ogg`, `Sounds/switch-a.ogg` — "UI Pack 2.0" by Kenney (https://kenney.nl/assets/ui-pack) — License: CC0

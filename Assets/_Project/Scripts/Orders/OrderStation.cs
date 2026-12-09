@@ -11,6 +11,10 @@ public class OrderStation : MonoBehaviour, IInteractable
     [SerializeField] OrderProfile profile;
     [SerializeField] GameObject vehicle; // tren/helikopter modeli (bu objenin çocuğu)
 
+    [Header("İsteğe bağlı: boş gelir, dolu gider")]
+    [SerializeField] GameObject emptyLook;  // vehicle'ın çocuğu: boş vagonlu model
+    [SerializeField] GameObject loadedLook; // vehicle'ın çocuğu: dolu vagonlu model
+
     State state = State.Idle;
     Order current;
     float cooldownLeft;
@@ -85,6 +89,7 @@ public class OrderStation : MonoBehaviour, IInteractable
             vehicle.transform.localPosition = restPos + profile.arriveFrom;
             vehicle.SetActive(true);
         }
+        SetLoaded(false); // her seferinde boş gelir
         if (AudioManager.Instance != null) AudioManager.Instance.Play(profile.arriveSound);
     }
 
@@ -114,12 +119,20 @@ public class OrderStation : MonoBehaviour, IInteractable
         }
     }
 
+    // Boş/dolu görünümü değiştirir. Alanlar boşsa hiçbir şey yapmaz (helikopter gibi).
+    void SetLoaded(bool loaded)
+    {
+        if (emptyLook != null) emptyLook.SetActive(!loaded);
+        if (loadedLook != null) loadedLook.SetActive(loaded);
+    }
+
     void TryDeliver()
     {
         if (state == State.Waiting && current != null && OrderSystem.Instance.TryDeliver(current))
         {
             Debug.Log($"[Order] {profile.displayName} siparişi teslim edildi.");
             if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.OrderComplete);
+            SetLoaded(true); // ürünler yüklendi, dolu gider
             StartLeaving();
         }
     }
@@ -139,7 +152,7 @@ public class OrderStation : MonoBehaviour, IInteractable
     static string Describe(Order o)
     {
         string s = "";
-        for (int i = 0; i < o.items.Count; i++) s += $"{o.items[i]} x{o.amounts[i]}  ";
+        for (int i = 0; i < o.items.Count; i++) s += $"{UIFactory.ItemName(o.items[i])} x{o.amounts[i]}  ";
         return s;
     }
 }

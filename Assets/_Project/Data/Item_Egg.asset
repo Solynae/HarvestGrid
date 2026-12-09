@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   type: 5
   displayName: Yumurta
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f244d1a9bef0420499ba1d73fdc3f95f, type: 3}
   storage: 1
   basePrice: 14
   xpOnSell: 3
