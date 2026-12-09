@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_Tomato
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   type: 3
-  displayName: 
+  displayName: Domates
   icon: {fileID: 0}
   storage: 1
   basePrice: 12

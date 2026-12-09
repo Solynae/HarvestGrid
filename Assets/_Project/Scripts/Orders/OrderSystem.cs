@@ -66,7 +66,7 @@ public class OrderSystem : MonoBehaviour
             if (inv.GetCount(order.items[i]) < order.amounts[i])
             {
                 Debug.Log($"[Order] Yeterli {order.items[i]} yok ({inv.GetCount(order.items[i])}/{order.amounts[i]})");
-                GameEvents.RaiseToast($"Sipariş için yeterli {order.items[i]} yok");
+                GameEvents.RaiseToast($"Sipariş için yeterli {UIFactory.ItemName(order.items[i])} yok");
                 return false;
             }
         }
