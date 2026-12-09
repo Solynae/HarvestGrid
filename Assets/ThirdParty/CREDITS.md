@@ -24,6 +24,14 @@ Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney K
 - `Helikopter` — kargo helikopteri (pervane Unity'de küplerle yapıldı)
 - `Helipad` — helikopter pisti
 - `Sign` — kilit tabelası
+- `Buildings/CowBarn`, `Buildings/Ambar`, `Buildings/ChickenCoop`, `Buildings/Silo`, `Buildings/CompostBin` — ahır, ambar, kümes, silo, kompost; Esma'nın `Art/Buildings/` resimlerinden (izniyle) Hunyuan 3D ile üretildi
+- `Pond` — gölet (su yüzeyi `Art/Materials/StylizedWater.shader` ile, Claude Code ile yazıldı)
+- `Dog`, `DogHouse` — çiftlik köpeği ve kulübesi (hareketler `FarmDog.cs` ile koddan)
+
+### P2 Zemin Görselleri (`Assets/_Project/Art/Ground/`)
+- `grass.png` — tekrarlanan çimen dokusu, ChatGPT (OpenAI) ile üretildi; renkleri ve boyutu Claude Code ile yazılan bir betikle ayarlandı.
+- `mud.png` — çamur lekesi, ChatGPT (OpenAI) ile üretildi; kenar yumuşatma ve renk ayarı Claude Code ile yazılan bir betikle yapıldı.
+- Çitler (`FenceBuilder.cs`) ve kelebekler (`Butterflies.cs`) model kullanmaz, Unity'nin hazır şekillerinden koddan kurulur.
 
 
 ### P1 3D Modeller (`Assets/ThirdParty/Quaternius/`)
