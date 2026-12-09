@@ -85,5 +85,11 @@ public class Customer : MonoBehaviour, IInteractable
     public void OnHoverEnter() { } // TODO: vurgulama (3. Kişi'nin highlight yöntemi belli olunca)
     public void OnHoverExit() { }
 
-    public string GetLabel() => $"Müşteri: {UIFactory.ItemName(WantedItem)} x{WantedAmount}";
+    public string GetLabel()
+    {
+        string label = $"Müşteri: {UIFactory.ItemName(WantedItem)} x{WantedAmount}";
+        var data = InventoryManager.Instance != null ? InventoryManager.Instance.GetData(WantedItem) : null;
+        if (data != null) label += $" → {WantedAmount * PricingService.GetSellPrice(data, Freshness.Fresh)} coin";
+        return label;
+    }
 }

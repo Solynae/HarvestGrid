@@ -41,7 +41,13 @@ public class EconomyManager : MonoBehaviour
     {
         var data = new EconomySaveData { coins = Coins };
 
-        if (InventoryManager.Instance != null) data.items = InventoryManager.Instance.GetSaveData();
+        if (InventoryManager.Instance != null)
+        {
+            data.items = InventoryManager.Instance.GetSaveData();
+            data.siloBonus = InventoryManager.Instance.GetBonus(StorageType.Silo);
+            data.barnBonus = InventoryManager.Instance.GetBonus(StorageType.Barn);
+        }
+        if (SalesStand.Instance != null) data.marketOpen = SalesStand.Instance.IsOpen;
         if (ProgressionManager.Instance != null)
         {
             data.level = ProgressionManager.Instance.Level;
@@ -58,7 +64,9 @@ public class EconomyManager : MonoBehaviour
         Coins = Mathf.Max(0, data.coins);
         GameEvents.RaiseCoinsChanged(Coins);
 
+        InventoryManager.Instance?.LoadBonus(data.siloBonus, data.barnBonus);
         InventoryManager.Instance?.LoadSaveData(data.items);
+        SalesStand.Instance?.SetOpen(data.marketOpen, silent: true);
         ReputationManager.Instance?.Load(data.reputation);
         ProgressionManager.Instance?.Load(data.level, data.xp);
         UnlockManager.Instance?.CheckUnlocks(data.level); // tren/heliped level'e göre yeniden açılır
