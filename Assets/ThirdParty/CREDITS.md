@@ -27,6 +27,7 @@ Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney K
 - `Buildings/CowBarn`, `Buildings/Ambar`, `Buildings/ChickenCoop`, `Buildings/Silo`, `Buildings/CompostBin` — ahır, ambar, kümes, silo, kompost; Esma'nın `Art/Buildings/` resimlerinden (izniyle) Hunyuan 3D ile üretildi
 - `Pond` — gölet (su yüzeyi `Art/Materials/StylizedWater.shader` ile, Claude Code ile yazıldı)
 - `Dog`, `DogHouse` — çiftlik köpeği ve kulübesi (hareketler `FarmDog.cs` ile koddan)
+- `Chest` — level ödül sandığı (sallanma ve açılma hareketleri `RewardChest.cs` ile koddan)
 
 ### P2 Zemin Görselleri (`Assets/_Project/Art/Ground/`)
 - `grass.png` — tekrarlanan çimen dokusu, ChatGPT (OpenAI) ile üretildi; renkleri ve boyutu Claude Code ile yazılan bir betikle ayarlandı.

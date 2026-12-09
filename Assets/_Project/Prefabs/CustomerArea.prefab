@@ -156,6 +156,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a99d698f64527f74ea4e7e7f9f817aa4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SalesStand
+  signText: {fileID: 0}
+  openAtStart: 0
 --- !u!1 &6780708638485396726
 GameObject:
   m_ObjectHideFlags: 0
@@ -490,6 +492,8 @@ MonoBehaviour:
   - {fileID: 7214081677822213284}
   - {fileID: 701028951978563985}
   - {fileID: 2025001405251431631}
+  stockedItemChance: 1
+  firstCustomerDelay: 3
 --- !u!1001 &5141626259628616089
 PrefabInstance:
   m_ObjectHideFlags: 0
