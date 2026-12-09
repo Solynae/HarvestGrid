@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -10,6 +11,17 @@ using UnityEngine.UI;
 public class UIRoot : MonoBehaviour
 {
     public static UIRoot Instance { get; private set; }
+
+    [Header("Tema (boş bırakılırsa düz renkler kullanılır)")]
+    [Tooltip("Tüm arayüz yazılarının fontu (TextMeshPro Font Asset).")]
+    [SerializeField] private TMP_FontAsset font;
+    [Tooltip("Panellerin arka plan görseli. Sprite Editor'da kenarlıkları (Border) ayarlanmış olmalı.")]
+    [SerializeField] private Sprite panelSprite;
+    [Tooltip("Butonların görseli. Sprite Editor'da kenarlıkları (Border) ayarlanmış olmalı.")]
+    [SerializeField] private Sprite buttonSprite;
+    [SerializeField] private Color textColor = Color.white;
+    [Tooltip("Panel görselinin boyanacağı renk (açık gri görsel bu renge döner).")]
+    [SerializeField] private Color panelTint = new Color(0.20f, 0.30f, 0.20f, 0.92f);
 
     public Canvas Canvas { get; private set; }
     public RectTransform WorldLayer { get; private set; } // dünya üstü baloncuklar (en altta)
@@ -29,6 +41,13 @@ public class UIRoot : MonoBehaviour
             return;
         }
         Instance = this;
+
+        // Tema ayarlarını UIFactory'ye ver: bundan sonra oluşturulan her panel/yazı bunları kullanır
+        UIFactory.Font = font;
+        UIFactory.PanelSprite = panelSprite;
+        UIFactory.ButtonSprite = buttonSprite;
+        UIFactory.TextColor = textColor;
+        UIFactory.PanelTint = panelTint;
 
         RemoveStaleChildren();
         CreateCanvas();

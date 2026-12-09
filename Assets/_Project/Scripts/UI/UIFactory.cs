@@ -17,6 +17,14 @@ public static class UIFactory
     public static readonly Color AgingColor = new Color(0.90f, 0.78f, 0.29f);
     public static readonly Color SpoiledColor = new Color(0.60f, 0.42f, 0.24f);
 
+    // ---------- Tema (UIRoot Inspector'ından gelir) ----------
+    // Boş bırakılırsa düz renkler ve TextMeshPro'nun varsayılan fontu kullanılır.
+    public static TMP_FontAsset Font;     // tüm yazıların fontu
+    public static Sprite PanelSprite;     // panellerin arka plan görseli (9-slice)
+    public static Sprite ButtonSprite;    // butonların görseli (9-slice)
+    public static Color TextColor = Color.white;
+    public static Color PanelTint = new Color(0.20f, 0.30f, 0.20f, 0.92f);
+
     // Boş bir UI nesnesi (RectTransform'lu) oluşturur ve parent'ın altına koyar
     public static RectTransform CreateRect(string name, Transform parent)
     {
@@ -55,6 +63,18 @@ public static class UIFactory
         return image;
     }
 
+    // Temalı panel: tema görseli varsa onu kullanır (köşeleri bozulmadan esneyen 9-slice),
+    // yoksa düz renkli panel. HUD şeridi, menü kutusu, depo paneli ve bildirim için.
+    public static Image CreateStyledPanel(string name, Transform parent)
+    {
+        if (PanelSprite == null) return CreatePanel(name, parent, PanelColor);
+
+        Image image = CreatePanel(name, parent, PanelTint);
+        image.sprite = PanelSprite;
+        image.type = Image.Type.Sliced;
+        return image;
+    }
+
     // Yazı (TextMeshPro). raycastTarget = false: yazı fare tıklamasını engellemesin
     public static TextMeshProUGUI CreateText(string name, Transform parent, string text, float fontSize,
         TextAlignmentOptions alignment = TextAlignmentOptions.Center)
@@ -64,7 +84,8 @@ public static class UIFactory
         tmp.text = text;
         tmp.fontSize = fontSize;
         tmp.alignment = alignment;
-        tmp.color = Color.white;
+        tmp.color = TextColor;
+        if (Font != null) tmp.font = Font;
         tmp.raycastTarget = false;
         return tmp;
     }
@@ -73,6 +94,12 @@ public static class UIFactory
     public static Button CreateButton(string name, Transform parent, string label, float fontSize, UnityAction onClick)
     {
         Image image = CreatePanel(name, parent, ButtonColor);
+        if (ButtonSprite != null)
+        {
+            image.sprite = ButtonSprite;
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
+        }
         Button button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
 
@@ -98,7 +125,11 @@ public static class UIFactory
     // Seçili butonu turuncu, diğerlerini yeşil gösterir
     public static void SetButtonSelected(Button button, bool selected)
     {
-        button.targetGraphic.color = selected ? ButtonSelectedColor : ButtonColor;
+        // Görselli butonlarda rengi değiştirmek yerine hafif sarı tonla vurgularız
+        if (ButtonSprite != null)
+            button.targetGraphic.color = selected ? new Color(1f, 0.85f, 0.45f) : Color.white;
+        else
+            button.targetGraphic.color = selected ? ButtonSelectedColor : ButtonColor;
     }
 
     // İçindekileri alt alta dizen düzen (menü butonları için)

@@ -51,3 +51,7 @@ Paketlerden sadece kullanılan dosyalar alındı.
 
 ### P1 Parsel Görselleri (`Assets/_Project/Art/Plots/`)
 - `plot_locked.png`, `plot_empty.png`, `plot_plowed.png`, `plot_growing.png`, `plot_ready.png`, `plot_hover.png`, `plot_tile.obj` — Claude Code ile yazılan Python betikleriyle üretildi.
+
+
+### P3 UI ve Ses (`Assets/ThirdParty/Kenney/`)
+- `UI/Button_Green.png`, `UI/Panel_Grey.png`, `Sounds/click-a.ogg`, `Sounds/switch-a.ogg` — "UI Pack 2.0" by Kenney (https://kenney.nl/assets/ui-pack) — License: CC0

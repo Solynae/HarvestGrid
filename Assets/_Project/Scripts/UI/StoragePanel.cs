@@ -38,7 +38,7 @@ public class StoragePanel : MonoBehaviour
         Button toggle = UIFactory.CreateButton("StorageButton", layer, "Depo (B)", 22f, Toggle);
         UIFactory.Place((RectTransform)toggle.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-16f, -90f), new Vector2(150f, 48f));
 
-        Image background = UIFactory.CreatePanel("StoragePanel", layer, UIFactory.PanelColor);
+        Image background = UIFactory.CreateStyledPanel("StoragePanel", layer);
         UIFactory.Place(background.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-16f, -150f), new Vector2(440f, 520f));
         panel = background.gameObject;
 

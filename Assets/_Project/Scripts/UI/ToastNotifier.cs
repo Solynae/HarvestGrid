@@ -21,8 +21,8 @@ public class ToastNotifier : MonoBehaviour
 
     private void Start()
     {
-        Image box = UIFactory.CreatePanel("Toast", UIRoot.Instance.ToastLayer, UIFactory.PanelColor);
-        UIFactory.Place(box.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(760f, 56f));
+        Image box = UIFactory.CreateStyledPanel("Toast", UIRoot.Instance.ToastLayer);
+        UIFactory.Place(box.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 170f), new Vector2(760f, 56f));
         box.raycastTarget = false; // bildirim tıklamayı engellemesin
 
         text = UIFactory.CreateText("Text", box.transform, "", 26f);
