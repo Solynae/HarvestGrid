@@ -166,7 +166,7 @@ public class HUDController : MonoBehaviour
         for (int i = 0; i < ToolModeController.SlotCount; i++)
         {
             int slot = i; // butonun tıklama fonksiyonu doğru slotu hatırlasın diye kopya
-            Button button = UIFactory.CreateButton($"Slot{i + 1}", bar, "", 20f, () => SelectSlot(slot));
+            Button button = UIFactory.CreateButton($"Slot{i + 1}", bar, "", 18f, () => SelectSlot(slot));
             UIFactory.Place((RectTransform)button.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(startX + i * (slotWidth + gap), 0f), new Vector2(slotWidth, 88f));
             slotButtons[i] = button;
@@ -237,7 +237,7 @@ public class HUDController : MonoBehaviour
             TextMeshProUGUI label = UIFactory.GetLabelText(slotButtons[i]);
             label.text = item.HasValue ? UIFactory.ItemName(item.Value) : "-";
             label.alignment = sprite != null ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Center;
-            label.margin = new Vector4(4f, 0f, 4f, sprite != null ? 6f : 0f);
+            label.margin = new Vector4(4f, 0f, 4f, sprite != null ? 14f : 0f);
 
             slotBadges[i].gameObject.SetActive(badge != "");
             slotBadgeTexts[i].text = badge;
