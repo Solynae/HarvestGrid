@@ -12,15 +12,15 @@ public class FarmPlot : MonoBehaviour, IInteractable
     [SerializeField] private PlotState state = PlotState.Empty;
     [SerializeField] private Vector2Int cell;
 
-    [Header("Greybox renkleri (her durum için)")]
-    [SerializeField] private Color lockedColor  = new Color(0.35f, 0.35f, 0.35f);
-    [SerializeField] private Color emptyColor   = new Color(0.45f, 0.75f, 0.35f);
-    [SerializeField] private Color plowedColor  = new Color(0.45f, 0.30f, 0.15f);
-    [SerializeField] private Color growingColor = new Color(0.30f, 0.55f, 0.20f);
-    [SerializeField] private Color readyColor   = new Color(0.95f, 0.80f, 0.20f);
+    [Header("Görünüm (her durum için toprak dokusu)")]
+    [SerializeField] private Texture2D lockedTexture;
+    [SerializeField] private Texture2D emptyTexture;
+    [SerializeField] private Texture2D plowedTexture;
+    [SerializeField] private Texture2D growingTexture;
+    [SerializeField] private Texture2D readyTexture;
 
-    [Tooltip("Fare üstüne gelince renk ne kadar açılsın (0 = hiç, 1 = beyaz).")]
-    [Range(0f, 1f)] [SerializeField] private float hoverLighten = 0.3f;
+    [Tooltip("Fare üstündeyken açılan krem çerçeve (child obje).")]
+    [SerializeField] private GameObject hoverFrame;
 
     private Renderer rend;
     private CropGrowthFSM growth;
@@ -262,27 +262,24 @@ public class FarmPlot : MonoBehaviour, IInteractable
 
     // ---------- Görünüm ----------
 
-    // Durumun rengini uygular. Fare üstündeyse rengi biraz açar.
+    // Durumun dokusunu uygular. Fare üstündeyse çerçeveyi açar.
     private void UpdateVisual()
     {
-        if (rend == null) return;
-
-        Color color = GetStateColor();
-        if (isHovered) color = Color.Lerp(color, Color.white, hoverLighten);
+        if (hoverFrame != null) hoverFrame.SetActive(isHovered);
 
         // .material her parsel için kendi kopyasını oluşturur, böylece parseller birbirini boyamaz
-        rend.material.color = color;
+        if (rend != null) rend.material.mainTexture = GetStateTexture();
     }
 
-    private Color GetStateColor()
+    private Texture2D GetStateTexture()
     {
         switch (state)
         {
-            case PlotState.Locked:  return lockedColor;
-            case PlotState.Plowed:  return plowedColor;
-            case PlotState.Growing: return growingColor;
-            case PlotState.Ready:   return readyColor;
-            default:                return emptyColor;
+            case PlotState.Locked:  return lockedTexture;
+            case PlotState.Plowed:  return plowedTexture;
+            case PlotState.Growing: return growingTexture;
+            case PlotState.Ready:   return readyTexture;
+            default:                return emptyTexture;
         }
     }
 }
