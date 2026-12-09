@@ -90,7 +90,9 @@ public class OrderSystem : MonoBehaviour
         if (total < fullTotal) GameEvents.RaiseToast("Siparişte bayat ürün vardı, ödül biraz düştü");
 
         var p = order.profile;
-        EconomyManager.Instance?.AddCoins(Mathf.RoundToInt(total * p.coinMultiplier));
+        int reward = Mathf.RoundToInt(total * p.coinMultiplier);
+        EconomyManager.Instance?.AddCoins(reward);
+        DaySummary.AddCoins(reward);
         ProgressionManager.Instance?.AddXP(p.xpReward);
         if (p.reputationReward > 0) ReputationManager.Instance?.Add(p.reputationReward);
 

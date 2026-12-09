@@ -13,6 +13,12 @@ public class SalesStand : MonoBehaviour, IInteractable
     [SerializeField] TMP_Text signText;
     [SerializeField] bool openAtStart = false;
 
+    [Header("Hızlı servis bahşişi")]
+    [Tooltip("Müşterinin sabrı bu orandan fazla kalmışken servis yapılırsa bahşiş verir (0.7 = ilk %30'unda)")]
+    [Range(0f, 1f)] [SerializeField] float tipPatienceThreshold = 0.7f;
+    [Tooltip("Bahşiş, satış fiyatının bu oranı (en az 1 coin)")]
+    [Range(0f, 1f)] [SerializeField] float tipPercent = 0.2f;
+
     public bool IsOpen { get; private set; }
 
     void Awake()
@@ -26,14 +32,17 @@ public class SalesStand : MonoBehaviour, IInteractable
         }
         IsOpen = openAtStart;
         RefreshSign();
+        if (GetComponent<DaySummary>() == null) gameObject.AddComponent<DaySummary>(); // gün sonu özeti
     }
 
     // ---- Pazarı aç / kapat ----
-    public void SetOpen(bool open)
+    // silent: kayıt yüklenirken ses ve bildirim çıkmasın
+    public void SetOpen(bool open, bool silent = false)
     {
         if (IsOpen == open) return;
         IsOpen = open;
         RefreshSign();
+        if (silent) return;
         if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.CashRegister);
 
         if (open) GameEvents.RaiseToast("Pazar açıldı, müşteriler gelmeye başlayacak");
@@ -66,6 +75,16 @@ public class SalesStand : MonoBehaviour, IInteractable
 
         EconomyManager.Instance?.AddCoins(price);
         var data = inv.GetData(c.WantedItem);
+
+        // Hızlı servise bahşiş
+        if (c.Patience01 >= tipPatienceThreshold)
+        {
+            int tip = Mathf.Max(1, Mathf.RoundToInt(price * tipPercent));
+            EconomyManager.Instance?.AddCoins(tip);
+            DaySummary.AddCoins(tip);
+            GameEvents.RaiseToast($"Hızlı servis! +{tip} bahşiş");
+        }
+        DaySummary.AddCoins(price);
 
         // Bayatlayan ürün daha ucuza satılır; oyuncu bunu görsün
         int fullPrice = data != null ? c.WantedAmount * PricingService.GetSellPrice(data, Freshness.Fresh) : price;

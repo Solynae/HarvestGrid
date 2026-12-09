@@ -12,4 +12,7 @@ public class EconomySaveData
     public int xp;
     public int reputation;
     public List<ItemBatch> items = new List<ItemBatch>(); // depo partileri (ürün, adet, eklendiği gün)
+    public int siloBonus;        // depo büyütmeden gelen ek kapasite
+    public int barnBonus;
+    public bool marketOpen;      // pazar açık mı
 }
