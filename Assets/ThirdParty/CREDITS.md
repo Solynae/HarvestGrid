@@ -37,3 +37,9 @@ Paketlerden sadece kullanılan dosyalar alındı.
 
 ### P1 Ürün İkonları (`Assets/_Project/Art/Icons/`)
 - `egg.png`, `milk.png`, `fertilizer.png` — ChatGPT (OpenAI) ile üretildi.
+
+### P1 Hava Panosu Görselleri (`Assets/_Project/Art/WeatherBoard/`)
+- `weather_board.png`, `weather_sunny.png`, `weather_rainy.png`, `weather_dry.png` — Claude Code ile yazılan bir Python (Pillow) betiğiyle üretildi.
+
+### P1 Parsel Görselleri (`Assets/_Project/Art/Plots/`)
+- `plot_locked.png`, `plot_empty.png`, `plot_plowed.png`, `plot_growing.png`, `plot_ready.png`, `plot_hover.png`, `plot_tile.obj` — Claude Code ile yazılan Python betikleriyle üretildi.
