@@ -83,5 +83,5 @@ public class Customer : MonoBehaviour, IInteractable
     public void OnHoverEnter() { } // TODO: vurgulama (3. Kişi'nin highlight yöntemi belli olunca)
     public void OnHoverExit() { }
 
-    public string GetLabel() => $"Müşteri: {WantedItem} x{WantedAmount}";
+    public string GetLabel() => $"Müşteri: {UIFactory.ItemName(WantedItem)} x{WantedAmount}";
 }

@@ -19,7 +19,7 @@ public class SalesStand : MonoBehaviour
         if (!inv.TryRemoveFifo(c.WantedItem, c.WantedAmount, out int price))
         {
             Debug.Log($"Yeterli {c.WantedItem} yok ({inv.GetCount(c.WantedItem)}/{c.WantedAmount})");
-            GameEvents.RaiseToast($"Depoda yeterli {c.WantedItem} yok");
+            GameEvents.RaiseToast($"Depoda yeterli {UIFactory.ItemName(c.WantedItem)} yok");
             return false;
         }
 
