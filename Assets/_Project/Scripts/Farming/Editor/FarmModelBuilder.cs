@@ -25,8 +25,8 @@ public static class FarmModelBuilder
         MoveBuilding("Ambar", new Vector3(21.5f, 0f, 2.5f), new Vector2Int(20, 1), new Vector2Int(3, 3));
         MoveBuilding("ChickenCoop", new Vector3(17f, 0f, 8f), new Vector2Int(16, 7), new Vector2Int(2, 2));
         MoveBuilding("CowBarn", new Vector3(21.5f, 0f, 8.5f), new Vector2Int(20, 7), new Vector2Int(3, 3));
-        MoveBuilding("CompostBin", new Vector3(11f, 0f, 6f), new Vector2Int(10, 5), new Vector2Int(2, 2));
-        MoveBuilding("WeatherBoard", new Vector3(11.5f, 0f, 10.5f), new Vector2Int(11, 10), new Vector2Int(1, 1));
+        MoveBuilding("CompostBin", new Vector3(11.5f, 0f, 2f), new Vector2Int(10, 1), new Vector2Int(3, 2));
+        MoveBuilding("WeatherBoard", new Vector3(10.5f, 0f, 12f), new Vector2Int(10, 11), new Vector2Int(1, 2));
         MoveHelipad(new Vector3(19.5f, 0f, 13.5f), new Vector2Int(18, 12));
 
         // Sahnedeki obje, resim dosyası, ekrandaki genişliği
@@ -34,7 +34,7 @@ public static class FarmModelBuilder
         PlaceSprite("Ambar", "ambar", 4f);
         PlaceSprite("ChickenCoop", "kumes", 3f);
         PlaceSprite("CowBarn", "ahir", 3.8f);
-        PlaceSprite("CompostBin", "kompost", 2.9f);
+        PlaceSprite("CompostBin", "kompost", 3.9f);
 
         BuildRoad();
         ClearPaths();
