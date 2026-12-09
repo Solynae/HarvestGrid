@@ -26,3 +26,8 @@ MonoBehaviour:
   coinMultiplier: 1.5
   xpReward: 30
   reputationReward: 0
+  extraItemsByLevel:
+  - minLevel: 6
+    items: 0300000004000000
+  - minLevel: 7
+    items: 0500000006000000

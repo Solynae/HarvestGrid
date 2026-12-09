@@ -43,7 +43,9 @@ public class Customer : MonoBehaviour, IInteractable
                 patienceLeft -= dt;
                 if (patienceLeft <= 0f)
                 {
-                    ReputationManager.Instance?.OnCustomerMissed();
+                    // 1. gün öğrenme günü: kaçan müşteri itibarı düşürmez
+                    if (TimeManager.Instance == null || TimeManager.Instance.CurrentDay > 1)
+                        ReputationManager.Instance?.OnCustomerMissed();
                     GameEvents.RaiseCustomerLeft();
                     if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.AngryCustomer);
                     if (TryGetComponent(out CustomerWalkBob bob)) bob.PlayAngry();
