@@ -98,6 +98,13 @@ public class InventoryManager : MonoBehaviour
         return true;
     }
 
+    // Debug paneli için: bir deponun (silo ya da ambar) içindeki her şeyi siler
+    public void ClearStorage(StorageType s)
+    {
+        batches.RemoveAll(b => StorageOf(b.type) == s);
+        GameEvents.RaiseItemsChanged();
+    }
+
     // FIFO: önce en eski (bozuk olmayan) parti kullanılır.
     public bool TryRemove(ItemType t, int amount) => TryRemoveFifo(t, amount, out _);
 

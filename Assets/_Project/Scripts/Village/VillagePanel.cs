@@ -18,6 +18,7 @@ public class VillagePanel : MonoBehaviour
     [SerializeField] Sprite background;   // Art/Village/village_bg (orta: meydan)
     [SerializeField] Sprite leftBackground;  // Art/Village/village_left (sol: köy girişi, ilan panosu)
     [SerializeField] Sprite rightBackground; // Art/Village/village_right (sağ: fırın, kuyu)
+    [SerializeField] Sprite rightBackgroundOpen; // fırın açılınca (BalanceSettings.bakeryLevel): kepenkleri açık, ekmekli hali. Boşsa eski resim kalır
     [SerializeField] Sprite pinwheel;           // Art/Village/village_pinwheel (resimden kesilmiş fırıldak)
     [SerializeField] Sprite pinwheelBackground; // Art/Village/village_pinwheel_bg (fırıldağın arkasındaki duvar)
     [SerializeField] Sprite[] flags;            // Art/Village/village_flag0..4 (soldan sağa)
@@ -588,7 +589,8 @@ public class VillagePanel : MonoBehaviour
         // Sağ: fırın, bank ve kuyu
         if (rightBackground != null)
         {
-            var right = CreatePage(2, rightBackground, VillageLife.Right);
+            bool bakeryOpenNow = CurrentLevel() >= BalanceSettings.Instance.bakeryLevel && rightBackgroundOpen != null;
+            var right = CreatePage(2, bakeryOpenNow ? rightBackgroundOpen : rightBackground, VillageLife.Right);
             lives[2].Init(VillageLife.Right, null, null, null);
             bool bakeryOpen = CurrentLevel() >= BalanceSettings.Instance.bakeryLevel;
             CreateHotspot(right, BakeryArea, bakeryOpen ? "Zesna'nın Fırını" : "Fırın (Yakında)", () =>

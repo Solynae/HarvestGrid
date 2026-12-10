@@ -3,7 +3,12 @@ guid: 09a8693185e3d1a4ebcde9ea307cc082
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: mill_texture
+    second: {fileID: 2800000, guid: 23574c1248757854a91835513711b663, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

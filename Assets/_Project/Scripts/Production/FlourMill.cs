@@ -58,10 +58,13 @@ public class FlourMill : ProductionBuilding
     void OnDestroy()
     {
         if (Instance == this) Instance = null;
-        progress?.Destroy();
+        try { progress?.Destroy(); } catch (MissingReferenceException) { } // oyun kapanırken arayüz bizden önce silinebiliyor
     }
 
-    void OnDisable() => progress?.SetVisible(false);
+    void OnDisable()
+    {
+        try { progress?.SetVisible(false); } catch (MissingReferenceException) { progress = null; } // oyun kapanırken arayüz zaten silinmiş olabilir
+    }
 
     // Tohumcu ve kayıt çağırır. Sahnede değirmen yoksa sadece bilgi saklanır.
     public static void SetOwned(bool owned)
@@ -85,6 +88,17 @@ public class FlourMill : ProductionBuilding
         }
     }
 
+    // Hazır un resmi binanın çocuğu olarak çıkıyor. Değirmen büyütüldüğü için (Scale 6 gibi) resim de onunla büyüyordu.
+    // Bir kez küçültüyoruz ki kümes ve ahırdaki ikonlarla aynı boyda olsun (ProductionBuilding'e dokunmadan).
+    void FixProductIcon()
+    {
+        var icon = transform.Find("ProductIcon");
+        if (icon == null) return;
+        float s = transform.lossyScale.x;
+        if (s > 0.0001f) icon.localScale /= s;
+        icon.name = "ProductIcon (ok)";   // bir daha düzeltilmesin
+    }
+
     Bounds WorldBounds()
     {
         var renderers = GetComponentsInChildren<Renderer>();
@@ -103,6 +117,8 @@ public class FlourMill : ProductionBuilding
         sailSpin = Mathf.MoveTowards(sailSpin, working ? 1f : 0f, dt * 0.8f);
         if (sails != null && sailSpin > 0f)
             sails.localRotation *= Quaternion.AngleAxis(sailSpeed * sailSpin * dt, sailAxis);
+
+        FixProductIcon();
 
         // Kalan süre çubuğu
         if (working)

@@ -108,6 +108,15 @@ public class ZesnaGuide : MonoBehaviour
         new Line("Benim fırınım da çok yakında açılıyor, birkaç seviye sonra! Un bozulmaz, sen şimdiden biriktir. Fırın açılınca hepsini getir, sana iyi para veririm!", Focus.Mill)
     };
     const int MillTipId = 106;
+
+    // Fırın açılınca (BalanceSettings.bakeryLevel) köye ilk gidişte, fırının önünde
+    static readonly Line[] BakeryLines =
+    {
+        new Line("{ad}! Sonunda oldu, fırınım açıldı! Bak, kepenkleri kaldırdım, vitrin mis gibi ekmeklerle doldu.", Focus.VillageBakery, true),
+        new Line("Bundan sonra ekmeklerimi senin unundan yapmak istiyorum! Değirmende öğüttüğün unu bana getir, her çuvalına iyi para veririm. Fırına tıklaman yeterli.", Focus.VillageBakery),
+        new Line("Senin taze ununla yaptığım ekmekler bütün köyün sofrasına gidecek. Şimdiden çok teşekkür ederim!", Focus.VillageBakery, true)
+    };
+    const int BakeryTipId = 107;
     int trainUnlockedDay;   // trenin açıldığı gün (Hasan Amca ertesi günden itibaren görünür)
 
     // İlk hırsız geldiğinde
@@ -255,6 +264,15 @@ public class ZesnaGuide : MonoBehaviour
             pending.Add(new Pending { lines = HasanIntro, feature = HasanIntroId, village = true });
             added = true;
         }
+        // Fırın açıldıysa Zesna fırınının önünde karşılar
+        int level = ProgressionManager.Instance != null ? ProgressionManager.Instance.Level : 1;
+        if (BalanceSettings.Instance != null && level >= BalanceSettings.Instance.bakeryLevel
+            && !tipsSeen.Contains(BakeryTipId) && !pending.Exists(p => p.feature == BakeryTipId))
+        {
+            pending.Add(new Pending { lines = BakeryLines, feature = BakeryTipId, village = true });
+            added = true;
+        }
+
         // İlan panosu açıldıysa Hasan Amca görevleri anlatır (tanışmadan sonra sıraya girer)
         if (QuestBoard.IsUnlocked && !tipsSeen.Contains(HasanBoardId) && !pending.Exists(p => p.feature == HasanBoardId))
         {
