@@ -25,6 +25,8 @@ public class AudioManager : MonoBehaviour
 
     private AudioSource musicSource;
     private AudioSource sfxSource;
+    private AudioSource loopSource;   // sürekli tekrar eden ortam sesi (ör. yağmur)
+    private SoundEntry loopEntry;
     private readonly Dictionary<SfxId, SoundEntry> lookup = new Dictionary<SfxId, SoundEntry>();
     private float sfxVolume = 1f;
 
@@ -44,6 +46,11 @@ public class AudioManager : MonoBehaviour
 
         sfxSource = gameObject.AddComponent<AudioSource>();
         sfxSource.playOnAwake = false;
+
+        // Üçüncü kaynak: bitince baştan çalan ortam sesleri için (yağmurlu gün boyunca yağmur)
+        loopSource = gameObject.AddComponent<AudioSource>();
+        loopSource.loop = true;
+        loopSource.playOnAwake = false;
 
         // Listeyi hızlı arama için sözlüğe çevir
         foreach (SoundEntry entry in sounds)
@@ -75,10 +82,30 @@ public class AudioManager : MonoBehaviour
             sfxSource.PlayOneShot(entry.clip, entry.volume * sfxVolume);
     }
 
+    // Sesi durdurulana kadar tekrar tekrar çalar. Zaten aynı ses çalıyorsa baştan başlatmaz.
+    public void PlayLoop(SfxId id)
+    {
+        if (!lookup.TryGetValue(id, out SoundEntry entry)) return;
+        if (loopSource.isPlaying && loopEntry == entry) return;
+
+        loopEntry = entry;
+        loopSource.clip = entry.clip;
+        loopSource.volume = entry.volume * sfxVolume;
+        loopSource.Play();
+    }
+
+    public void StopLoop()
+    {
+        loopSource.Stop();
+        loopEntry = null;
+    }
+
     // Ayarlar menüsü çağırır (0 = sessiz, 1 = tam ses)
     public void SetVolumes(float musicVolume, float effectsVolume)
     {
         musicSource.volume = Mathf.Clamp01(musicVolume);
         sfxVolume = Mathf.Clamp01(effectsVolume);
+        // Çalmakta olan döngü sesi de yeni efekt ses seviyesine uysun
+        if (loopSource != null && loopEntry != null) loopSource.volume = loopEntry.volume * sfxVolume;
     }
 }

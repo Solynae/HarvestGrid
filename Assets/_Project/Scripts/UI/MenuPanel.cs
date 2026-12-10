@@ -27,6 +27,7 @@ public class MenuPanel : MonoBehaviour
     private GameObject mainView;
     private GameObject settingsView;
     private GameObject howToView;
+    private TextMeshProUGUI helpText;   // Nasıl Oynanır yazısı (yüksekliği içeriğe göre ayarlanır)
     private Button resumeButton;
     private Button continueButton;
     private TextMeshProUGUI musicText;
@@ -102,6 +103,19 @@ public class MenuPanel : MonoBehaviour
     // Kutuyu açık sayfanın içeriğine göre uzatıp kısaltır (altta boşluk kalmasın)
     private void FitBoxToView(RectTransform view)
     {
+        // "Nasıl Oynanır" metni uzun olduğu için o sayfada kutu daha geniş
+        float width = view.gameObject == howToView ? 820f : 560f;
+        box.sizeDelta = new Vector2(width, box.sizeDelta.y);
+        view.sizeDelta = new Vector2(width - 40f, view.sizeDelta.y);
+
+        // Yazı ne kadar uzunsa alanı o kadar uzun olsun (alt satırlar kesilmesin).
+        // 20 = görünümün sol ve sağ iç boşluğu (10 + 10)
+        if (helpText != null && view.gameObject == howToView)
+        {
+            float textHeight = helpText.GetPreferredValues(helpText.text, width - 40f - 20f, 0f).y;
+            helpText.rectTransform.sizeDelta = new Vector2(helpText.rectTransform.sizeDelta.x, textHeight + 8f);
+        }
+
         LayoutRebuilder.ForceRebuildLayoutImmediate(view);
         float contentHeight = LayoutUtility.GetPreferredHeight(view);
         view.sizeDelta = new Vector2(view.sizeDelta.x, contentHeight);
@@ -256,8 +270,9 @@ public class MenuPanel : MonoBehaviour
         AddButton(settingsView, "Geri", () => ShowView(mainView));
 
         howToView = CreateView(box);
-        TextMeshProUGUI help = UIFactory.CreateText("Help", howToView.transform, HowToText, 21f, TextAlignmentOptions.TopLeft);
-        help.rectTransform.sizeDelta = new Vector2(0f, 390f);
+        TextMeshProUGUI help = UIFactory.CreateText("Help", howToView.transform, HowToText, 19f, TextAlignmentOptions.TopLeft);
+        help.rectTransform.sizeDelta = new Vector2(0f, 520f);
+        helpText = help;
         AddButton(howToView, "Geri", () => ShowView(mainView));
     }
 
@@ -347,13 +362,18 @@ public class MenuPanel : MonoBehaviour
     private const string HowToText =
         "<b>Amaç:</b> Çiftliğini büyüt, XP kazanıp level atla.\n\n" +
         "• Boş parsele tıkla: toprak sürülür.\n" +
-        "• 1–5 ile tohum seç, sürülmüş parsele tıkla: ekilir.\n" +
+        "• 1–5 ile tohum seç, sürülmüş parsele tıkla: ekilir. Tohum bitince ekim coin ister.\n" +
         "• Sarı parsele tıkla: hasat. Ürün Silo/Ambar'a girer.\n" +
-        "• Kümes buğday, ahır mısır ister. Binaya tıkla.\n" +
-        "• Müşterinin istediği ürüne sahipsen ona tıkla: satış.\n" +
-        "• Ürünler bayatlar; bozukları komposta at, gübre al.\n" +
-        "• 6 ile gübre seç: büyüyen ekin 2 kat hızlanır.\n" +
+        "• Silo ya da Ambar'a tıklayıp depoyu coin'le büyütebilirsin.\n" +
+        "• Kümes buğday, ahır mısır ister: binaya tıkla, ürün hazır olunca topla.\n" +
+        "• Pazarı açmak için tezgâha tıkla. Köylünün istediği ürün sende varsa köylüye tıkla: satış.\n" +
+        "• Yumurta ve sütü de köylülere satabilirsin. Hızlı servis yaparsan bahşiş alırsın.\n" +
+        "• Ürünler önce bayatlar (%60 fiyat), sonra bozulur. Bozukları komposta götür: gübre olur.\n" +
+        "• 6 ile gübre seç, büyüyen ekine tıkla: 2 kat hızlı büyür.\n" +
+        "• Level atlayınca tezgâhın yanında çıkan sandığa tıkla: ödül.\n" +
+        "• Level 3: kilitli parsellere tıklayıp yeni arazi satın al.\n" +
+        "• Level 5 tren, Level 8 helikopter açılır: gelince tıkla, toplu siparişi teslim et (daha çok coin ve XP).\n" +
         "• Hava panosu yarını gösterir: yağmur hızlandırır, kuraklık yavaşlatır.\n\n" +
-        "<b>Kontroller:</b> WASD / ekran kenarı: kamera, tekerlek: zoom,\n" +
+        "<b>Kontroller:</b> WASD / fareyle sürükle: kamera, tekerlek: zoom,\n" +
         "sağ tık: aracı bırak, B: depo, Esc: menü.";
 }

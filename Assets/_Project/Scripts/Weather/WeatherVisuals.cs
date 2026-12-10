@@ -3,15 +3,25 @@ using UnityEngine;
 // 3. Kişi – Havanın görünümü ve sesi.
 // Her yeni günde (GameEvents.OnDayStarted) güneş ışığının rengini ve parlaklığını havaya göre değiştirir:
 //   Güneşli: sıcak beyaz, parlak   Yağmurlu: gri-mavi, karanlık   Kurak: sarımsı, sıcak
-// Yağmurlu günde yağmur ve gök gürültüsü sesi çalar. İstenirse bir yağmur parçacık sistemi bağlanabilir.
+// Yağmurlu günde yağmur sesi gün boyu döngüde çalar, gök gürültüsü bir kez. İstenirse bir yağmur parçacık sistemi bağlanabilir.
 // Bunlar oyun mekaniği değil, sadece görünüm; büyüme çarpanları WeatherSystem/BalanceSettings'te (1. Kişi).
 public class WeatherVisuals : MonoBehaviour
 {
     [Tooltip("Boş bırakılırsa sahnedeki Directional Light otomatik bulunur.")]
     [SerializeField] private Light sun;
 
-    [Tooltip("İsteğe bağlı: yağmur parçacık sistemi. Boşsa sadece ışık ve ses değişir.")]
+    [Tooltip("İsteğe bağlı: hazır bir yağmur parçacık sistemi. Boşsa ve Rain Material atanmışsa kod kendisi oluşturur.")]
     [SerializeField] private ParticleSystem rainParticles;
+
+    [Header("Yağmur damlaları (kodla oluşturulur)")]
+    [Tooltip("Damlaların malzemesi (URP Particles/Unlit). Boşsa yağmur damlası oluşturulmaz.")]
+    [SerializeField] private Material rainMaterial;
+    [Tooltip("Yağmurun yağacağı alanın merkezi (çiftliğin ortası).")]
+    [SerializeField] private Vector3 rainCenter = new Vector3(12f, 14f, 12f);
+    [Tooltip("Yağmur alanının genişliği (x ve z).")]
+    [SerializeField] private float rainAreaSize = 40f;
+    [Tooltip("Saniyede düşen damla sayısı.")]
+    [SerializeField] private float dropsPerSecond = 800f;
 
     [Header("Işık renkleri")]
     [SerializeField] private Color sunnyColor = new Color(1f, 0.96f, 0.86f);
@@ -37,6 +47,46 @@ public class WeatherVisuals : MonoBehaviour
             targetColor = sun.color;
             targetIntensity = sun.intensity;
         }
+
+        if (rainParticles == null && rainMaterial != null) rainParticles = CreateRain();
+    }
+
+    // Basit bir yağmur: çiftliğin üstündeki geniş, ince bir kutudan aşağı doğru hızlı düşen,
+    // uzatılmış (çizgi gibi görünen) damlalar. Sadece görsel, oyun mantığını etkilemez.
+    private ParticleSystem CreateRain()
+    {
+        GameObject go = new GameObject("RainParticles");
+        go.transform.SetParent(transform, false);
+        go.transform.position = rainCenter;
+        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f); // parçacıklar aşağı doğru çıksın
+
+        ParticleSystem ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        ParticleSystem.MainModule main = ps.main;
+        main.playOnAwake = false;
+        main.loop = true;
+        main.startLifetime = 1.2f;
+        main.startSpeed = 16f;
+        main.startSize = 0.05f;
+        main.startColor = new Color(0.75f, 0.82f, 0.95f, 0.55f);
+        main.maxParticles = 3000;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+        ParticleSystem.EmissionModule emission = ps.emission;
+        emission.rateOverTime = dropsPerSecond;
+
+        ParticleSystem.ShapeModule shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(rainAreaSize, rainAreaSize, 0.1f);
+
+        ParticleSystemRenderer psRenderer = go.GetComponent<ParticleSystemRenderer>();
+        psRenderer.renderMode = ParticleSystemRenderMode.Stretch; // damlalar çizgi gibi uzar
+        psRenderer.lengthScale = 4f;
+        psRenderer.sharedMaterial = rainMaterial;
+        psRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        return ps;
     }
 
     private void OnEnable() => GameEvents.OnDayStarted += HandleDayStarted;
@@ -49,7 +99,8 @@ public class WeatherVisuals : MonoBehaviour
             case WeatherType.Rainy:
                 targetColor = rainyColor;
                 targetIntensity = rainyIntensity;
-                PlaySound(SfxId.Rain);
+                // Yağmur sesi gün boyu döngüde çalar (bitince baştan başlar)
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayLoop(SfxId.Rain);
                 PlaySound(SfxId.Thunder);
                 break;
             case WeatherType.Dry:
@@ -61,6 +112,9 @@ public class WeatherVisuals : MonoBehaviour
                 targetIntensity = sunnyIntensity;
                 break;
         }
+
+        // Yağmurlu olmayan günde yağmur sesi sussun
+        if (today != WeatherType.Rainy && AudioManager.Instance != null) AudioManager.Instance.StopLoop();
 
         if (rainParticles != null)
         {
