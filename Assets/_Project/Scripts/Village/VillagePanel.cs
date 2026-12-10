@@ -18,6 +18,13 @@ public class VillagePanel : MonoBehaviour
     [SerializeField] Sprite background;   // Art/Village/village_bg (orta: meydan)
     [SerializeField] Sprite leftBackground;  // Art/Village/village_left (sol: köy girişi, ilan panosu)
     [SerializeField] Sprite rightBackground; // Art/Village/village_right (sağ: fırın, kuyu)
+    [Header("Balıkçı Fatma Teyze'nin sahili (FisherPanel)")]
+    [SerializeField] Sprite fisherHouse;       // Art/Fisher/fisher_house
+    [SerializeField] Sprite fisherBeach;       // Art/Fisher/fisher_beach
+    [SerializeField] Sprite fisherBeachFade;   // Art/Fisher/fisher_beach_fade (sol kenarı eriyen kopya, yürürken)
+    [SerializeField] Sprite fisherBoat;        // Art/Fisher/fisher_boat (sahildeki kayık, dalgada iner kalkar)
+    [SerializeField] AudioClip fisherWaves;    // dalga sesi (döngü)
+    [SerializeField] AudioClip fisherSplash;   // olta suya düşünce / balık vurunca
     [SerializeField] Sprite rightBackgroundOpen; // fırın açılınca (BalanceSettings.bakeryLevel): kepenkleri açık, ekmekli hali. Boşsa eski resim kalır
     [SerializeField] Sprite pinwheel;           // Art/Village/village_pinwheel (resimden kesilmiş fırıldak)
     [SerializeField] Sprite pinwheelBackground; // Art/Village/village_pinwheel_bg (fırıldağın arkasındaki duvar)
@@ -64,6 +71,10 @@ public class VillagePanel : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
         if (GetComponent<QuestBoard>() == null) gameObject.AddComponent<QuestBoard>(); // ilan panosunun görevleri
+        var fisher = GetComponent<FisherPanel>();
+        if (fisher == null) fisher = gameObject.AddComponent<FisherPanel>(); // Fatma Teyze'nin sahili
+        AudioClip longSteps = footstepClips == null ? null : System.Array.Find(footstepClips, c => c != null && c.length > 1.5f);
+        fisher.Init(fisherHouse, fisherBeach, fisherBeachFade, fisherBoat, fisherWaves, fisherSplash, longSteps);
 
         stepSource = gameObject.AddComponent<AudioSource>();
         stepSource.playOnAwake = false;
@@ -109,7 +120,7 @@ public class VillagePanel : MonoBehaviour
     {
         UpdateSceneInput();
         if (Keyboard.current == null || !Keyboard.current.vKey.wasPressedThisFrame) return;
-        if (MenuPanel.IsOpen || transitioning || ZesnaGuide.IsShowing) return;
+        if (MenuPanel.IsOpen || transitioning || ZesnaGuide.IsShowing || FisherPanel.IsOpen) return; // sahildeyken V'yi FisherPanel kullanır
         if (IsOpen) Close(); else Open();
     }
 
@@ -539,6 +550,7 @@ public class VillagePanel : MonoBehaviour
 
     // ---------- Köyün üç sahnesi: sol (giriş) – orta (meydan) – sağ (fırın) ----------
     static readonly Rect BoardArea = new Rect(0.22f, 0.40f, 0.27f, 0.40f);     // sol sahnede ilan panosu
+    static readonly Rect SeaPathArea = new Rect(0.00f, 0.33f, 0.13f, 0.13f);   // sol sahnede soldan çıkan toprak yol (sahile iner)
     static readonly Rect SignpostArea = new Rect(0.03f, 0.50f, 0.08f, 0.23f);  // sol sahnede yön tabelası
     static readonly Rect BakeryArea = new Rect(0.0f, 0.38f, 0.43f, 0.60f);     // sağ sahnede fırın
 
@@ -583,6 +595,12 @@ public class VillagePanel : MonoBehaviour
                 else GameEvents.RaiseToast($"Hasan Amca panoya henüz bir şey asmadı. Level {QuestBoard.UnlockLevel}'de gel!");
             });
             CreateHotspot(left, SignpostArea, "Çiftliğe dön (V)", Close);
+            // Sahile inen yol: Fatma Teyze (BalanceSettings.fisherLevel'de açılır)
+            CreateHotspot(left, SeaPathArea, FisherPanel.IsUnlocked ? "Sahil (Fatma Teyze)" : "Sahil (Kapalı)", () =>
+            {
+                if (FisherPanel.IsUnlocked) FisherPanel.Instance?.Open();
+                else GameEvents.RaiseToast($"Sahil yolu Level {BalanceSettings.Instance.fisherLevel}'de açılacak.");
+            });
             lives[0].BringPropsToFront();
         }
 
@@ -761,7 +779,7 @@ public class VillagePanel : MonoBehaviour
         if (Mathf.Abs(scenePos - scene) < 0.001f) scenePos = scene;
         UpdateStrip();
 
-        if (openShop != Shop.None || ZesnaGuide.IsShowing) { edgeTimer = 0f; return; } // Zesna anlatırken sahneleri o değiştirir
+        if (openShop != Shop.None || ZesnaGuide.IsShowing || FisherPanel.IsOpen) { edgeTimer = 0f; return; } // Zesna anlatırken sahneleri o değiştirir
 
         var kb = Keyboard.current;
         if (kb != null)
@@ -777,6 +795,17 @@ public class VillagePanel : MonoBehaviour
         if (dir == 0) { edgeTimer = 0f; return; }
         edgeTimer += dt;
         if (edgeTimer > 0.5f) { edgeTimer = 0f; GoToScene(scene + dir); }
+    }
+
+    // FisherPanel da aynı ahşap tabelalı tıklama alanlarını kullanır
+    public void AddHotspot(RectTransform parent, Rect area, string title, UnityEngine.Events.UnityAction onClick) => CreateHotspot(parent, area, title, onClick);
+
+    // Sahile inince köyün uğultusu susar, dönünce geri gelir
+    public void SetAmbienceMuted(bool muted)
+    {
+        float v = GameSettings.Current.sfxVolume;
+        ambienceSource.volume = muted ? 0f : ambienceVolume * v;
+        distantSource.volume = muted ? 0f : distantStepsVolume * v;
     }
 
     void CreateHotspot(RectTransform parent, Rect area, string title, UnityEngine.Events.UnityAction onClick)

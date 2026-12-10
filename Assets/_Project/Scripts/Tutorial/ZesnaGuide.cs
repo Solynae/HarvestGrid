@@ -21,6 +21,10 @@ public class ZesnaGuide : MonoBehaviour
     [SerializeField] Sprite waveSprite;     // el sallayan (selamlaşma ve vedalaşma)
     [SerializeField] Sprite worriedSprite;  // endişeli (hırsız, depo doldu). Boşsa normal yüz kullanılır
 
+    [Header("Balıkçı Fatma Teyze (sahil ekranında)")]
+    [SerializeField] Sprite fatmaNormalSprite;  // sepetini tutan, gülümseyen
+    [SerializeField] Sprite fatmaHappySprite;   // sepetini kaldırıp gülen
+
     [Header("Muhtar Hasan Amca (Zesna'yla sohbet ederken)")]
     [SerializeField] Sprite hasanNormalSprite;  // defter kolunun altında, gülümseyen
     [SerializeField] Sprite hasanWaveSprite;    // kasketini kaldırıp selam veren
@@ -33,14 +37,17 @@ public class ZesnaGuide : MonoBehaviour
     [SerializeField] float startDelay = 1.2f;   // oyun başladıktan kaç saniye sonra gelsin
     [SerializeField] float zoomScale = 1f;      // yakınlaşmaların hepsini birlikte ayarlar (küçük = daha yakın)
 
-    enum Focus { None, Field, Weather, Stand, Storage, Animals, Compost, Dog, Village, Train, Helipad, VillageEntrance, VillageSquare, VillageBakery, Thief, Chest, Mill }
+    enum Focus { None, Field, Weather, Stand, Storage, Animals, Compost, Dog, Village, Train, Helipad, VillageEntrance, VillageSquare, VillageBakery, Thief, Chest, Mill, FisherHouse, FisherBeach }
 
     struct Line
     {
-        public string text; public Focus focus; public bool wave, askName, worried, hasan;
-        public Line(string text, Focus focus = Focus.None, bool wave = false, bool askName = false, bool worried = false, bool hasan = false)
-        { this.text = text; this.focus = focus; this.wave = wave; this.askName = askName; this.worried = worried; this.hasan = hasan; }
+        public string text; public Focus focus; public bool wave, askName, worried, hasan, fatma;
+        public Line(string text, Focus focus = Focus.None, bool wave = false, bool askName = false, bool worried = false, bool hasan = false, bool fatma = false)
+        { this.text = text; this.focus = focus; this.wave = wave; this.askName = askName; this.worried = worried; this.hasan = hasan; this.fatma = fatma; }
     }
+
+    // Balıkçı Fatma Teyze'nin cümlesi (sahil ekranında)
+    static Line Fatma(string text, Focus focus = Focus.FisherHouse, bool happy = false) => new Line(text, focus, happy, fatma: true);
 
     // Hasan Amca'nın cümlesi (konuşma kutusunda onun yüzü ve adı görünür)
     static Line Hasan(string text, Focus focus = Focus.VillageEntrance, bool wave = false) => new Line(text, focus, wave, hasan: true);
@@ -108,6 +115,36 @@ public class ZesnaGuide : MonoBehaviour
         new Line("Benim fırınım da çok yakında açılıyor, birkaç seviye sonra! Un bozulmaz, sen şimdiden biriktir. Fırın açılınca hepsini getir, sana iyi para veririm!", Focus.Mill)
     };
     const int MillTipId = 106;
+
+    // Sahil açılınca (BalanceSettings.fisherLevel) köye ilk gidişte, köy girişinde
+    static readonly Line[] FisherTipLines =
+    {
+        new Line("{ad}, sana bir şey söyleyeceğim. Sahildeki balıkçı Fatma Teyze'yi tanır mısın? Köyün en tatlı teyzesidir, benim de çocukluğumdan beri komşum.", Focus.VillageEntrance),
+        new Line("Son zamanlarda dizleri ağrıyor, oltayı eskisi gibi tutamıyor. Biraz yardıma ihtiyacı var.", Focus.VillageEntrance, worried: true),
+        new Line("Şu toprak yol sahile iner. İstediğin zaman gidip ona yardım edebilirsin, eminim sana çok iyi bakacaktır!", Focus.VillageEntrance, true)
+    };
+    const int FisherTipId = 109;
+
+    // Sahile ilk gelişte Fatma Teyze kendini tanıtır
+    static readonly Line[] FatmaIntro =
+    {
+        Fatma("Hoş geldin evladım! Ben Fatma, bu sahilde yıllardır balık tutarım. Zesna seni çok anlattı, {ad} sen misin?", Focus.FisherHouse, true),
+        Fatma("Dizlerim eskisi gibi değil, oltayı tutmak zorlaşıyor. Bana yardım edersen çok sevinirim."),
+        Fatma("Gel, iskeleye gidelim. Oltayı at, şamandıra suya batınca hemen çek. Geç kalırsan balık kaçar, erken çekersen de ürker!", Focus.FisherBeach),
+        Fatma("Tuttuğun her beş balıktan ikisi senin. Köylüler balığa bayılır, tezgâhta iyi para eder. Yardımını da bütün köye anlatırım, itibarın artar.", Focus.FisherBeach),
+        Fatma("Hadi bakalım, rastgele!", Focus.FisherBeach, true)
+    };
+    const int FatmaIntroId = 108;
+
+    // Fatma Teyze'nin kapısına tıklayınca (biri rastgele)
+    static readonly string[] FatmaChat =
+    {
+        "Bugün deniz çok sakin, balıklar kıyıya yakın. Tam olta günü!",
+        "Gençken bir lüfer tutmuştum, kolum kadar! Kimse inanmadı ama.",
+        "Zesna'nın ekmeğiyle balık, bundan güzel sofra olmaz evladım.",
+        "Şamandıra batınca hemen çek, balık beklemez!",
+        "Gel otur biraz, çay demledim. Sonra iskeleye inersin."
+    };
 
     // Fırın açılınca (BalanceSettings.bakeryLevel) köye ilk gidişte, fırının önünde
     static readonly Line[] BakeryLines =
@@ -180,7 +217,7 @@ public class ZesnaGuide : MonoBehaviour
     }
 
     // ---------- Sıra ----------
-    class Pending { public Line[] lines; public int feature = -1; public bool village; }
+    class Pending { public Line[] lines; public int feature = -1; public bool village, fisher; }
     readonly List<Pending> pending = new List<Pending>();
     bool ready;
 
@@ -241,6 +278,22 @@ public class ZesnaGuide : MonoBehaviour
     }
 
     // VillagePanel çağırır: değirmen alındı (anlatım çiftliğe dönünce gelir)
+    // FisherPanel çağırır: sahile ilk gelişte Fatma Teyze tanıtır
+    public void OnFisherOpened()
+    {
+        if (tipsSeen.Contains(FatmaIntroId) || pending.Exists(p => p.feature == FatmaIntroId)) return;
+        pending.Add(new Pending { lines = FatmaIntro, feature = FatmaIntroId, fisher = true });
+        menuClosedAt = Time.unscaledTime - startDelay + 0.3f;
+    }
+
+    // Fatma Teyze'nin kapısına tıklayınca kısa bir sohbet (kaydedilmez, her seferinde)
+    public void TalkToFatma()
+    {
+        if (IsShowing || pending.Exists(p => p.fisher)) return;
+        pending.Add(new Pending { lines = new[] { Fatma(FatmaChat[Random.Range(0, FatmaChat.Length)], Focus.FisherHouse, true) }, fisher = true });
+        menuClosedAt = Time.unscaledTime - startDelay;
+    }
+
     public void OnMillBought()
     {
         if (tipsSeen.Contains(MillTipId) || pending.Exists(p => p.feature == MillTipId)) return;
@@ -264,6 +317,13 @@ public class ZesnaGuide : MonoBehaviour
             pending.Add(new Pending { lines = HasanIntro, feature = HasanIntroId, village = true });
             added = true;
         }
+        // Sahil açıldıysa Zesna, Fatma Teyze'nin yardıma ihtiyacı olduğunu anlatır
+        if (FisherPanel.IsUnlocked && !tipsSeen.Contains(FisherTipId) && !pending.Exists(p => p.feature == FisherTipId))
+        {
+            pending.Add(new Pending { lines = FisherTipLines, feature = FisherTipId, village = true });
+            added = true;
+        }
+
         // Fırın açıldıysa Zesna fırınının önünde karşılar
         int level = ProgressionManager.Instance != null ? ProgressionManager.Instance.Level : 1;
         if (BalanceSettings.Instance != null && level >= BalanceSettings.Instance.bakeryLevel
@@ -298,7 +358,7 @@ public class ZesnaGuide : MonoBehaviour
         if (Time.unscaledTime - menuClosedAt < startDelay) return; // pencere kapandıktan biraz sonra gelsin
 
         // Köy açıkken sadece köy turu, çiftlikteyken sadece çiftlik anlatımları
-        int index = pending.FindIndex(p => p.village == VillagePanel.IsOpen);
+        int index = pending.FindIndex(p => p.fisher ? FisherPanel.IsOpen : !FisherPanel.IsOpen && p.village == VillagePanel.IsOpen);
         if (index < 0) return;
         var next = pending[index];
         pending.RemoveAt(index);
@@ -363,8 +423,13 @@ public class ZesnaGuide : MonoBehaviour
         {
             Line line = p.lines[i];
 
+            // Sahildeyken: Fatma'nın evi ya da iskele
+            if (p.fisher)
+            {
+                if (FisherPanel.Instance != null) FisherPanel.Instance.ShowScene(line.focus == Focus.FisherBeach ? 1 : 0);
+            }
             // Köydeyken kamera yerine köyün o sahnesine geçilir
-            if (p.village)
+            else if (p.village)
             {
                 int villageScene = line.focus == Focus.VillageEntrance ? 0 : line.focus == Focus.VillageSquare ? 1 : 2;
                 if (VillagePanel.Instance != null) VillagePanel.Instance.ShowScene(villageScene);
@@ -386,7 +451,7 @@ public class ZesnaGuide : MonoBehaviour
         }
 
         // Kapanış: kamera eski yerine, oyun devam
-        if (cam != null && !p.village)
+        if (cam != null && !p.village && !p.fisher)
         {
             if (move != null) StopCoroutine(move);
             yield return MoveCamera(cam, camStart, sizeStart, 1f);
@@ -419,14 +484,18 @@ public class ZesnaGuide : MonoBehaviour
 
         // Konuşan kişi: isim plakası ve yüz
         bool hasan = line.hasan && hasanNormalSprite != null;
-        nameText.text = hasan ? "Muhtar Hasan Amca" : "Zesna";
-        namePlate.sizeDelta = new Vector2(hasan ? 270f : 150f, namePlate.sizeDelta.y);
+        bool fatma = line.fatma && fatmaNormalSprite != null;
+        nameText.text = hasan ? "Muhtar Hasan Amca" : fatma ? "Balıkçı Fatma Teyze" : "Zesna";
+        namePlate.sizeDelta = new Vector2(hasan ? 270f : fatma ? 290f : 150f, namePlate.sizeDelta.y);
         Sprite face = hasan ? (line.wave && hasanWaveSprite != null ? hasanWaveSprite : hasanNormalSprite)
+                    : fatma ? ((line.wave || said.Contains("!")) && fatmaHappySprite != null ? fatmaHappySprite : fatmaNormalSprite)
                     : line.worried && worriedSprite != null ? worriedSprite
                     : line.wave && waveSprite != null ? waveSprite
                     : said.Contains("!") && talkSprite != null ? talkSprite
                     : normalSprite;
         portraitImage.sprite = face;
+        // Fatma'nın sepeti resmin sağına taşıyor: yazı biraz daha sağdan başlasın
+        text.rectTransform.offsetMin = new Vector2(fatma ? 95f : 34f, text.rectTransform.offsetMin.y);
 
         // Yazı akarken
         while (shown < total && !skipAll)

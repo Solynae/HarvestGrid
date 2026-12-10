@@ -102,6 +102,12 @@ MonoBehaviour:
   leftBackground: {fileID: 21300000, guid: f5f293ecd0434069b59fc79eb8377a4b, type: 3}
   rightBackground: {fileID: 21300000, guid: 537807f4bb6a4586a0c523da5a76f93d, type: 3}
   rightBackgroundOpen: {fileID: 21300000, guid: 3be8b30eb5404547b53c71bb239e2d65, type: 3}
+  fisherHouse: {fileID: 21300000, guid: e6409b21a77746ba89b074ce3dc6f6e0, type: 3}
+  fisherBeach: {fileID: 21300000, guid: 08d32f8bc366447482a4ced52bb33fe2, type: 3}
+  fisherBeachFade: {fileID: 21300000, guid: cc233821b94b437ba35e248b01f72de9, type: 3}
+  fisherBoat: {fileID: 21300000, guid: cc95fde56fdb4993821e69b3c0b95765, type: 3}
+  fisherWaves: {fileID: 8300000, guid: b45aeb32c22d475ab309dd620354329d, type: 3}
+  fisherSplash: {fileID: 8300000, guid: b17d4d77af374808961532ec67e378cb, type: 3}
   pinwheel: {fileID: 21300000, guid: b6d9ff95101f4378ac6c1d60a514cba7, type: 3}
   pinwheelBackground: {fileID: 21300000, guid: df85988a119b4e1ebb32b16497e763b7, type: 3}
   flags:
@@ -139,6 +145,8 @@ MonoBehaviour:
   talkSprite: {fileID: 21300000, guid: 13385abcc5494e139798ec27769419b3, type: 3}
   waveSprite: {fileID: 21300000, guid: b8830d39b312427bbb446b751c8932fc, type: 3}
   worriedSprite: {fileID: 21300000, guid: 80f4a3d4ad5b4c3cb2a9aec5ebeead7d, type: 3}
+  fatmaNormalSprite: {fileID: 21300000, guid: d381349a924e4175b9d34f5926e9bfcd, type: 3}
+  fatmaHappySprite: {fileID: 21300000, guid: a6b330a761444049bb00205a1cacf2e6, type: 3}
   hasanNormalSprite: {fileID: 21300000, guid: 02732217cc984585b11d3e5155edb5f6, type: 3}
   hasanWaveSprite: {fileID: 21300000, guid: 0671897a5c984d35977f44ffb1cd473a, type: 3}
   hasanLaugh: {fileID: 8300000, guid: 2f741818c58448b8b7b591a59f33475f, type: 3}
