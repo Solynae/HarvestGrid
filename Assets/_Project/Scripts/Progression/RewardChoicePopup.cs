@@ -8,6 +8,8 @@ public static class RewardChoicePopup
     static GameObject current;
     static Object owner;
 
+    public static bool IsOpen => current != null;
+
     public static void Show(string message, string aLabel, UnityAction a, string bLabel, UnityAction b, Object who = null)
     {
         Close();

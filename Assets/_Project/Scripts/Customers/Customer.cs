@@ -10,6 +10,10 @@ public class Customer : MonoBehaviour, IInteractable
 
     [SerializeField] float walkSpeed = 2f;
 
+    // İlk günler öğrenme dönemi: bu günlerde kaçan müşteri itibarı düşürmez (köy uyarısı ve Zesna da bunu kullanır)
+    public const int GraceDays = 3;
+    public static bool InGracePeriod => TimeManager.Instance == null || TimeManager.Instance.CurrentDay <= GraceDays;
+
     public ItemType WantedItem { get; private set; }
     public int WantedAmount { get; private set; }
     public float Patience01 => patienceMax > 0 ? patienceLeft / patienceMax : 0f; // RequestBubble süre çubuğu
@@ -43,8 +47,8 @@ public class Customer : MonoBehaviour, IInteractable
                 patienceLeft -= dt;
                 if (patienceLeft <= 0f)
                 {
-                    // 1. gün öğrenme günü: kaçan müşteri itibarı düşürmez
-                    if (TimeManager.Instance == null || TimeManager.Instance.CurrentDay > 1)
+                    // İlk günler öğrenme dönemi: kaçan müşteri itibarı düşürmez
+                    if (!InGracePeriod)
                         ReputationManager.Instance?.OnCustomerMissed();
                     GameEvents.RaiseCustomerLeft();
                     if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.AngryCustomer);
