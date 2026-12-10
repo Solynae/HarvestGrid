@@ -4,6 +4,7 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `sfx_harvest.wav` — "leaves.WAV" (#461800) by m.selassie (https://freesound.org/people/m.selassie/sounds/461800/) — License: CC0
 - `sfx_chicken_cluck.wav` — "Chicken clucking" (#456803) by Breviceps (https://freesound.org/people/Breviceps/sounds/456803/) — License: CC0
 - `sfx_cow_moo.wav` — "COW_MOO" (#867553) by calebmills99 (https://freesound.org/people/calebmills99/sounds/867553/) — License: CC0
+- `sfx_pond_drop.wav` — "Water_Paddle_soft_024.wav" (#316597) by EpicWizard (https://freesound.org/people/EpicWizard/sounds/316597/) — License: CC0 — Değiştirilmeden kullanıldı. Oyunda her tıklamada perdesi hafifçe değişir (`PondSplash.cs`).
 
 ### P2 Audio (`Assets/_Project/Audio/P2/`)
 - `sfx_cash_register.ogg` — Freesound Sound #223343 by jalastram (https://freesound.org/people/jalastram/sounds/223343/) — License: CC0
@@ -63,6 +64,7 @@ Paketlerden sadece kullanılan dosyalar alındı.
 ### P1 Ürün İkonları (`Assets/_Project/Art/Icons/`)
 - `egg.png`, `milk.png`, `fertilizer.png` — ChatGPT (OpenAI) ile üretildi.
 - `wheat.png`, `corn.png`, `carrot.png`, `tomato.png`, `strawberry.png` — ChatGPT (OpenAI) ile üretildi. Beyaz arka planı Claude Code ile yazılan bir Python (Pillow) betiğiyle silindi, 512x512 şeffaf PNG yapıldı.
+- `cow.png`, `chicken.png` — bina bilgi panelindeki hayvan resimleri. ChatGPT (OpenAI) ile üretildi. Dama desenli arka planı Claude Code ile yazılan bir Python (Pillow) betiğiyle silindi, 512x512 şeffaf PNG yapıldı.
 
 ### P1 Hava Panosu Görselleri (`Assets/_Project/Art/WeatherBoard/`)
 - `weather_board.png`, `weather_sunny.png`, `weather_rainy.png`, `weather_dry.png` — Claude Code ile yazılan bir Python (Pillow) betiğiyle üretildi.
