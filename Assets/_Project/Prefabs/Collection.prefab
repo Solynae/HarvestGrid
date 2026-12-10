@@ -101,6 +101,7 @@ MonoBehaviour:
   background: {fileID: 21300000, guid: 6d9f534a273b4559b59082a734d6dab5, type: 3}
   leftBackground: {fileID: 21300000, guid: f5f293ecd0434069b59fc79eb8377a4b, type: 3}
   rightBackground: {fileID: 21300000, guid: 537807f4bb6a4586a0c523da5a76f93d, type: 3}
+  rightBackgroundOpen: {fileID: 21300000, guid: 3be8b30eb5404547b53c71bb239e2d65, type: 3}
   pinwheel: {fileID: 21300000, guid: b6d9ff95101f4378ac6c1d60a514cba7, type: 3}
   pinwheelBackground: {fileID: 21300000, guid: df85988a119b4e1ebb32b16497e763b7, type: 3}
   flags:

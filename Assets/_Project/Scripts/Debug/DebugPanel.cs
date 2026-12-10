@@ -36,7 +36,7 @@ public class DebugPanel : MonoBehaviour
         float scale = extraScale * Mathf.Max(1f, Screen.height / 1080f);
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
-        GUILayout.BeginArea(new Rect(10, 10, 220, 470), "DEBUG (F1)", GUI.skin.window);
+        GUILayout.BeginArea(new Rect(10, 10, 220, 530), "DEBUG (F1)", GUI.skin.window);
 
         if (GUILayout.Button("+100 coin"))
             EconomyManager.Instance?.AddCoins(100);
@@ -61,6 +61,12 @@ public class DebugPanel : MonoBehaviour
         if (GUILayout.Button("Tüm ürünlerden +10"))
             foreach (ItemType t in System.Enum.GetValues(typeof(ItemType)))
                 InventoryManager.Instance?.TryAdd(t, 10, ignoreCapacity: true); // debug: kapasiteyi aşabilir
+
+        if (GUILayout.Button("Ambarı boşalt"))
+            InventoryManager.Instance?.ClearStorage(StorageType.Barn);
+
+        if (GUILayout.Button("Üretimleri 5 dk ilerlet"))
+            SkipProduction(300f);
 
         if (GUILayout.Button(fastTime ? "Zaman x1" : "Zaman x5"))
         {
@@ -107,5 +113,16 @@ public class DebugPanel : MonoBehaviour
         if (TimeManager.Instance == null) { Debug.LogWarning("[Debug] Sahnede TimeManager yok."); return; }
         TimeManager.Instance.SkipDay();
         InventoryManager.Instance?.RefreshDay(); // Sandbox'ta WeatherSystem yoksa OnDayStarted gelmez, elle yenile
+    }
+
+    // Değirmen, kümes, ahır ve kompostun kalan süresinden düşer (1. Kişi'nin ProductionBuilding'ine dokunmadan)
+    static void SkipProduction(float seconds)
+    {
+        var field = typeof(ProductionBuilding).GetField("remainingSeconds",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (field == null) return;
+        foreach (var b in FindObjectsByType<ProductionBuilding>(FindObjectsSortMode.None))
+            if (b.State == ProductionState.Working)
+                field.SetValue(b, Mathf.Max(0.01f, (float)field.GetValue(b) - seconds));
     }
 }

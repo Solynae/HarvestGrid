@@ -49,6 +49,7 @@ Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney K
 
 ### P2 Köy Görselleri (`Assets/_Project/Art/Village/`)
 - `village_bg.png` (meydan), `village_left.png` (köy girişi), `village_right.png` (fırın) — ChatGPT (OpenAI) ile üretildi; 16:9 kırpma Claude Code ile yazılan bir betikle yapıldı.
+- `village_right_open.png` — fırının açık hali, `village_right.png` ChatGPT (OpenAI) ile düzenlenerek üretildi. Resmin geri kalanı oynamasın diye yeni resim Claude Code ile yazılan bir Python (OpenCV) betiğiyle eskisine hizalandı, sadece fırının vitrini eski resmin üstüne yerleştirildi.
 - `village_pinwheel.png`, `village_pinwheel_bg.png`, `village_flag0-4.png` — `village_bg.png`'den Claude Code ile yazılan bir Python (OpenCV) betiğiyle kesildi; fırıldağın arkası aynı betikle dolduruldu.
 - Köydeki duman, fıskiye, kelebek, kuş, yaprak, yağmur, konuşma balonu ve ahşap tabelalar görsel dosyası kullanmaz, `VillageLife.cs` ve `VillagePanel.cs` içinde koddan çizilir.
 

@@ -10761,6 +10761,14 @@ MonoBehaviour:
   missingColor: {r: 0.94, g: 0.47, b: 0.39, a: 1}
   barColor: {r: 0.42, g: 0.83, b: 0.42, a: 1}
   capacityColor: {r: 0.9, g: 0.78, b: 0.29, a: 1}
+  wallColor: {r: 0.59, g: 0.38, b: 0.23, a: 1}
+  plankColor: {r: 0.47, g: 0.3, b: 0.17, a: 1}
+  floorColor: {r: 0.87, g: 0.73, b: 0.38, a: 1}
+  bobHeight: 8
+  bobSpeed: 2.5
+  squash: 0.03
+  jumpHeight: 40
+  jumpTime: 0.35
 --- !u!1001 &262558775
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21733,6 +21741,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingInfoTarget
   animalIcon: {fileID: 8678448789981272047, guid: 024f18462806b754496d2555613b9912, type: 3}
   animalSound: 103
+  animalCount: 4
   storage: 1
 --- !u!4 &493041946 stripped
 Transform:
@@ -46179,6 +46188,8 @@ MonoBehaviour:
   eatTime: {x: 4, y: 6}
   drinkTime: {x: 2.5, y: 4}
   lookTime: {x: 1, y: 2.5}
+  chaseSpeed: 3.8
+  chaseDistance: 1.1
 --- !u!1 &1091763845
 GameObject:
   m_ObjectHideFlags: 0
@@ -58003,6 +58014,101 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4b47d43fc7b2acd46b89f0105352b9f7, type: 3}
   m_PrefabInstance: {fileID: 14159006}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1365262660
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 14.106336
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 14.975869
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.17364809
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9848078
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      propertyPath: m_Name
+      value: Mill
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1365262662}
+  m_SourcePrefab: {fileID: 100100000, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+--- !u!1 &1365262661 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 09a8693185e3d1a4ebcde9ea307cc082, type: 3}
+  m_PrefabInstance: {fileID: 1365262660}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1365262662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1365262661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6536ec22a197c94fb941d20419a41d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlourMill
+  state: 0
+  remainingSeconds: 0
+  iconHeight: 2.6
+  iconSize: 1.1
+  sailSpeed: 90
+  sailsName: Sails
 --- !u!4 &1365961644 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f661806898d607f4cb425dfcb1617354, type: 3}
@@ -59321,6 +59427,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingInfoTarget
   animalIcon: {fileID: 0}
   animalSound: 0
+  animalCount: 4
   storage: 1
 --- !u!1 &1393475116
 GameObject:
@@ -79587,6 +79694,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingInfoTarget
   animalIcon: {fileID: 6168083732550661486, guid: 9cf2200999a6df44d824376d12149166, type: 3}
   animalSound: 102
+  animalCount: 4
   storage: 1
 --- !u!1001 &1947981204
 PrefabInstance:
@@ -87633,3 +87741,4 @@ SceneRoots:
   - {fileID: 788258357}
   - {fileID: 402247949}
   - {fileID: 44221419}
+  - {fileID: 1365262660}
