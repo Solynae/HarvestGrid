@@ -60,3 +60,6 @@ Paketlerden sadece kullanılan dosyalar alındı.
 
 ### P1 Font (`Assets/_Project/Art/Fonts/`)
 - `Baloo2-SemiBold.ttf` — "Baloo 2" by Ek Type (https://github.com/EkType/Baloo2) — License: SIL Open Font License 1.1 (`Baloo2-OFL.txt`). Değişken fontun 600 ağırlığı, Claude Code ile yazılan bir Python (fontTools) betiğiyle ayrı bir TTF olarak çıkarıldı. `Baloo2-SemiBold SDF.asset` TextMeshPro font asset'idir.
+
+### P3 Ses (`Assets/_Project/Audio/P3/`)
+- `rain-thunder.ogg` — "Rain + Long Thunder" by WuxiaScrub (https://opengameart.org/content/rain-long-thunder) — License: CC0

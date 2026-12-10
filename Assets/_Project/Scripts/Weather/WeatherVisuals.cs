@@ -3,7 +3,7 @@ using UnityEngine;
 // 3. Kişi – Havanın görünümü ve sesi.
 // Her yeni günde (GameEvents.OnDayStarted) güneş ışığının rengini ve parlaklığını havaya göre değiştirir:
 //   Güneşli: sıcak beyaz, parlak   Yağmurlu: gri-mavi, karanlık   Kurak: sarımsı, sıcak
-// Yağmurlu günde yağmur ve gök gürültüsü sesi çalar. İstenirse bir yağmur parçacık sistemi bağlanabilir.
+// Yağmurlu günde yağmur sesi gün boyu döngüde çalar, gök gürültüsü bir kez. İstenirse bir yağmur parçacık sistemi bağlanabilir.
 // Bunlar oyun mekaniği değil, sadece görünüm; büyüme çarpanları WeatherSystem/BalanceSettings'te (1. Kişi).
 public class WeatherVisuals : MonoBehaviour
 {
@@ -49,7 +49,8 @@ public class WeatherVisuals : MonoBehaviour
             case WeatherType.Rainy:
                 targetColor = rainyColor;
                 targetIntensity = rainyIntensity;
-                PlaySound(SfxId.Rain);
+                // Yağmur sesi gün boyu döngüde çalar (bitince baştan başlar)
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayLoop(SfxId.Rain);
                 PlaySound(SfxId.Thunder);
                 break;
             case WeatherType.Dry:
@@ -61,6 +62,9 @@ public class WeatherVisuals : MonoBehaviour
                 targetIntensity = sunnyIntensity;
                 break;
         }
+
+        // Yağmurlu olmayan günde yağmur sesi sussun
+        if (today != WeatherType.Rainy && AudioManager.Instance != null) AudioManager.Instance.StopLoop();
 
         if (rainParticles != null)
         {
