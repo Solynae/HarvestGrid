@@ -30,6 +30,18 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     protected virtual SfxId ReadySound => SfxId.None;     // üretim bitince çalacak ses
     protected virtual int XpOnStart => 0;                 // üretim başlatınca verilen XP
 
+    // Girdi tek bir ürün türüyse (buğday, mısır) alt sınıf doldurur. Kompostta null kalır.
+    public virtual ItemType? InputItem => null;
+    public virtual int InputAmount => 0;
+
+    // ---- Bina bilgi paneli için sadece okunur bilgiler (davranışı değiştirmez) ----
+    public string DisplayName => BuildingName;
+    public string InputDescription => InputText;
+    public float RemainingSeconds => remainingSeconds;
+    public float TotalSeconds => Seconds;
+    public ItemType Output => OutputItem;
+    public int OutputCount => OutputAmount;
+
     private void Update()
     {
         if (state != ProductionState.Working) return;
