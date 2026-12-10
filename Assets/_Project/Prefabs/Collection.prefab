@@ -114,8 +114,8 @@ MonoBehaviour:
   stepInterval: 0.4
   ambienceClip: {fileID: 8300000, guid: c0c7703d0de7e5542837946b8b0e4aa5, type: 3}
   footstepsVolume: 0.7
-  ambienceVolume: 0.35
-  distantStepsVolume: 0.12
+  ambienceVolume: 0.5
+  distantStepsVolume: 0.25
   fadeTime: 0.5
   walkTime: 1.2
   seedPackSize: 5
@@ -137,6 +137,11 @@ MonoBehaviour:
   normalSprite: {fileID: 21300000, guid: dbb9da63f61b4d63a3d597116fa95371, type: 3}
   talkSprite: {fileID: 21300000, guid: 13385abcc5494e139798ec27769419b3, type: 3}
   waveSprite: {fileID: 21300000, guid: b8830d39b312427bbb446b751c8932fc, type: 3}
+  worriedSprite: {fileID: 21300000, guid: 80f4a3d4ad5b4c3cb2a9aec5ebeead7d, type: 3}
+  hasanNormalSprite: {fileID: 21300000, guid: 02732217cc984585b11d3e5155edb5f6, type: 3}
+  hasanWaveSprite: {fileID: 21300000, guid: 0671897a5c984d35977f44ffb1cd473a, type: 3}
+  hasanLaugh: {fileID: 8300000, guid: 2f741818c58448b8b7b591a59f33475f, type: 3}
+  hasanLaughVolume: 0.8
   charsPerSecond: 45
   startDelay: 1.2
-  focusZoom: 7
+  zoomScale: 1

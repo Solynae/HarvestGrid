@@ -8,6 +8,7 @@ using UnityEngine;
 public class CustomerWalkBob : MonoBehaviour
 {
     [SerializeField] Transform visual;           // model (Villager'ın çocuğu)
+    public Transform Visual => visual;           // VillagerAnimation eski modeli bulmak için
 
     [Header("Yürüme")]
     [SerializeField] float stepsPerSecond = 4f;  // adım hızı

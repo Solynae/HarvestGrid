@@ -43,7 +43,7 @@ public class WorldIcon : MonoBehaviour
             switch (building.State)
             {
                 case ProductionState.Idle:
-                    icon.SetText(building is CompostBin ? "Boş" : "Yem ver");
+                    icon.SetText(building is CompostBin ? "Boş" : building is FlourMill ? "Buğday koy" : "Yem ver"); // değirmen (2. Kişi) eklendi
                     icon.SetColor(IdleColor);
                     icon.Follow(building.transform.position + Vector3.up * height);
                     break;

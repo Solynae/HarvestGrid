@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Çiftlik köpeği: kendi kendine kulübenin önünde dinlenir, mama kabına gidip yer, su kabına gidip içer,
 // etrafta biraz dolaşır ve kulübeye döner. Animasyon yok; hareketler modelin sallanıp eğilmesiyle yapılır.
-// Tıklanınca sevinip zıplar. Oyun duraklatılınca durur (TimeManager.GameDeltaTime).
+// Tıklanınca sevinip zıplar. Hırsız gelince havlayıp peşine düşer (Chase). Oyun duraklatılınca durur (TimeManager.GameDeltaTime).
 //
 // Kurulum: kök obje (bu script + collider) > Visual (dog.obj, burnu +Z'ye bakacak şekilde döndürülmüş).
 // Rest / Food / Water noktaları sahnedeki boş objelerdir; köpek bu noktalara gider.
@@ -330,6 +330,46 @@ public class FarmDog : MonoBehaviour, IInteractable
         visual.localPosition = pos;
         visual.localRotation = rot;
         visual.localScale = scale;
+    }
+
+    // ---- Hırsız kovalama (ThiefSpawner çağırır) ----
+    [Header("Hırsız kovalama")]
+    [SerializeField] float chaseSpeed = 3.8f;
+    [SerializeField] float chaseDistance = 1.1f;   // hırsızın ne kadar arkasında koşsun
+    Transform chaseTarget;
+
+    public void Chase(Transform target)
+    {
+        StopAllCoroutines();
+        chaseTarget = target;
+        pose = 0f;
+        headDip = 0f;
+        StartCoroutine(ChaseRoutine());
+    }
+
+    public void StopChase() => chaseTarget = null;
+
+    IEnumerator ChaseRoutine()
+    {
+        yield return Wait(1f);   // önce fark eder (kısa bir duraklama)
+        walking = true;
+        float barkTimer = 0f;
+        while (chaseTarget != null)
+        {
+            Vector3 target = chaseTarget.position; target.y = transform.position.y;
+            Vector3 to = target - transform.position;
+            if (to.sqrMagnitude > 0.0001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized), turnSpeed * 2f * Dt);
+            if (to.magnitude > chaseDistance)
+                transform.position = Vector3.MoveTowards(transform.position, target - to.normalized * chaseDistance, chaseSpeed * Dt);
+
+            // Havlıyormuş gibi arada bir zıplar
+            barkTimer -= Dt;
+            if (barkTimer <= 0f) { happyTimer = 0.5f; barkTimer = Random.Range(0.8f, 1.4f); }
+            yield return null;
+        }
+        walking = false;
+        StartCoroutine(Life());   // hırsız gidince eski düzenine (kulübeye) döner
     }
 
     // ---- Tıklama ----

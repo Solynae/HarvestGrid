@@ -224,6 +224,26 @@ public class CollectionManager : MonoBehaviour
         return true;
     }
 
+    public bool HasIncompleteCard => AnyIncomplete();
+
+    // İlan panosu ödülü: rastgele tamamlanmamış bir karta bir parça (itibar şartı aranmaz, görevle kazanıldı)
+    public void GivePiece()
+    {
+        var open = new List<int>();
+        for (int i = 0; i < cards.Length; i++) if (!owned[i]) open.Add(i);
+        if (open.Count == 0) { GameEvents.RaiseToast("Bütün kartlar albümünde!"); return; }
+        int c = open[UnityEngine.Random.Range(0, open.Count)];
+        pieces[c]++;
+        if (pieces[c] >= piecesPerCard)
+        {
+            owned[c] = true;
+            pieces[c] = piecesPerCard;
+            GameEvents.RaiseToast($"🎉 \"{cards[c].title}\" kartı tamamlandı! Albüme eklendi (C)");
+        }
+        else GameEvents.RaiseToast($"Kart parçası: {cards[c].title} {pieces[c]}/{piecesPerCard}");
+        OnChanged?.Invoke();
+    }
+
     bool AnyIncomplete()
     {
         if (owned == null) return false;

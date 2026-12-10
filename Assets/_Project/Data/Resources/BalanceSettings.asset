@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BalanceSettings
   startingCoins: 100
   siloCapacity: 50
-  barnCapacity: 30
+  barnCapacity: 50
   agingPriceMultiplier: 0.6
   introLevelXP: 6400000096000000c8000000
   xpStepAfterIntro: 100

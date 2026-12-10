@@ -19,20 +19,31 @@ public class ZesnaGuide : MonoBehaviour
     [SerializeField] Sprite normalSprite;   // gülümseyen
     [SerializeField] Sprite talkSprite;     // ağzı açık gülen (heyecanlı cümlelerde)
     [SerializeField] Sprite waveSprite;     // el sallayan (selamlaşma ve vedalaşma)
+    [SerializeField] Sprite worriedSprite;  // endişeli (hırsız, depo doldu). Boşsa normal yüz kullanılır
+
+    [Header("Muhtar Hasan Amca (Zesna'yla sohbet ederken)")]
+    [SerializeField] Sprite hasanNormalSprite;  // defter kolunun altında, gülümseyen
+    [SerializeField] Sprite hasanWaveSprite;    // kasketini kaldırıp selam veren
+    [Tooltip("Hasan Amca'nın gülme sesi (ho ho ho gibi). Her karşılaşmada bir kez, ilk konuştuğunda çalar")]
+    [SerializeField] AudioClip hasanLaugh;
+    [Range(0f, 1f)] [SerializeField] float hasanLaughVolume = 0.8f;
 
     [Header("Ayarlar")]
     [SerializeField] float charsPerSecond = 28f;  // yazının akış hızı (harf / saniye)
     [SerializeField] float startDelay = 1.2f;   // oyun başladıktan kaç saniye sonra gelsin
     [SerializeField] float zoomScale = 1f;      // yakınlaşmaların hepsini birlikte ayarlar (küçük = daha yakın)
 
-    enum Focus { None, Field, Weather, Stand, Storage, Animals, Compost, Dog, Village, Train, Helipad, VillageEntrance, VillageSquare, VillageBakery }
+    enum Focus { None, Field, Weather, Stand, Storage, Animals, Compost, Dog, Village, Train, Helipad, VillageEntrance, VillageSquare, VillageBakery, Thief, Chest, Mill }
 
     struct Line
     {
-        public string text; public Focus focus; public bool wave, askName;
-        public Line(string text, Focus focus = Focus.None, bool wave = false, bool askName = false)
-        { this.text = text; this.focus = focus; this.wave = wave; this.askName = askName; }
+        public string text; public Focus focus; public bool wave, askName, worried, hasan;
+        public Line(string text, Focus focus = Focus.None, bool wave = false, bool askName = false, bool worried = false, bool hasan = false)
+        { this.text = text; this.focus = focus; this.wave = wave; this.askName = askName; this.worried = worried; this.hasan = hasan; }
     }
+
+    // Hasan Amca'nın cümlesi (konuşma kutusunda onun yüzü ve adı görünür)
+    static Line Hasan(string text, Focus focus = Focus.VillageEntrance, bool wave = false) => new Line(text, focus, wave, hasan: true);
 
     // ---------- Konuşmalar ----------
     static readonly Line[] Intro =
@@ -65,6 +76,63 @@ public class ZesnaGuide : MonoBehaviour
         new Line("Köyde gezinmek için ekranın kenarlarındaki tabelaları kullanabilirsin. İyi alışverişler, yine bekleriz!", Focus.VillageBakery, true)
     };
     const int VillageTourId = 100; // kayıtta "köy turu görüldü" işareti
+
+    // Tren açıldıktan sonraki günden itibaren köye ilk gidişte: Zesna, muhtar Hasan Amca'yla tanıştırır
+    static readonly Line[] HasanIntro =
+    {
+        new Line("Dur bir dakika {ad}! Köyün muhtarı Hasan Amca'yla daha tanışmadın, değil mi? Gel, seni hemen tanıştırayım!", Focus.VillageEntrance),
+        new Line("Merhaba Hasan Amca! Bak, sana bahsettiğim yeni çiftçi bu, adı {ad}.", Focus.VillageEntrance, true),
+        Hasan("Hoş geldin {ad}! Ben bu köyün muhtarı Hasan. Zesna seni öyle çok anlattı ki, artık fırında ekmekten çok senin hasadın konuşuluyor!", wave: true),
+        new Line("Hasan Amca, abartma ama!", Focus.VillageEntrance),
+        Hasan("Abartmıyorum kızım. Tren istasyonunu açtırdığını duydum, köyümüz uzun zamandır böyle çalışkan bir çiftçi görmedi. Hepimiz çok sevindik."),
+        Hasan("Şu gördüğün ilan panosuna köylülerin isteklerini ben asacağım. Ama önce çiftliğin biraz daha büyüsün. Hazır olduğunda seni çağırırım, sana göre işlerim var!"),
+        new Line("Duydun {ad}! Hasan Amca'nın işleri hep güzel ödüllüdür, şimdiden hazırlan!", Focus.VillageEntrance, true)
+    };
+    const int HasanIntroId = 104;
+
+    // İlan panosu açılınca (BalanceSettings.questBoardLevel) köye ilk gidişte: Hasan Amca görevleri anlatır
+    static readonly Line[] HasanBoard =
+    {
+        Hasan("Seni bekliyordum {ad}! Çiftliğin öyle güzel büyüdü ki, artık sana iş verme zamanı geldi.", wave: true),
+        Hasan("Bak, ilan panosu artık açık. Her sabah buraya köylülerin isteklerinden üç iş asacağım: satış yapmak, ürün toplamak, bana bir şeyler getirmek gibi."),
+        Hasan("İşlerin çoğu sen çalıştıkça kendiliğinden ilerler. \"Getir\" yazanları ise buraya gelip teslim edersin. Bitirdiğin işin ödülünü de panodan alırsın."),
+        Hasan("En zor işin ödülü bir kart parçası, gerisi coin, deneyim ya da ürün. Gün bitince yeni işler gelir. Ödülünü almayı unutursan da merak etme, ben sana gönderirim!")
+    };
+    const int HasanBoardId = 105;
+
+    // Değirmen alınınca, çiftliğe dönüşte bir kez
+    static readonly Line[] MillLines =
+    {
+        new Line("Müjde {ad}! Değirmenin çiftliğine kuruldu, şuna bir bak!", Focus.Mill, true),
+        new Line("İçine 12 buğday koyarsan beş dakikada bir çuval un öğütür. Çalışırken pervanesi döner, üstündeki çubuktan ne kadar kaldığını görürsün. Un hazır olunca üstüne tıklayıp alırsın.", Focus.Mill),
+        new Line("Benim fırınım da çok yakında açılıyor, birkaç seviye sonra! Un bozulmaz, sen şimdiden biriktir. Fırın açılınca hepsini getir, sana iyi para veririm!", Focus.Mill)
+    };
+    const int MillTipId = 106;
+    int trainUnlockedDay;   // trenin açıldığı gün (Hasan Amca ertesi günden itibaren görünür)
+
+    // İlk hırsız geldiğinde
+    static readonly Line[] ThiefLines =
+    {
+        new Line("Aman {ad}! Bir hırsız depona doğru sinsice yaklaşıyor! Simit onu çoktan fark etti.", Focus.Thief, worried: true),
+        new Line("Hemen üstüne tıkla, korkup çaldıklarını bırakır ve kaçar! Yetişemezsen deponden birkaç ürün götürür. Tohumcu'dan depo kilidi alırsan hırsızlar daha seyrek gelir.", Focus.Thief, worried: true)
+    };
+    const int ThiefTipId = 101;
+
+    // İlk ödül sandığı gelince (RewardChestSpawner çağırır)
+    static readonly Line[] ChestLines =
+    {
+        new Line("Tebrikler {ad}, seviye atladın! Bak, emeğinin karşılığı olarak sana bir ödül sandığı geldi.", Focus.Chest, true),
+        new Line("Sandığın üstüne tıkla, içinden çıkan ürünler doğrudan deponu dolduracak, bazen yanında biraz coin de olur. Depon doluysa önce biraz yer açman gerekebilir. Her yeni seviyede yeni bir sandık gelecek!", Focus.Chest)
+    };
+    const int ChestTipId = 102;
+
+    // Depo ilk kez dolunca bir kez
+    static readonly Line[] StorageFullLines =
+    {
+        new Line("Aa {ad}, depon ağzına kadar doldu! Böyle kalırsa yeni hasadını koyacak yer bulamazsın.", Focus.Storage, worried: true),
+        new Line("Depoya tıklarsan coin karşılığı büyütebilirsin, her büyütmede daha fazla ürün sığar. Ya da tezgâhta biraz satış yapıp yer aç, bayatlamadan satmak zaten en kârlısı!", Focus.Storage)
+    };
+    const int StorageFullTipId = 103;
 
     static readonly Line[] TrainLines =
     {
@@ -118,8 +186,8 @@ public class ZesnaGuide : MonoBehaviour
         if (Instance == this) { Instance = null; IsShowing = false; }
     }
 
-    void OnEnable() => GameEvents.OnFeatureUnlocked += HandleUnlock;
-    void OnDisable() => GameEvents.OnFeatureUnlocked -= HandleUnlock;
+    void OnEnable() { GameEvents.OnFeatureUnlocked += HandleUnlock; GameEvents.OnStorageFull += HandleStorageFull; GameEvents.OnItemsChanged += CheckStorageFull; }
+    void OnDisable() { GameEvents.OnFeatureUnlocked -= HandleUnlock; GameEvents.OnStorageFull -= HandleStorageFull; GameEvents.OnItemsChanged -= CheckStorageFull; }
 
     void Start()
     {
@@ -132,16 +200,74 @@ public class ZesnaGuide : MonoBehaviour
     float menuClosedAt;
 
     // VillagePanel çağırır: köy ilk kez açıldığında tur
+    // ThiefSpawner çağırır: ilk hırsızda ne yapılacağını anlat (anlatım sırasında oyun zamanı durur, hırsız da bekler)
+    public void OnThiefAppeared()
+    {
+        if (tipsSeen.Contains(ThiefTipId) || pending.Exists(p => p.feature == ThiefTipId)) return;
+        pending.Insert(0, new Pending { lines = ThiefLines, feature = ThiefTipId });
+        menuClosedAt = Time.unscaledTime - startDelay; // beklemeden başla
+    }
+
+    // RewardChestSpawner çağırır: ilk sandıkta ne yapılacağını anlat
+    public void OnChestAppeared()
+    {
+        if (tipsSeen.Contains(ChestTipId) || pending.Exists(p => p.feature == ChestTipId)) return;
+        pending.Add(new Pending { lines = ChestLines, feature = ChestTipId });
+    }
+
+    // Depo ağzına kadar dolunca da (sığmayan ürün gelmeden) anlat
+    void CheckStorageFull()
+    {
+        var inv = InventoryManager.Instance;
+        if (inv == null || tipsSeen.Contains(StorageFullTipId)) return;
+        if (inv.GetFreeSpace(StorageType.Silo) <= 0) HandleStorageFull(StorageType.Silo);
+        else if (inv.GetFreeSpace(StorageType.Barn) <= 0) HandleStorageFull(StorageType.Barn);
+    }
+
+    // Depo ilk kez dolunca büyütülebildiğini anlat
+    void HandleStorageFull(StorageType type)
+    {
+        if (tipsSeen.Contains(StorageFullTipId) || pending.Exists(p => p.feature == StorageFullTipId)) return;
+        pending.Add(new Pending { lines = StorageFullLines, feature = StorageFullTipId });
+    }
+
+    // VillagePanel çağırır: değirmen alındı (anlatım çiftliğe dönünce gelir)
+    public void OnMillBought()
+    {
+        if (tipsSeen.Contains(MillTipId) || pending.Exists(p => p.feature == MillTipId)) return;
+        pending.Add(new Pending { lines = MillLines, feature = MillTipId });
+    }
+
     public void OnVillageOpened()
     {
-        if (tipsSeen.Contains(VillageTourId) || pending.Exists(p => p.feature == VillageTourId)) return;
-        pending.Add(new Pending { lines = VillageTour, feature = VillageTourId, village = true });
-        menuClosedAt = Time.unscaledTime - startDelay + 0.3f; // köy açılır açılmaz kısa bir beklemeyle başla
+        bool added = false;
+        if (!tipsSeen.Contains(VillageTourId) && !pending.Exists(p => p.feature == VillageTourId))
+        {
+            pending.Add(new Pending { lines = VillageTour, feature = VillageTourId, village = true });
+            added = true;
+        }
+        // Hasan Amca: tren açıldıktan sonraki günden itibaren (köy turundan sonra sıraya girer)
+        var unlocks = UnlockManager.Instance;
+        int day = TimeManager.Instance != null ? TimeManager.Instance.CurrentDay : 0;
+        if (unlocks != null && unlocks.IsUnlocked(FeatureId.TrainStation) && day > trainUnlockedDay
+            && !tipsSeen.Contains(HasanIntroId) && !pending.Exists(p => p.feature == HasanIntroId))
+        {
+            pending.Add(new Pending { lines = HasanIntro, feature = HasanIntroId, village = true });
+            added = true;
+        }
+        // İlan panosu açıldıysa Hasan Amca görevleri anlatır (tanışmadan sonra sıraya girer)
+        if (QuestBoard.IsUnlocked && !tipsSeen.Contains(HasanBoardId) && !pending.Exists(p => p.feature == HasanBoardId))
+        {
+            pending.Add(new Pending { lines = HasanBoard, feature = HasanBoardId, village = true });
+            added = true;
+        }
+        if (added) menuClosedAt = Time.unscaledTime - startDelay + 0.3f; // köy açılır açılmaz kısa bir beklemeyle başla
     }
 
     void HandleUnlock(FeatureId f)
     {
         int id = (int)f;
+        if (f == FeatureId.TrainStation && TimeManager.Instance != null) trainUnlockedDay = TimeManager.Instance.CurrentDay;
         if (tipsSeen.Contains(id) || pending.Exists(p => p.feature == id)) return;
         if (f == FeatureId.TrainStation) pending.Add(new Pending { lines = TrainLines, feature = id });
         else if (f == FeatureId.Helipad) pending.Add(new Pending { lines = HelipadLines, feature = id });
@@ -168,19 +294,37 @@ public class ZesnaGuide : MonoBehaviour
     [ContextMenu("Test/Tren anlatımını göster")]
     void TestTrain() => pending.Add(new Pending { lines = TrainLines, feature = (int)FeatureId.TrainStation });
 
+    // Hasan Amca'nın gülmesi. VillagePanel da çağırır (ilan panosu açılınca)
+    public void PlayHasanLaugh()
+    {
+        if (hasanLaugh == null) return;
+        if (voiceSource == null) { voiceSource = gameObject.AddComponent<AudioSource>(); voiceSource.playOnAwake = false; }
+        voiceSource.PlayOneShot(hasanLaugh, hasanLaughVolume * GameSettings.Current.sfxVolume);
+    }
+
+    [ContextMenu("Test/Hasan Amca tanışmasını göster (köydeyken)")]
+    void TestHasan() => pending.Add(new Pending { lines = HasanIntro, feature = HasanIntroId, village = true });
+
+    [ContextMenu("Test/Hasan Amca pano anlatımını göster (köydeyken)")]
+    void TestHasanBoard() => pending.Add(new Pending { lines = HasanBoard, feature = HasanBoardId, village = true });
+
     // ---------- Oynatma ----------
     GameObject root;
     RectTransform portrait, box;
     Image portraitImage;
     CanvasGroup group;
-    TMPro.TextMeshProUGUI text, hint;
+    TMPro.TextMeshProUGUI text, hint, nameText;
+    RectTransform namePlate;
     bool skipAll;
+    bool laughedThisTalk;   // Hasan Amca bu konuşmada güldü mü (her karşılaşmada bir kez)
+    AudioSource voiceSource;
 
     IEnumerator Play(Pending p)
     {
         if (UIRoot.Instance == null) yield break;
         IsShowing = true;
         skipAll = false;
+        laughedThisTalk = false;
 
         // Oyun zamanı durur (ekinler büyümez, gün ilerlemez) ama yağmur, köpek gibi görsel şeyler hareket etmeye devam eder.
         // Bu yüzden Time.timeScale yerine TimeManager'ın zaman çarpanı sıfırlanır. Kamera bizde.
@@ -252,7 +396,16 @@ public class ZesnaGuide : MonoBehaviour
         StartCoroutine(Hop());
 
         // Yüz ifadesi: el sallama, heyecanlı (ünlemli) cümlede güler yüz, diğerlerinde tatlı gülümseme
-        Sprite face = line.wave && waveSprite != null ? waveSprite
+        // Hasan Amca bu karşılaşmada ilk kez konuşuyorsa güler
+        if (line.hasan && !laughedThisTalk) { laughedThisTalk = true; PlayHasanLaugh(); }
+
+        // Konuşan kişi: isim plakası ve yüz
+        bool hasan = line.hasan && hasanNormalSprite != null;
+        nameText.text = hasan ? "Muhtar Hasan Amca" : "Zesna";
+        namePlate.sizeDelta = new Vector2(hasan ? 270f : 150f, namePlate.sizeDelta.y);
+        Sprite face = hasan ? (line.wave && hasanWaveSprite != null ? hasanWaveSprite : hasanNormalSprite)
+                    : line.worried && worriedSprite != null ? worriedSprite
+                    : line.wave && waveSprite != null ? waveSprite
                     : said.Contains("!") && talkSprite != null ? talkSprite
                     : normalSprite;
         portraitImage.sprite = face;
@@ -402,6 +555,9 @@ public class ZesnaGuide : MonoBehaviour
         switch (focus)
         {
             case Focus.Dog: return 2.8f;
+            case Focus.Thief: return 3.5f;
+            case Focus.Chest: return 3.2f;
+            case Focus.Mill: return 4.5f;
             case Focus.Weather: return 3.2f;
             case Focus.Compost: return 3.2f;
             case Focus.Stand: return 3.6f;
@@ -435,6 +591,9 @@ public class ZesnaGuide : MonoBehaviour
                 return One(coop != null ? (Component)coop : barn, out point);
             }
             case Focus.Dog: return One(FindAnyObjectByType<FarmDog>(), out point);
+            case Focus.Thief: return One(FindAnyObjectByType<Thief>(), out point);
+            case Focus.Chest: return One(FindAnyObjectByType<RewardChest>(), out point);
+            case Focus.Mill: return One(FlourMill.Instance != null && FlourMill.Instance.gameObject.activeInHierarchy ? FlourMill.Instance : null, out point);
             case Focus.Village: return One(FindAnyObjectByType<VillageSign>(), out point);
             case Focus.Train: return Station(FeatureId.TrainStation, out point);
             case Focus.Helipad: return Station(FeatureId.Helipad, out point);
@@ -508,7 +667,8 @@ public class ZesnaGuide : MonoBehaviour
         UIFactory.Place(plate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(30f, 0f), new Vector2(150f, 42f));
         plate.sprite = boxSprite; plate.type = Image.Type.Sliced;
         plate.raycastTarget = false;
-        var nameText = UIFactory.CreateText("Name", plate.transform, "Zesna", 24f);
+        namePlate = plate.rectTransform;
+        nameText = UIFactory.CreateText("Name", plate.transform, "Zesna", 24f);
         nameText.color = new Color(1f, 0.95f, 0.85f);
         nameText.fontStyle = TMPro.FontStyles.Bold;
         UIFactory.Stretch(nameText.rectTransform);
