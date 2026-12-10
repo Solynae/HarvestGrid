@@ -42,6 +42,7 @@ public class ZesnaGuide : MonoBehaviour
         new Line("Şu tarlalar senin altın madenin. Önce toprağı sür, sonra alttaki çubuktan bir tohum seçip ek. Ekinler olgunlaşınca üstlerine tıklayıp hasat edebilirsin. Her ekim ve hasat sana deneyim kazandırır.", Focus.Field),
         new Line("Şu panoya her sabah bir göz at, yarının havasını o söyler. Yağmurlu günlerde ekinler bir buçuk kat hızlı büyür, kurak günlerde ise yavaşlar. Ekimini havaya göre planlarsan hasadın çok daha erken gelir!", Focus.Weather),
         new Line("Burası tezgâhın. Üstüne tıklayıp pazarı açınca köylüler birer birer gelir, ne istediklerini başlarının üstünde görürsün. Çabuk verirsen bahşiş de kazanırsın, ama çok bekletirsen küsüp giderler ve itibarın düşer.", Focus.Stand),
+        new Line("Ama merak etme, ilk müşterilerin benden! Köylülere seni ben anlattım, ilk üç gün biri beklemekten sıkılıp gitse bile itibarın düşmez. Rahat rahat öğren!", Focus.Stand),
         new Line("Hasadın silo ve ambarda saklanır: tahıllar siloya, diğer her şey ambara gider. Ürünler zamanla bayatlar ve ucuzlar, en iyisi taze taze satmak. Yer daralırsa depoya tıklayıp büyütebilirsin.", Focus.Storage),
         new Line("Kümesteki tavuklar yumurta, ahırdaki inek de süt verir. Bunları toplayıp tezgâhta satabilir ya da ileride gelecek tren siparişlerinde kullanabilirsin.", Focus.Animals),
         new Line("Bozulan ürünleri sakın çöpe atma! Kompost kutusuna koyarsan gübreye dönüşür. Gübrelediğin ekinler iki kat hızlı büyür.", Focus.Compost),

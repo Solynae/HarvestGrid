@@ -45,7 +45,8 @@ public class OrderStation : MonoBehaviour, IInteractable
         {
             case State.Idle:
                 cooldownLeft -= dt;
-                if (cooldownLeft <= 0f) StartArriving();
+                // Oyuncu köydeyken araç gelmez; süresi dolduysa çiftliğe dönünce hemen gelir (gözden kaçmasın)
+                if (cooldownLeft <= 0f && !VillagePanel.IsOpen) StartArriving();
                 break;
 
             case State.Arriving:

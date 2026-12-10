@@ -12,7 +12,7 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `sfx_angry_customer.wav` — Freesound Sound #468593 by juliantoquica (https://freesound.org/people/juliantoquica/sounds/468593/) — License: CC0
 - `sfx_train_arrive.wav` — Freesound Sound #663758 by TWreckx (https://freesound.org/people/TWreckx/sounds/663758/) — License: CC0
 - `sfx_helicopter_arrive.wav` — Freesound Sound #624907 by jedwards8319 (https://freesound.org/people/jedwards8319/sounds/624907/) — License: CC0
-- `sfx_walk.wav` — "Walking 2" (#853548) by MarcProoo (https://freesound.org/people/MarcProoo/sounds/853548/) — License: CC0
+- `sfx_walk.wav` — "Walking 2" (#853548) by MarcProoo (https://freesound.org/people/MarcProoo/sounds/853548/) — License: CC0 — Baştaki sessiz kısım kırpıldı ve ses yükseltildi (Claude Code ile yazılan bir Python betiğiyle).
 - `sfx_crowd.wav` — "Mumbling crowd - people talking background sound" (#746444) by imagefilm berlin (https://freesound.org/s/746444/) — License: CC BY 4.0
 
 ### P2 Modeller (`Assets/_Project/Art/Models/`)

@@ -76,6 +76,11 @@ public class VillagePanel : MonoBehaviour
         distantSource.playOnAwake = false;
         distantSource.loop = true;
         distant.AddComponent<AudioLowPassFilter>().cutoffFrequency = 1200f; // tizler kısılır: ses uzaktan geliyor gibi
+
+        // Ses dosyaları "önceden yükleme" kapalı geliyor; yüklenmemiş bir sesin başlangıç saniyesi ayarlanamaz
+        // ve ses hiç çalmaz. Bu yüzden köy seslerini oyun başında belleğe alıyoruz.
+        if (footstepClips != null) foreach (var c in footstepClips) if (c != null) c.LoadAudioData();
+        if (ambienceClip != null) ambienceClip.LoadAudioData();
     }
 
     void OnDestroy() { if (Instance == this) { Instance = null; IsOpen = false; } }
@@ -108,9 +113,42 @@ public class VillagePanel : MonoBehaviour
     // Köye gidiş: ekran kararır, ayak sesleri gelir, köy açılır ve arkada kalabalık uğultusu başlar.
     public void Open()
     {
-        if (UIRoot.Instance == null || IsOpen || transitioning) return;
+        if (UIRoot.Instance == null || IsOpen || transitioning || RewardChoicePopup.IsOpen) return;
+
+        // Çiftlikte kaybedilebilecek bir şey varsa önce sor; yoksa hemen git
+        string warning = LeaveWarning();
+        if (warning != null)
+        {
+            RewardChoicePopup.Show(warning, "Yine de git", StartTrip, "Çiftlikte kal", null, this);
+            return;
+        }
+        StartTrip();
+    }
+
+    void StartTrip()
+    {
         if (CollectionAlbum.IsOpen) FindAnyObjectByType<CollectionAlbum>()?.Close();
         StartCoroutine(Travel(true));
+    }
+
+    // Köydeyken çiftlikte zaman akar: bekleyen müşteri sabrı tükenince gider (itibar düşer),
+    // helikopterin süresi kısadır. Böyle bir durum varsa uyarı yazısı döner, yoksa null.
+    string LeaveWarning()
+    {
+        // İlk günler öğrenme dönemi: kaçan müşteri itibarı düşürmez (Customer.cs), o günlerde sormaya gerek yok
+        int waiting = 0;
+        if (!Customer.InGracePeriod)
+            foreach (var c in FindObjectsByType<Customer>(FindObjectsSortMode.None)) if (c.IsWaiting) waiting++;
+
+        bool helicopter = false;
+        foreach (var s in FindObjectsByType<OrderStation>(FindObjectsSortMode.None))
+            if (s.Feature == FeatureId.Helipad && s.CurrentOrder != null) helicopter = true;
+
+        if (waiting == 0 && !helicopter) return null;
+        string message = "";
+        if (waiting > 0) message += $"Tezgâhta bekleyen {waiting} müşteri var!\nKöydeyken sabırları tükenirse itibarın düşer.\n";
+        if (helicopter) message += "Helikopter seni bekliyor, süresi kısa!\n";
+        return message + "Yine de köye gidilsin mi?";
     }
 
     // Çiftliğe dönüş: aynı geçiş tersine
@@ -206,7 +244,6 @@ public class VillagePanel : MonoBehaviour
             stepSource.clip = longClip;
             stepSource.pitch = 1f;
             stepSource.volume = footstepsVolume * volume;
-            stepSource.time = 0f;
             stepSource.Play();
             yield break;
         }
@@ -221,6 +258,13 @@ public class VillagePanel : MonoBehaviour
             }
             yield return new WaitForSecondsRealtime(stepInterval);
         }
+    }
+
+    // Sesin başlangıç saniyesini sadece ses belleğe yüklenmişse ayarlar (yoksa ses baştan çalar, hata vermez)
+    static void SetTime(AudioSource source, float seconds)
+    {
+        if (source.clip != null && source.clip.loadState == AudioDataLoadState.Loaded)
+            source.time = Mathf.Clamp(seconds, 0f, source.clip.length - 0.1f);
     }
 
     // Uzun yürüme kaydını birden kesmek yerine kısa sürede kısar
@@ -247,9 +291,9 @@ public class VillagePanel : MonoBehaviour
 
         distantSource.clip = clip;
         distantSource.pitch = 0.95f;
-        distantSource.time = Random.Range(0f, clip.length * 0.5f);
         distantSource.volume = 0f;
         distantSource.Play();
+        SetTime(distantSource, Random.Range(0f, clip.length * 0.5f));
 
         float target = distantStepsVolume * volume;
         for (float t = 0f; t < 2f; t += Time.unscaledDeltaTime)
@@ -661,8 +705,8 @@ public class VillagePanel : MonoBehaviour
         stepSource.clip = clip;
         stepSource.pitch = 1f;
         stepSource.volume = footstepsVolume * GameSettings.Current.sfxVolume;
-        stepSource.time = Random.Range(0f, clip.length - 1.5f);
         stepSource.Play();
+        SetTime(stepSource, Random.Range(0f, clip.length - 1.5f));
         yield return new WaitForSecondsRealtime(0.6f);
         yield return FadeOutSteps();
     }
