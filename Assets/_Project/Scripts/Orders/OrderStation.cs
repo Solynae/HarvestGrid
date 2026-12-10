@@ -22,6 +22,7 @@ public class OrderStation : MonoBehaviour, IInteractable
     Vector3 restPos;      // aracın sahnede durduğu yer (bekleme noktası)
 
     public Order CurrentOrder => current; // RequestBubble için
+    public FeatureId Feature => profile != null ? profile.requiredFeature : FeatureId.TrainStation; // rehber Zesna treni/helipedi bulmak için
 
     void Start()
     {

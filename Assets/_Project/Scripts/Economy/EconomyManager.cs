@@ -48,6 +48,21 @@ public class EconomyManager : MonoBehaviour
             data.barnBonus = InventoryManager.Instance.GetBonus(StorageType.Barn);
         }
         if (SalesStand.Instance != null) data.marketOpen = SalesStand.Instance.IsOpen;
+        if (CollectionManager.Instance != null)
+        {
+            CollectionManager.Instance.GetSaveData(out var cp, out var co, out int pd, out var pp);
+            data.cardPieces = cp;
+            data.cardOwned = co;
+            data.pieceDay = pd;
+            data.piecePositions = pp;
+        }
+        if (ZesnaGuide.Instance != null)
+        {
+            ZesnaGuide.Instance.GetSaveData(out bool intro, out var tips, out string playerName);
+            data.guideIntroSeen = intro;
+            data.guideTipsSeen = tips;
+            data.playerName = playerName;
+        }
         if (ProgressionManager.Instance != null)
         {
             data.level = ProgressionManager.Instance.Level;
@@ -67,8 +82,10 @@ public class EconomyManager : MonoBehaviour
         InventoryManager.Instance?.LoadBonus(data.siloBonus, data.barnBonus);
         InventoryManager.Instance?.LoadSaveData(data.items);
         SalesStand.Instance?.SetOpen(data.marketOpen, silent: true);
+        CollectionManager.Instance?.LoadSaveData(data.cardPieces, data.cardOwned, data.pieceDay, data.piecePositions);
         ReputationManager.Instance?.Load(data.reputation);
         ProgressionManager.Instance?.Load(data.level, data.xp);
+        ZesnaGuide.Instance?.LoadSaveData(data.guideIntroSeen, data.guideTipsSeen, data.playerName); // tren/heliped açılmadan önce: görülen anlatımlar tekrar çıkmasın
         UnlockManager.Instance?.CheckUnlocks(data.level); // tren/heliped level'e göre yeniden açılır
     }
 }
