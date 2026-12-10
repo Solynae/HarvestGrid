@@ -15,6 +15,9 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `sfx_walk.wav` — "Walking 2" (#853548) by MarcProoo (https://freesound.org/people/MarcProoo/sounds/853548/) — License: CC0 — Baştaki sessiz kısım kırpıldı ve ses yükseltildi (Claude Code ile yazılan bir Python betiğiyle).
 - `sfx_crowd.wav` — "Mumbling crowd - people talking background sound" (#746444) by imagefilm berlin (https://freesound.org/s/746444/) — License: CC BY 4.0
 
+### Müzik (`Assets/_Project/Audio/Music/`)
+- `music_farm.mp3` — "Farm Music" by migfus20 (https://opengameart.org/content/farm-music) — License: OGA-BY 4.0 (yazarın adının belirtilmesi gerekir)
+
 ### P2 Modeller (`Assets/_Project/Art/Models/`)
 AI ile üretildi: referans görseller ChatGPT (OpenAI) ile çizildi, 3D modeller Tencent Hunyuan 3D ile görselden üretildi (OBJ + PBR doku). Dokular 4096'dan 1024'e küçültüldü, metallic/roughness haritaları kullanılmadı.
 Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney Kore'de geçerli değil). AI kullanımı raporda Bölüm 4.7 ve Ek E'de beyan edildi.
