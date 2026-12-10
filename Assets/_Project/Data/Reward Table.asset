@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c6acab65a790f14db1f4f28a24301a6, type: 3}
   m_Name: Reward Table
   m_EditorClassIdentifier: Assembly-CSharp::RewardTable
-  whenStorageFull: 1
+  whenStorageFull: 2
   levels: []
   randomItems: 00000000010000000200000003000000040000000500000006000000
   randomKinds: {x: 2, y: 3}

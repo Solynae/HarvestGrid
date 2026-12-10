@@ -76,6 +76,13 @@ public class SeedInventory : MonoBehaviour
         }
     }
 
+    // Köydeki Tohumcu'dan alınan tohum paketleri (2. Kişi ekledi)
+    public void AddSeeds(CropData crop, int amount)
+    {
+        if (crop == null || amount <= 0) return;
+        seeds[crop] = GetSeedCount(crop) + amount;
+    }
+
     // Bir ekim için tohum kullanır: önce ücretsiz tohum, yoksa coin ile satın alır.
     // Ekim yapılamıyorsa false döner ve toast gösterir.
     public bool TryUseSeed(CropData crop)

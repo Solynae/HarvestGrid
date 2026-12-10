@@ -143,19 +143,8 @@ public class FarmDog : MonoBehaviour, IInteractable
     {
         goal.y = transform.position.y;
         float timeout = 20f;   // bir yere takılırsa sonsuza dek denemesin
-        Vector3 checkPos = transform.position;
-        float checkTimer = 0f;
         while ((goal - transform.position).sqrMagnitude > 0.0025f && (timeout -= Dt) > 0f)
         {
-            // Sıkıştı mı? 1.5 saniyede 0.15 birim bile ilerleyemediyse bu hedefi bırak
-            checkTimer += Dt;
-            if (checkTimer >= 1.5f)
-            {
-                if ((transform.position - checkPos).magnitude < 0.15f) yield break;
-                checkPos = transform.position;
-                checkTimer = 0f;
-            }
-
             Vector3 dir = goal - transform.position;
             dir.y = 0f;
             if (dir.sqrMagnitude > 0.0001f)
@@ -347,7 +336,7 @@ public class FarmDog : MonoBehaviour, IInteractable
     public void OnPrimaryClick() { if (pose < 0.5f) happyTimer = 0.5f; }
     public void OnHoverEnter() { }
     public void OnHoverExit() { }
-    public string GetLabel() => "Köpek";
+    public string GetLabel() => "Simit"; // köpeğin adı (Zesna tanıştırır)
 
     void OnDrawGizmosSelected()
     {
