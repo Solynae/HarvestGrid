@@ -37,6 +37,7 @@ public class RewardChestSpawner : MonoBehaviour
             used[slot] = chest;
             chest.Init(table, level, c => { used.Remove(slot); Invoke(nameof(TrySpawn), 0.8f); });
             GameEvents.RaiseToast($"Level {level}! Yeni bir ödül sandığı geldi");
+            ZesnaGuide.Instance?.OnChestAppeared(); // ilk sandıkta Zesna anlatır
         }
     }
 

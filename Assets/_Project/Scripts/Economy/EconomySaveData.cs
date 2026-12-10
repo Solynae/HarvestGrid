@@ -22,4 +22,8 @@ public class EconomySaveData
     public bool guideIntroSeen;                      // rehber Zesna: tanıtım gösterildi mi
     public List<int> guideTipsSeen = new List<int>(); // rehber Zesna: anlatılan özellikler (FeatureId)
     public string playerName = "";                  // oyuncunun adı (Zesna sorar)
+    public bool depotLock;                           // köyden depo kilidi alındı mı (hırsız daha seyrek gelir)
+    public bool millOwned;                           // un değirmeni satın alındı mı
+    public int questDay = -1;                        // ilan panosu: görevlerin asıldığı gün
+    public List<QuestBoard.Quest> quests = new List<QuestBoard.Quest>(); // ilan panosu: bugünün görevleri
 }

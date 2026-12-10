@@ -7,6 +7,7 @@ public class EconomyManager : MonoBehaviour
     public static EconomyManager Instance { get; private set; }
 
     public int Coins { get; private set; }
+    public bool MillOwned { get; set; }   // un değirmeni alındı mı (FlourMill.SetOwned değiştirir)
 
 
     void Awake()
@@ -63,6 +64,14 @@ public class EconomyManager : MonoBehaviour
             data.guideTipsSeen = tips;
             data.playerName = playerName;
         }
+        if (ThiefSpawner.Instance != null) data.depotLock = ThiefSpawner.Instance.HasLock;
+        data.millOwned = MillOwned;
+        if (QuestBoard.Instance != null)
+        {
+            QuestBoard.Instance.GetSaveData(out int qd, out var ql);
+            data.questDay = qd;
+            data.quests = ql;
+        }
         if (ProgressionManager.Instance != null)
         {
             data.level = ProgressionManager.Instance.Level;
@@ -85,6 +94,9 @@ public class EconomyManager : MonoBehaviour
         CollectionManager.Instance?.LoadSaveData(data.cardPieces, data.cardOwned, data.pieceDay, data.piecePositions);
         ReputationManager.Instance?.Load(data.reputation);
         ProgressionManager.Instance?.Load(data.level, data.xp);
+        QuestBoard.Instance?.LoadSaveData(data.questDay, data.quests); // level'den sonra: pano açık mı bilinsin
+        ThiefSpawner.Instance?.LoadLock(data.depotLock);
+        FlourMill.SetOwned(data.millOwned);
         ZesnaGuide.Instance?.LoadSaveData(data.guideIntroSeen, data.guideTipsSeen, data.playerName); // tren/heliped açılmadan önce: görülen anlatımlar tekrar çıkmasın
         UnlockManager.Instance?.CheckUnlocks(data.level); // tren/heliped level'e göre yeniden açılır
     }

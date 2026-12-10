@@ -24,6 +24,8 @@ public class Customer : MonoBehaviour, IInteractable
     State state;
     Vector3 standPos, exitPos;
     float patienceLeft, patienceMax;
+    float leaveDelay;          // animasyonlu köylü kızınca önce el kol sallar, sonra gider
+    VillagerAnimation anim;
 
     public void Init(ItemType item, int amount, float patience, Vector3 standPosition, Vector3 exitPosition)
     {
@@ -33,6 +35,7 @@ public class Customer : MonoBehaviour, IInteractable
         standPos = standPosition;
         exitPos = exitPosition;
         state = State.Walking;
+        anim = GetComponent<VillagerAnimation>();
     }
 
     void Update()
@@ -53,10 +56,12 @@ public class Customer : MonoBehaviour, IInteractable
                     GameEvents.RaiseCustomerLeft();
                     if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.AngryCustomer);
                     if (TryGetComponent(out CustomerWalkBob bob)) bob.PlayAngry();
+                    if (anim != null && anim.IsAnimated) { anim.PlayAngry(); leaveDelay = 1.8f; }
                     Leave();
                 }
                 break;
             case State.Leaving:
+                if (leaveDelay > 0f) { leaveDelay -= dt; break; }
                 if (MoveTo(exitPos, dt)) { OnLeft?.Invoke(this); Destroy(gameObject); }
                 break;
         }
@@ -64,7 +69,8 @@ public class Customer : MonoBehaviour, IInteractable
 
     bool MoveTo(Vector3 target, float dt)
     {
-        transform.position = Vector3.MoveTowards(transform.position, target, walkSpeed * dt);
+        float speed = anim != null && anim.IsAnimated ? anim.WalkSpeed : walkSpeed;
+        transform.position = Vector3.MoveTowards(transform.position, target, speed * dt);
         Vector3 dir = target - transform.position; dir.y = 0;
         if (dir.sqrMagnitude > 0.001f) transform.forward = dir;
         return (transform.position - target).sqrMagnitude < 0.0025f;
@@ -77,6 +83,7 @@ public class Customer : MonoBehaviour, IInteractable
     {
         GameEvents.RaiseCustomerServed();
         if (TryGetComponent(out CustomerWalkBob bob)) bob.PlayHappy();
+        if (anim != null && anim.IsAnimated) anim.PlayHappy();
         Leave();
     }
 

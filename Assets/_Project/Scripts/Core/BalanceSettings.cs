@@ -21,6 +21,17 @@ public class BalanceSettings : ScriptableObject
     public int landExpansionLevel = 3;
     public int trainStationLevel = 5;
     public int helipadLevel = 8;
+    public int questBoardLevel = 10;   // köydeki ilan panosu (Hasan Amca'nın günlük görevleri)
+    public int millLevel = 15;         // un değirmeni Tohumcu'da satın alınabilir
+    public int bakeryLevel = 17;       // köydeki fırın açılır, un almaya başlar (değirmenden 2 level sonra)
+
+    [Header("Un değirmeni ve fırın")]
+    public int millPrice = 1000;           // Tohumcu'da değirmenin fiyatı
+    public int millWheatInput = 12;        // değirmen: 12 buğday ...
+    public int millFlourOutput = 1;        // ... 1 un olur
+    public float millSeconds = 300f;       // 5 dakika (oyun zamanı)
+    public int millXP = 10;                // değirmene buğday koyunca
+    public int flourPrice = 90;            // köydeki fırın unu bu fiyata alır (12 buğday tezgâhta ~48 coin)
 
     [Header("İtibar")]
     public int startReputation = 50;

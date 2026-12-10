@@ -45,7 +45,7 @@ public class VillagePanel : MonoBehaviour
     static readonly Rect SeedShopArea = new Rect(0.41f, 0.48f, 0.29f, 0.40f);
     static readonly Rect DecorArea = new Rect(0.75f, 0.38f, 0.25f, 0.52f);
 
-    enum Shop { None, Collector, Seeds, Decor }
+    enum Shop { None, Collector, Seeds, Decor, Board, Bakery }
 
     GameObject root;
     RectTransform background_rt;
@@ -62,6 +62,7 @@ public class VillagePanel : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
+        if (GetComponent<QuestBoard>() == null) gameObject.AddComponent<QuestBoard>(); // ilan panosunun görevleri
 
         stepSource = gameObject.AddComponent<AudioSource>();
         stepSource.playOnAwake = false;
@@ -88,6 +89,7 @@ public class VillagePanel : MonoBehaviour
     void OnEnable()
     {
         CollectionManager.OnChanged += RefreshShop;
+        QuestBoard.OnChanged += RefreshShop;
         GameEvents.OnCoinsChanged += OnCoins;
         GameEvents.OnItemsChanged += RefreshShop;
         GameEvents.OnToast += ShowMessage;
@@ -96,6 +98,7 @@ public class VillagePanel : MonoBehaviour
     void OnDisable()
     {
         CollectionManager.OnChanged -= RefreshShop;
+        QuestBoard.OnChanged -= RefreshShop;
         GameEvents.OnCoinsChanged -= OnCoins;
         GameEvents.OnItemsChanged -= RefreshShop;
         GameEvents.OnToast -= ShowMessage;
@@ -158,6 +161,24 @@ public class VillagePanel : MonoBehaviour
         StartCoroutine(Travel(false));
     }
 
+    float musicVolume = 1f;
+
+    // 3. Kişi'nin AudioManager'ındaki müzik kaynağı (dosyasını değiştirmemek için müziği çalan kaynağı buluyoruz)
+    static AudioSource FindMusicSource()
+    {
+        if (AudioManager.Instance == null) return null;
+        // AudioManager müziği "musicSource" adlı gizli alanda tutuyor; dosyasına dokunmadan o alanı okuyoruz
+        var field = typeof(AudioManager).GetField("musicSource",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var src = field != null ? field.GetValue(AudioManager.Instance) as AudioSource : null;
+        if (src != null) return src;
+        // Bulunamazsa: o objede çalan, döngülü ve en uzun klibe sahip kaynak
+        AudioSource best = null;
+        foreach (var s in AudioManager.Instance.GetComponents<AudioSource>())
+            if (s.loop && s.isPlaying && s.clip != null && (best == null || s.clip.length > best.clip.length)) best = s;
+        return best;
+    }
+
     IEnumerator Travel(bool toVillage)
     {
         transitioning = true;
@@ -172,12 +193,18 @@ public class VillagePanel : MonoBehaviour
         float volume = GameSettings.Current.sfxVolume;
         Coroutine steps = StartCoroutine(Footsteps(volume));
 
+        // Köyde çiftlik müziği susar, köyün kendi sesleri duyulur
+        AudioSource music = FindMusicSource();
+        if (music == null) Debug.LogWarning("[Köy] Müzik çalan ses kaynağı bulunamadı, köyde müzik kısılamadı.");
+        if (toVillage && music != null) musicVolume = music.volume;
+
         // Kararma (köyden çıkarken uğultu da kısılır)
         float startAmbience = ambienceSource.volume;
         for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
         {
             float k = t / fadeTime;
             curtain.color = new Color(0f, 0f, 0f, k);
+            if (toVillage && music != null) music.volume = Mathf.Lerp(musicVolume, 0f, k);
             if (!toVillage)
             {
                 ambienceSource.volume = Mathf.Lerp(startAmbience, 0f, k);
@@ -220,9 +247,12 @@ public class VillagePanel : MonoBehaviour
             float k = t / fadeTime;
             curtain.color = new Color(0f, 0f, 0f, 1f - k);
             if (toVillage) ambienceSource.volume = Mathf.Lerp(0f, targetAmbience, k);
+            else if (music != null) music.volume = Mathf.Lerp(0f, musicVolume, k);   // çiftliğe dönünce müzik geri gelir
             yield return null;
         }
         if (toVillage) ambienceSource.volume = targetAmbience;
+        if (toVillage && music != null) music.volume = 0f;
+        else if (music != null) music.volume = musicVolume;
         if (toVillage) ZesnaGuide.Instance?.OnVillageOpened(); // ilk gelişte Zesna köyü gezdirir
 
         Destroy(curtain.gameObject);
@@ -546,8 +576,11 @@ public class VillagePanel : MonoBehaviour
         {
             var left = CreatePage(0, leftBackground, VillageLife.Left);
             lives[0].Init(VillageLife.Left, null, null, null);
-            CreateHotspot(left, BoardArea, "İlan Panosu",
-                () => GameEvents.RaiseToast("İlan panosu şimdilik boş. Yakında köylülerin istekleri burada olacak!"));
+            CreateHotspot(left, BoardArea, "İlan Panosu", () =>
+            {
+                if (QuestBoard.IsUnlocked) OpenShop(Shop.Board);
+                else GameEvents.RaiseToast($"Hasan Amca panoya henüz bir şey asmadı. Level {QuestBoard.UnlockLevel}'de gel!");
+            });
             CreateHotspot(left, SignpostArea, "Çiftliğe dön (V)", Close);
             lives[0].BringPropsToFront();
         }
@@ -557,7 +590,12 @@ public class VillagePanel : MonoBehaviour
         {
             var right = CreatePage(2, rightBackground, VillageLife.Right);
             lives[2].Init(VillageLife.Right, null, null, null);
-            CreateHotspot(right, BakeryArea, "Fırın (Yakında)", () => GameEvents.RaiseToast("Fırın yakında açılacak, mis gibi kokular geliyor!"));
+            bool bakeryOpen = CurrentLevel() >= BalanceSettings.Instance.bakeryLevel;
+            CreateHotspot(right, BakeryArea, bakeryOpen ? "Zesna'nın Fırını" : "Fırın (Yakında)", () =>
+            {
+                if (CurrentLevel() >= BalanceSettings.Instance.bakeryLevel) OpenShop(Shop.Bakery);   // fırın açılınca un alır
+                else GameEvents.RaiseToast($"Fırın Level {BalanceSettings.Instance.bakeryLevel}'de açılacak, mis gibi kokular geliyor!");
+            });
             lives[2].BringPropsToFront();
         }
 
@@ -861,6 +899,8 @@ public class VillagePanel : MonoBehaviour
             case Shop.Collector: BuildCollector(dim.transform); break;
             case Shop.Seeds: BuildSeeds(dim.transform); break;
             case Shop.Decor: BuildDecor(dim.transform); break;
+            case Shop.Board: BuildBoard(dim.transform); break;
+            case Shop.Bakery: BuildBakery(dim.transform); break;
         }
     }
 
@@ -921,7 +961,9 @@ public class VillagePanel : MonoBehaviour
     {
         var si = SeedInventory.Instance;
         int n = si != null ? si.Crops.Count : 0;
-        var box = CreateShopBox(parent, "Tohumcu", $"{seedPackSize}'li paketler tek tek almaktan %{Mathf.RoundToInt(seedPackDiscount * 100)} ucuz", Mathf.Max(n, 1) + 1);
+        var thief = ThiefSpawner.Instance;
+        int extraRows = thief != null ? 3 : 2;   // gübre, değirmen (+ depo kilidi)
+        var box = CreateShopBox(parent, "Tohumcu", $"{seedPackSize}'li paketler tek tek almaktan %{Mathf.RoundToInt(seedPackDiscount * 100)} ucuz", Mathf.Max(n, 1) + extraRows);
 
         for (int i = 0; i < n; i++)
         {
@@ -937,7 +979,103 @@ public class VillagePanel : MonoBehaviour
         int fert = InventoryManager.Instance != null ? InventoryManager.Instance.GetCount(ItemType.Fertilizer) : 0;
         CreateRow(box, n, $"{UIFactory.ItemName(ItemType.Fertilizer)} x1  <size=80%>(depoda {fert})</size>",
             $"Al ({fertilizerPrice})", CanAfford(fertilizerPrice), BuyFertilizer);
+
+        // Un değirmeni: seviyesi gelmeden görünür ama alınamaz; alınınca çiftlikte kendiliğinden kurulur
+        int millRow = n + (thief != null ? 2 : 1);
+        int millLevel = BalanceSettings.Instance.millLevel, millPrice = BalanceSettings.Instance.millPrice;
+        if (FlourMill.Owned) CreateRow(box, millRow, "Un değirmeni  <size=80%><color=#8FE08F>kuruldu</color></size>", null, false, null);
+        else if (CurrentLevel() < millLevel) CreateRow(box, millRow, "Un değirmeni  <size=80%>(buğdayı una çevirir)</size>", $"Level {millLevel}", false, () => { });
+        else CreateRow(box, millRow, "Un değirmeni  <size=80%>(buğdayı una çevirir)</size>", $"Al ({millPrice})", CanAfford(millPrice), BuyMill);
+
+        // Depo kilidi: bir kez alınır, hırsız daha seyrek gelir
+        if (thief != null)
+        {
+            if (thief.HasLock) CreateRow(box, n + 1, "Depo kilidi  <size=80%><color=#8FE08F>takılı</color></size>", null, false, null);
+            else CreateRow(box, n + 1, "Depo kilidi  <size=80%>(hırsız daha seyrek gelir)</size>",
+                $"Al ({thief.LockPrice})", CanAfford(thief.LockPrice), () =>
+                {
+                    if (thief.TryBuyLock()) { Speak(SeedBubble, LockLines, null, true); RefreshShop(); }
+                });
+        }
     }
+
+    void BuyMill()
+    {
+        int price = BalanceSettings.Instance.millPrice;
+        if (EconomyManager.Instance != null && !EconomyManager.Instance.TrySpend(price)) { GameEvents.RaiseToast("Yeterli coin yok."); return; }
+        FlourMill.SetOwned(true);
+        GameEvents.RaiseToast(FlourMill.Instance != null ? "Değirmen çiftliğine kuruldu!" : "Değirmeni aldın (bu sahnede değirmen yok)");
+        Speak(SeedBubble, MillLines, null, true);
+        ZesnaGuide.Instance?.OnMillBought();   // çiftliğe dönünce Zesna değirmeni anlatır
+        RefreshShop();
+    }
+
+    static readonly string[] MillLines =
+    {
+        "Hayırlı olsun, değirmenin çiftliğine kuruldu bile!",
+        "Bol unlu günler! Unlarını biriktir, Zesna'nın fırını yakında açılıyor."
+    };
+
+    // Zesna'nın fırını: un alır
+    void BuildBakery(Transform parent)
+    {
+        int price = BalanceSettings.Instance.flourPrice;
+        int have = Count(ItemType.Flour);
+        var box = CreateShopBox(parent, "Zesna'nın Fırını", $"Unun çuvalını {price} coin'e alırım!", 2);
+        CreateRow(box, 0, $"{UIFactory.ItemName(ItemType.Flour)} x1  <size=80%>(depoda {have})</size>", $"Sat ({price})", have >= 1, () => SellFlour(1));
+        CreateRow(box, 1, $"Hepsini sat  <size=80%>({have} çuval)</size>", $"Sat ({have * price})", have >= 1, () => SellFlour(Count(ItemType.Flour)));
+    }
+
+    void SellFlour(int amount)
+    {
+        var inv = InventoryManager.Instance;
+        if (inv == null || amount <= 0 || !inv.TryRemove(ItemType.Flour, amount)) { GameEvents.RaiseToast("Depoda un yok."); return; }
+        int coins = amount * BalanceSettings.Instance.flourPrice;
+        EconomyManager.Instance?.AddCoins(coins);
+        DaySummary.AddCoins(coins);
+        ProgressionManager.Instance?.AddXP(5 * amount);
+        if (AudioManager.Instance != null) AudioManager.Instance.Play(SfxId.CashRegister);
+        GameEvents.RaiseToast($"Zesna {amount} çuval unu {coins} coin'e aldı. \"Senin unundan ekmek yapacağım {ZesnaGuide.PlayerName}!\"");
+        RefreshShop();
+    }
+
+    static readonly string[] LockLines =
+    {
+        "Sağlam kilittir, hiçbir hırsız açamaz!",
+        "Artık geceleri rahat uyursun."
+    };
+
+    // İlan panosu: Hasan Amca'nın bugünkü görevleri (QuestBoard)
+    void BuildBoard(Transform parent)
+    {
+        var qb = QuestBoard.Instance;
+        int n = qb != null ? qb.Quests.Count : 0;
+        // Her görev iki satır (görev + ödül), bu yüzden kutu biraz daha uzun
+        var box = CreateShopBox(parent, "İlan Panosu", "Hasan Amca'nın bugünkü işleri. Yarın yenileri asılır!", Mathf.Max(1, Mathf.CeilToInt(n * 1.45f)));
+        if (n == 0) { CreateRow(box, 0, "Bugün panoda iş yok, yarın tekrar bak.", null, false, null); return; }
+
+        for (int i = 0; i < n; i++)
+        {
+            var q = qb.Quests[i];
+            float y = -96f - i * 84f;
+            string status = q.claimed ? "  <color=#8FE08F>✔ Alındı</color>"
+                          : q.kind == QuestBoard.Kind.Deliver ? $"  <size=85%>(depoda {Count(q.item)})</size>"
+                          : $"  <size=85%>({q.progress}/{q.target})</size>";
+            var label = UIFactory.CreateText("Quest" + i, box, $"{QuestBoard.Describe(q)}{status}\n<size=80%><color=#F2D27A>Ödül: {QuestBoard.RewardText(q)}</color></size>", 21f, TMPro.TextAlignmentOptions.Left);
+            UIFactory.Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, y), new Vector2(410f, 76f));
+
+            if (q.claimed) continue;
+            string btnLabel; bool can; UnityEngine.Events.UnityAction act;
+            if (q.kind == QuestBoard.Kind.Deliver && !q.Done) { btnLabel = "Teslim et"; can = qb.CanDeliver(q); act = () => qb.Deliver(q); }
+            else if (q.Done) { btnLabel = "Ödülü al"; can = true; act = () => qb.Claim(q); }
+            else { btnLabel = "Devam ediyor"; can = false; act = () => { }; }
+            var btn = UIFactory.CreateButton("Do" + i, box, btnLabel, 19f, act);
+            UIFactory.Place((RectTransform)btn.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30f, y - 12f), new Vector2(150f, 48f));
+            btn.interactable = can;
+        }
+    }
+
+    static int Count(ItemType t) => InventoryManager.Instance != null ? InventoryManager.Instance.GetCount(t) : 0;
 
     void BuildDecor(Transform parent)
     {

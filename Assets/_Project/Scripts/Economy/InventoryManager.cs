@@ -16,6 +16,7 @@ public class ItemBatch
 public class InventoryManager : MonoBehaviour
 {
     public static InventoryManager Instance { get; private set; }
+    public static event Action<ItemType, int> OnItemAdded;   // depoya ürün girdi (ilan panosu "topla" görevleri dinler)
 
     [SerializeField] List<ItemData> items = new List<ItemData>(); // 8 ItemData asset'i
 
@@ -31,6 +32,9 @@ public class InventoryManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         lookup = items.Where(i => i != null).ToDictionary(i => i.type);
+        // Sonradan eklenen ürünler (un gibi) Resources klasöründen gelir; sahnedeki listeye eklemeye gerek kalmaz
+        foreach (var d in Resources.LoadAll<ItemData>(""))
+            if (d != null && !lookup.ContainsKey(d.type)) lookup[d.type] = d;
     }
 
     // ---- Sorgular ----
@@ -89,6 +93,7 @@ public class InventoryManager : MonoBehaviour
         var batch = batches.FirstOrDefault(b => b.type == t && b.dayAdded == CurrentDay);
         if (batch != null) batch.amount += amount;
         else batches.Add(new ItemBatch { type = t, amount = amount, dayAdded = CurrentDay });
+        OnItemAdded?.Invoke(t, amount);
         GameEvents.RaiseItemsChanged();
         return true;
     }

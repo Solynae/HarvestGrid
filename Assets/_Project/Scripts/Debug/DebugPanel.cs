@@ -36,7 +36,7 @@ public class DebugPanel : MonoBehaviour
         float scale = extraScale * Mathf.Max(1f, Screen.height / 1080f);
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
-        GUILayout.BeginArea(new Rect(10, 10, 220, 440), "DEBUG (F1)", GUI.skin.window);
+        GUILayout.BeginArea(new Rect(10, 10, 220, 470), "DEBUG (F1)", GUI.skin.window);
 
         if (GUILayout.Button("+100 coin"))
             EconomyManager.Instance?.AddCoins(100);
@@ -54,6 +54,9 @@ public class DebugPanel : MonoBehaviour
 
         if (GUILayout.Button("Parça çıkar (koleksiyon)"))
             CollectionManager.Instance?.SpawnPiece();
+
+        if (GUILayout.Button("Hırsız gönder"))
+            ThiefSpawner.Instance?.Spawn();
 
         if (GUILayout.Button("Tüm ürünlerden +10"))
             foreach (ItemType t in System.Enum.GetValues(typeof(ItemType)))

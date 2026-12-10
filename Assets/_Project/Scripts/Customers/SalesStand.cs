@@ -82,9 +82,11 @@ public class SalesStand : MonoBehaviour, IInteractable
             int tip = Mathf.Max(1, Mathf.RoundToInt(price * tipPercent));
             EconomyManager.Instance?.AddCoins(tip);
             DaySummary.AddCoins(tip);
+            QuestBoard.ReportSale(tip);
             GameEvents.RaiseToast($"Hızlı servis! +{tip} bahşiş");
         }
         DaySummary.AddCoins(price);
+        QuestBoard.ReportSale(price);   // ilan panosu: "X coin'lik satış yap"
 
         // Bayatlayan ürün daha ucuza satılır; oyuncu bunu görsün
         int fullPrice = data != null ? c.WantedAmount * PricingService.GetSellPrice(data, Freshness.Fresh) : price;

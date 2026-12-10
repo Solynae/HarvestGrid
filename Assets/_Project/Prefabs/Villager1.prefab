@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8395174131739147350}
   - component: {fileID: 450816768418515812}
   - component: {fileID: 8559749551473051743}
+  - component: {fileID: 8410760911209134428}
   m_Layer: 0
   m_Name: Villager1
   m_TagString: Untagged
@@ -153,7 +154,30 @@ MonoBehaviour:
   lookAroundAngle: 10
   lookAroundSpeed: 0.2
   happyJumpHeight: 0.1
+  happySpin: 1
   reactionDuration: 0.6
+--- !u!114 &8410760911209134428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5318692199366220775}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cc89b0157014ccab480287930c67eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VillagerAnimation
+  riggedModel: {fileID: 919132149155446097, guid: a2e6f454763009f4db9e0ead69935b19, type: 3}
+  texture: {fileID: 0}
+  yaw: 0
+  height: 2
+  walkSpeed: 1.2
+  walkAnimSpeed: 1
+  idleClip: {fileID: -203655887218126122, guid: a2e6f454763009f4db9e0ead69935b19, type: 3}
+  walkClip: {fileID: -203655887218126122, guid: 68226d9f3101b3d4f80efc1dae439398, type: 3}
+  happyClip: {fileID: -203655887218126122, guid: cfcb5eccd3f7d124f8c072e67f298d32, type: 3}
+  angryClip: {fileID: -203655887218126122, guid: f723832da52b4cf4398db9b61e602956, type: 3}
 --- !u!1001 &2064696352856753628
 PrefabInstance:
   m_ObjectHideFlags: 0
