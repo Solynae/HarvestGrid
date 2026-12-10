@@ -219,7 +219,7 @@ MonoBehaviour:
   - id: 302
     clip: {fileID: 8300000, guid: 04ec0db11ef6d4b2eaf7238c7b4a50a0, type: 3}
     volume: 0.6
-  music: {fileID: 0}
+  music: {fileID: 8300000, guid: 0aa9280407ace9549ba8abbc950b0d9e, type: 3}
 --- !u!114 &1367710492266218751
 MonoBehaviour:
   m_ObjectHideFlags: 0
