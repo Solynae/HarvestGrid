@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 // Rehber karakter Zesna (2. Kişi). Yeni oyunda sol altta belirip oyunu anlatır.
 // Anlattığı şeye kamera yumuşakça gider ve yakınlaşır, bitince eski yerine döner.
+// Anlatım sırasında oyun zamanı durur (TimeManager çarpanı 0), görsel efektler devam eder.
 // Enter / Boşluk / tıklama: sonraki cümle (yazı akarken basılırsa cümle hemen tamamlanır). "Tanıtımı geç": hepsini atlar.
 // Köye ilk gelişte köyü gezdirir; tren ve heliped ilk açıldığında tekrar gelip onları anlatır. Görülenler kayda yazılır (EconomySaveData).
 // Zeynep'in kamera ve menü dosyalarına dokunmaz: tanıtım sırasında CameraController'ı kısa süre kapatıp kamerayı kendisi yönetir.
@@ -22,7 +23,7 @@ public class ZesnaGuide : MonoBehaviour
     [Header("Ayarlar")]
     [SerializeField] float charsPerSecond = 28f;  // yazının akış hızı (harf / saniye)
     [SerializeField] float startDelay = 1.2f;   // oyun başladıktan kaç saniye sonra gelsin
-    [SerializeField] float focusZoom = 7f;      // bir şeyi gösterirken kameranın yakınlığı (küçük = daha yakın)
+    [SerializeField] float zoomScale = 1f;      // yakınlaşmaların hepsini birlikte ayarlar (küçük = daha yakın)
 
     enum Focus { None, Field, Weather, Stand, Storage, Animals, Compost, Dog, Village, Train, Helipad, VillageEntrance, VillageSquare, VillageBakery }
 
@@ -178,9 +179,11 @@ public class ZesnaGuide : MonoBehaviour
         IsShowing = true;
         skipAll = false;
 
-        // Oyun durur, kamera bizde
-        float oldTimeScale = Time.timeScale;
-        Time.timeScale = 0f;
+        // Oyun zamanı durur (ekinler büyümez, gün ilerlemez) ama yağmur, köpek gibi görsel şeyler hareket etmeye devam eder.
+        // Bu yüzden Time.timeScale yerine TimeManager'ın zaman çarpanı sıfırlanır. Kamera bizde.
+        var timeManager = TimeManager.Instance;
+        float oldMultiplier = timeManager != null ? timeManager.TimeMultiplier : 1f;
+        if (timeManager != null) timeManager.SetTimeMultiplier(0f);
         var cam = Camera.main;
         var controller = cam != null ? cam.GetComponent<CameraController>() : null;
         if (controller != null) controller.enabled = false;
@@ -208,7 +211,7 @@ public class ZesnaGuide : MonoBehaviour
                 if (TryFindFocus(line.focus, out Vector3 point))
                 {
                     targetPos = CenterOn(cam, camStart, point);
-                    targetSize = Mathf.Min(sizeStart, focusZoom);
+                    targetSize = Mathf.Min(sizeStart, ZoomFor(line.focus) * zoomScale);
                 }
                 if (move != null) StopCoroutine(move);
                 move = StartCoroutine(MoveCamera(cam, targetPos, targetSize, 1.4f));
@@ -227,7 +230,7 @@ public class ZesnaGuide : MonoBehaviour
         if (root != null) Destroy(root);
 
         if (controller != null) controller.enabled = true;
-        Time.timeScale = MenuPanel.IsOpen ? 0f : (oldTimeScale > 0f ? oldTimeScale : 1f);
+        if (timeManager != null) timeManager.SetTimeMultiplier(oldMultiplier > 0f ? oldMultiplier : 1f);
 
         if (p.lines == Intro) introSeen = true;
         if (p.feature >= 0 && !tipsSeen.Contains(p.feature)) tipsSeen.Add(p.feature);
@@ -388,6 +391,24 @@ public class ZesnaGuide : MonoBehaviour
         }
         cam.transform.position = pos;
         cam.orthographicSize = size;
+    }
+
+    // Her şey için ayrı yakınlık: küçük şeylere (köpek, pano) çok, geniş alanlara (tarla) daha az yakınlaşılır
+    static float ZoomFor(Focus focus)
+    {
+        switch (focus)
+        {
+            case Focus.Dog: return 2.8f;
+            case Focus.Weather: return 3.2f;
+            case Focus.Compost: return 3.2f;
+            case Focus.Stand: return 3.6f;
+            case Focus.Storage: return 5f;
+            case Focus.Animals: return 5f;
+            case Focus.Field: return 5.5f;
+            case Focus.Train: return 5f;
+            case Focus.Helipad: return 4.5f;
+            default: return 5f;
+        }
     }
 
     // Anlatılan şeyin sahnedeki yeri (Farm sahnesine elle bir şey bağlamaya gerek kalmasın diye koddan bulunur)
