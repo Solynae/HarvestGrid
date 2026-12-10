@@ -23,6 +23,13 @@ public class OrderSystem : MonoBehaviour
     {
         var order = new Order { profile = p, timeLeft = p.timeLimit };
         var pool = new List<ItemType>(p.possibleItems);
+        // Level ilerledikçe yeni ürünler de istenebilir
+        int level = ProgressionManager.Instance != null ? ProgressionManager.Instance.Level : 1;
+        if (p.extraItemsByLevel != null)
+            foreach (var extra in p.extraItemsByLevel)
+                if (extra != null && extra.items != null && level >= extra.minLevel)
+                    foreach (var it in extra.items)
+                        if (!pool.Contains(it)) pool.Add(it);
         int count = Mathf.Min(p.differentItems, pool.Count);
 
         // Kenar durum: siparişin tamamı depoya sığmalı. Her depo için kapasitenin en fazla yarısı istenir.
@@ -72,15 +79,20 @@ public class OrderSystem : MonoBehaviour
         }
 
         // 2) Sonra çıkar (FIFO) ve fiyatları topla
-        int total = 0;
+        int total = 0, fullTotal = 0;
         for (int i = 0; i < order.items.Count; i++)
         {
             inv.TryRemoveFifo(order.items[i], order.amounts[i], out int price);
             total += price;
+            var d = inv.GetData(order.items[i]);
+            fullTotal += d != null ? order.amounts[i] * PricingService.GetSellPrice(d, Freshness.Fresh) : price;
         }
+        if (total < fullTotal) GameEvents.RaiseToast("Siparişte bayat ürün vardı, ödül biraz düştü");
 
         var p = order.profile;
-        EconomyManager.Instance?.AddCoins(Mathf.RoundToInt(total * p.coinMultiplier));
+        int reward = Mathf.RoundToInt(total * p.coinMultiplier);
+        EconomyManager.Instance?.AddCoins(reward);
+        DaySummary.AddCoins(reward);
         ProgressionManager.Instance?.AddXP(p.xpReward);
         if (p.reputationReward > 0) ReputationManager.Instance?.Add(p.reputationReward);
 

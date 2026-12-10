@@ -27,6 +27,7 @@ Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney K
 - `Buildings/CowBarn`, `Buildings/Ambar`, `Buildings/ChickenCoop`, `Buildings/Silo`, `Buildings/CompostBin` — ahır, ambar, kümes, silo, kompost; Esma'nın `Art/Buildings/` resimlerinden (izniyle) Hunyuan 3D ile üretildi
 - `Pond` — gölet (su yüzeyi `Art/Materials/StylizedWater.shader` ile, Claude Code ile yazıldı)
 - `Dog`, `DogHouse` — çiftlik köpeği ve kulübesi (hareketler `FarmDog.cs` ile koddan)
+- `Chest` — level ödül sandığı (sallanma ve açılma hareketleri `RewardChest.cs` ile koddan)
 
 ### P2 Zemin Görselleri (`Assets/_Project/Art/Ground/`)
 - `grass.png` — tekrarlanan çimen dokusu, ChatGPT (OpenAI) ile üretildi; renkleri ve boyutu Claude Code ile yazılan bir betikle ayarlandı.
@@ -45,6 +46,7 @@ Paketlerden sadece kullanılan dosyalar alındı.
 
 ### P1 Ürün İkonları (`Assets/_Project/Art/Icons/`)
 - `egg.png`, `milk.png`, `fertilizer.png` — ChatGPT (OpenAI) ile üretildi.
+- `wheat.png`, `corn.png`, `carrot.png`, `tomato.png`, `strawberry.png` — ChatGPT (OpenAI) ile üretildi. Beyaz arka planı Claude Code ile yazılan bir Python (Pillow) betiğiyle silindi, 512x512 şeffaf PNG yapıldı.
 
 ### P1 Hava Panosu Görselleri (`Assets/_Project/Art/WeatherBoard/`)
 - `weather_board.png`, `weather_sunny.png`, `weather_rainy.png`, `weather_dry.png` — Claude Code ile yazılan bir Python (Pillow) betiğiyle üretildi.
@@ -55,3 +57,6 @@ Paketlerden sadece kullanılan dosyalar alındı.
 
 ### P3 UI ve Ses (`Assets/ThirdParty/Kenney/`)
 - `UI/Button_Green.png`, `UI/Panel_Grey.png`, `Sounds/click-a.ogg`, `Sounds/switch-a.ogg` — "UI Pack 2.0" by Kenney (https://kenney.nl/assets/ui-pack) — License: CC0
+
+### P1 Font (`Assets/_Project/Art/Fonts/`)
+- `Baloo2-SemiBold.ttf` — "Baloo 2" by Ek Type (https://github.com/EkType/Baloo2) — License: SIL Open Font License 1.1 (`Baloo2-OFL.txt`). Değişken fontun 600 ağırlığı, Claude Code ile yazılan bir Python (fontTools) betiğiyle ayrı bir TTF olarak çıkarıldı. `Baloo2-SemiBold SDF.asset` TextMeshPro font asset'idir.

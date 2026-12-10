@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   type: 1
   displayName: "M\u0131s\u0131r"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9ca0169bb2194a245855fd2783a5a68c, type: 3}
   storage: 0
   basePrice: 6
   xpOnSell: 1

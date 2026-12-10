@@ -5,11 +5,20 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "HarvestGrid/Order Profile", fileName = "Order_")]
 public class OrderProfile : ScriptableObject
 {
+    [System.Serializable]
+    public class LevelItems
+    {
+        public int minLevel = 6;
+        public ItemType[] items;
+    }
+
     public string displayName = "Tren";
     public FeatureId requiredFeature = FeatureId.TrainStation; // bu özellik açılmadan sipariş gelmez
 
     [Header("Talep")]
     public ItemType[] possibleItems = { ItemType.Wheat, ItemType.Corn, ItemType.Carrot };
+    [Tooltip("Level ilerledikçe siparişlere eklenen ürünler (ör. Level 6'dan sonra domates)")]
+    public LevelItems[] extraItemsByLevel;
     public int differentItems = 3;                       // siparişte kaç farklı ürün var
     public Vector2Int amountRange = new Vector2Int(5, 10); // her üründen kaç adet
 

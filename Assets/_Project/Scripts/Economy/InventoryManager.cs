@@ -36,7 +36,22 @@ public class InventoryManager : MonoBehaviour
     // ---- Sorgular ----
     public ItemData GetData(ItemType t) => lookup.TryGetValue(t, out var d) ? d : null;
     public int GetCapacity(StorageType s) =>
-        s == StorageType.Silo ? BalanceSettings.Instance.siloCapacity : BalanceSettings.Instance.barnCapacity;
+        (s == StorageType.Silo ? BalanceSettings.Instance.siloCapacity : BalanceSettings.Instance.barnCapacity) + GetBonus(s);
+
+    // ---- Depo büyütme (StorageUpgrade) ----
+    int siloBonus, barnBonus;
+    public int GetBonus(StorageType s) => s == StorageType.Silo ? siloBonus : barnBonus;
+    public void AddCapacity(StorageType s, int amount)
+    {
+        if (s == StorageType.Silo) siloBonus += amount; else barnBonus += amount;
+        GameEvents.RaiseItemsChanged();   // HUD'daki "Silo x/y" yenilensin
+    }
+    public void LoadBonus(int silo, int barn)
+    {
+        siloBonus = Mathf.Max(0, silo);
+        barnBonus = Mathf.Max(0, barn);
+        GameEvents.RaiseItemsChanged();
+    }
     public int GetUsed(StorageType s) => batches.Where(b => StorageOf(b.type) == s).Sum(b => b.amount);
     public int GetFreeSpace(StorageType s) => GetCapacity(s) - GetUsed(s);
     public IReadOnlyList<ItemBatch> Batches => batches;

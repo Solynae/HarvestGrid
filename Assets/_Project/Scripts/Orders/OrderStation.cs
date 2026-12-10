@@ -146,7 +146,21 @@ public class OrderStation : MonoBehaviour, IInteractable
     {
         bool open = UnlockManager.Instance != null && UnlockManager.Instance.IsUnlocked(profile.requiredFeature);
         if (!open) return $"{profile.displayName}: Kilitli";
-        return current != null ? $"{profile.displayName}: {Describe(current)}" : $"{profile.displayName}: Sipariş bekleniyor";
+        return current != null ? $"{profile.displayName}: {Describe(current)}\nÖdül: ~{EstimateReward(current)} coin, {profile.xpReward} XP"
+                               : $"{profile.displayName}: Sipariş bekleniyor";
+    }
+
+    // Taze ürünlerle teslim edilirse alınacak coin
+    int EstimateReward(Order o)
+    {
+        var inv = InventoryManager.Instance;
+        int total = 0;
+        for (int i = 0; i < o.items.Count; i++)
+        {
+            var d = inv != null ? inv.GetData(o.items[i]) : null;
+            if (d != null) total += o.amounts[i] * PricingService.GetSellPrice(d, Freshness.Fresh);
+        }
+        return Mathf.RoundToInt(total * profile.coinMultiplier);
     }
 
     static string Describe(Order o)
