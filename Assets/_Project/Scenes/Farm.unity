@@ -10713,6 +10713,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 78c9101c18b259c4f85bde8ffb41a521, type: 3}
+--- !u!1 &262358405
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 262358406}
+  - component: {fileID: 262358407}
+  m_Layer: 0
+  m_Name: BuildingInfoPanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &262358406
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262358405}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 801885660}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &262358407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262358405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5e20e8632c134548aabfb24a4971bb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingInfoPanel
+  maxRayDistance: 500
+  missingColor: {r: 0.94, g: 0.47, b: 0.39, a: 1}
+  barColor: {r: 0.42, g: 0.83, b: 0.42, a: 1}
+  capacityColor: {r: 0.9, g: 0.78, b: 0.29, a: 1}
 --- !u!1001 &262558775
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21594,6 +21642,7 @@ GameObject:
   - component: {fileID: 491603740}
   - component: {fileID: 491603741}
   - component: {fileID: 491603742}
+  - component: {fileID: 491603743}
   m_Layer: 0
   m_Name: ChickenCoop
   m_TagString: Untagged
@@ -21670,6 +21719,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.1, y: 2.0343752, z: 2.1}
   m_Center: {x: 0, y: 1.0171876, z: 0}
+--- !u!114 &491603743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 491603738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 310e036ed32cdf840a6297f5782001a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingInfoTarget
+  animalIcon: {fileID: 8678448789981272047, guid: 024f18462806b754496d2555613b9912, type: 3}
+  animalSound: 103
+  storage: 1
 --- !u!4 &493041946 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: dd72484be53224d4fb523a1334a8f38c, type: 3}
@@ -33493,6 +33557,7 @@ Transform:
   - {fileID: 134927099}
   - {fileID: 1584467826}
   - {fileID: 1401375262}
+  - {fileID: 262358406}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &802080297 stripped
@@ -59164,6 +59229,7 @@ GameObject:
   - component: {fileID: 1393250495}
   - component: {fileID: 1393250496}
   - component: {fileID: 1393250497}
+  - component: {fileID: 1393250498}
   m_Layer: 0
   m_Name: Ambar
   m_TagString: Untagged
@@ -59241,6 +59307,21 @@ MonoBehaviour:
   baseCost: 150
   costGrowth: 1.6
   maxUpgrades: 5
+--- !u!114 &1393250498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1393250493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 310e036ed32cdf840a6297f5782001a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingInfoTarget
+  animalIcon: {fileID: 0}
+  animalSound: 0
+  storage: 1
 --- !u!1 &1393475116
 GameObject:
   m_ObjectHideFlags: 0
@@ -69753,6 +69834,8 @@ GameObject:
   - component: {fileID: 1683124790}
   - component: {fileID: 1683124792}
   - component: {fileID: 1683124791}
+  - component: {fileID: 1683124794}
+  - component: {fileID: 1683124793}
   m_Layer: 0
   m_Name: Water
   m_TagString: Untagged
@@ -69832,6 +69915,43 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1683124789}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1683124793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1683124789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 960deda873dc6cf45b0597cb88bd7fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PondSplash
+  clip: {fileID: 8300000, guid: 42b9aa1f4fe06bb48a97a24d5c884730, type: 3}
+  volume: 1
+  minPitch: 0.9
+  maxPitch: 1.15
+--- !u!65 &1683124794
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1683124789}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0000004, z: 6.123235e-17}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1683745499
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -79376,6 +79496,7 @@ GameObject:
   - component: {fileID: 1947375935}
   - component: {fileID: 1947375936}
   - component: {fileID: 1947375937}
+  - component: {fileID: 1947375938}
   m_Layer: 0
   m_Name: CowBarn
   m_TagString: Untagged
@@ -79452,6 +79573,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.6599998, y: 2.5739064, z: 2.6599998}
   m_Center: {x: 0, y: 1.2869532, z: 0}
+--- !u!114 &1947375938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1947375933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 310e036ed32cdf840a6297f5782001a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingInfoTarget
+  animalIcon: {fileID: 6168083732550661486, guid: 9cf2200999a6df44d824376d12149166, type: 3}
+  animalSound: 102
+  storage: 1
 --- !u!1001 &1947981204
 PrefabInstance:
   m_ObjectHideFlags: 0
