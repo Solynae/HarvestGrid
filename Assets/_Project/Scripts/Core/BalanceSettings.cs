@@ -33,6 +33,13 @@ public class BalanceSettings : ScriptableObject
     public int millXP = 10;                // değirmene buğday koyunca
     public int flourPrice = 90;            // köydeki fırın unu bu fiyata alır (12 buğday tezgâhta ~48 coin)
 
+    [Header("Balıkçı Fatma Teyze'nin sahili")]
+    public int fisherLevel = 30;           // köyden sahile inen yol açılır
+    public int fishPerReward = 5;          // her 5 balıkta ...
+    public int fishRewardAmount = 2;       // ... 2'si oyuncuya verilir
+    public int fishReputation = 40;        // ... ve itibar artar
+    [Range(0f, 1f)] public float fishCustomerChance = 0.2f; // sahil açıkken müşterinin balık isteme şansı (balık 70 coin)
+
     [Header("İtibar")]
     public int startReputation = 50;
     public int reputationOnServe = 2;

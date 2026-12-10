@@ -50,6 +50,8 @@ public class CustomerSpawner : MonoBehaviour
         var s = BalanceSettings.Instance;
         int amount = Random.Range(s.customerAmountRange.x, s.customerAmountRange.y + 1);
         ItemType item = PickItem(s.customerItems, ref amount);
+        // Sahil açıldıysa bazen balık isteyen müşteri gelir (balık pahalı: 1-2 tane)
+        if (FisherPanel.IsUnlocked && Random.value < s.fishCustomerChance) { item = ItemType.Fish; amount = Random.Range(1, 3); }
 
         var c = Instantiate(PickPrefab(), spawnPoint.position, Quaternion.identity);
         c.Init(item, amount, s.customerPatience, standSlots[slot].position, spawnPoint.position);

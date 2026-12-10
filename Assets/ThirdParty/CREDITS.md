@@ -15,6 +15,8 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `sfx_helicopter_arrive.wav` — Freesound Sound #624907 by jedwards8319 (https://freesound.org/people/jedwards8319/sounds/624907/) — License: CC0
 - `sfx_walk.wav` — "Walking 2" (#853548) by MarcProoo (https://freesound.org/people/MarcProoo/sounds/853548/) — License: CC0 — Baştaki sessiz kısım kırpıldı ve ses yükseltildi (Claude Code ile yazılan bir Python betiğiyle).
 - `bark.wav` — "Small Dog barks" (#317538) by hebrewsheol (https://freesound.org/people/hebrewsheol/sounds/317538/) — License: CC0 — Tek bir havlama kırpılıp ses seviyesi ayarlandı (Claude Code ile yazılan bir Python betiğiyle).
+- `fisher_waves.wav` — "Sea Wave" by metaepitome (Freesound), Pixabay'den (https://pixabay.com/sound-effects/nature-sea-wave-34088/) — License: Pixabay Content License — Döngüde dikiş duyulmasın diye sonu başına karıştırıldı, ses seviyesi yükseltildi (Claude Code ile yazılan bir Python betiğiyle).
+- `fisher_splash.wav` — "Water Splash" by Universfield (https://pixabay.com/sound-effects/film-special-effects-water-splash-229315/) — License: Pixabay Content License — Baştaki ve sondaki sessizlik kırpıldı (ffmpeg).
 - `hasan_laugh.wav` — "Santa Claus Laugh" by Universfield (https://pixabay.com/sound-effects/people-santa-claus-laugh-252035/) — License: Pixabay Content License (ücretsiz kullanım, atıf zorunlu değil) — Sondaki sessizlik kırpıldı, ses seviyesi yükseltildi (Claude Code ile yazılan bir ffmpeg komutuyla).
 - `sfx_crowd.wav` — "Mumbling crowd - people talking background sound" (#746444) by imagefilm berlin (https://freesound.org/s/746444/) — License: CC BY 4.0 — Ses seviyesi yükseltildi (Claude Code ile yazılan bir ffmpeg komutuyla).
 
@@ -53,6 +55,13 @@ Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney K
 - `village_pinwheel.png`, `village_pinwheel_bg.png`, `village_flag0-4.png` — `village_bg.png`'den Claude Code ile yazılan bir Python (OpenCV) betiğiyle kesildi; fırıldağın arkası aynı betikle dolduruldu.
 - Köydeki duman, fıskiye, kelebek, kuş, yaprak, yağmur, konuşma balonu ve ahşap tabelalar görsel dosyası kullanmaz, `VillageLife.cs` ve `VillagePanel.cs` içinde koddan çizilir.
 
+### P2 Balıkçı Fatma Teyze'nin Sahili (`Assets/_Project/Art/Fisher/`)
+- `fisher_house.png` (Fatma'nın evi), `fisher_beach.png` (iskele) — ChatGPT (OpenAI) ile üretildi. `fisher_beach_fade.png`, sahne geçişinde iki resim birbirine karışsın diye `fisher_beach.png`'nin sol kenarı Claude Code ile yazılan bir Python betiğiyle saydamlaştırılarak yapıldı.
+- `fisher_boat.png` — kayığın dalgada sallanması için `fisher_beach.png`'den Claude Code ile yazılan bir Python (OpenCV) betiğiyle kesildi. Su parıltıları, martılar, kelebekler ve sıçrayan balık `FisherPanel.cs` içinde koddan çizilir.
+- `fisher_beach.png`'deki çizili martılar ve balıklar Claude Code ile yazılan bir Python (OpenCV) betiğiyle resimden silindi; balıklar koddan yüzüyor. `Resources/FisherLife/` içindeki su maskeleri, ağaç yaprakları (rüzgârda sallanma için resimlerden kesildi), su ışığı deseni (`caustic.png`) ve balık gölgesi aynı yolla Claude Code betikleriyle üretildi.
+- `fatma_normal.png`, `fatma_happy.png` — Balıkçı Fatma Teyze, ChatGPT (OpenAI) ile üretildi.
+- Olta, ip, şamandıra ve su halkası görsel dosyası kullanmaz, `FisherPanel.cs` içinde koddan çizilir.
+
 ### P2 Rehber Karakter Zesna (`Assets/_Project/Art/Characters/`)
 - `zesna_normal.png`, `zesna_talk.png`, `zesna_wave.png` — ChatGPT (OpenAI) ile üretildi. Arka plan temizliği ve `zesna_talk.png`'deki ağzın normal resme yerleştirilmesi Claude Code ile yazılan bir Python (OpenCV) betiğiyle yapıldı.
 - `zesna_worried.png` — endişeli Zesna, ChatGPT (OpenAI) ile üretildi. Siyah arka planı Claude Code ile yazılan bir Python (OpenCV) betiğiyle silindi.
@@ -71,6 +80,7 @@ Paketlerden sadece kullanılan dosyalar alındı.
 ### P1 Ürün İkonları (`Assets/_Project/Art/Icons/`)
 - `egg.png`, `milk.png`, `fertilizer.png` — ChatGPT (OpenAI) ile üretildi.
 - `wheat.png`, `corn.png`, `carrot.png`, `tomato.png`, `strawberry.png` — ChatGPT (OpenAI) ile üretildi. Beyaz arka planı Claude Code ile yazılan bir Python (Pillow) betiğiyle silindi, 512x512 şeffaf PNG yapıldı.
+- `fish.png` — balık ikonu, Claude Code ile yazılan bir Python (cairo) betiğiyle çizildi (2. Kişi).
 - `flour.png` — un çuvalı ikonu, Claude Code ile yazılan bir Python (cairo) betiğiyle çizildi (2. Kişi).
 - `cow.png`, `chicken.png` — bina bilgi panelindeki hayvan resimleri. ChatGPT (OpenAI) ile üretildi. Dama desenli arka planı Claude Code ile yazılan bir Python (Pillow) betiğiyle silindi, 512x512 şeffaf PNG yapıldı.
 
