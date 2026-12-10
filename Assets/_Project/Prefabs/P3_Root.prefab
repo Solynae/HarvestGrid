@@ -246,6 +246,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeatherVisuals
   sun: {fileID: 0}
   rainParticles: {fileID: 0}
+  rainMaterial: {fileID: 2100000, guid: 7c8bb6c50f72940f6bc28b3bb649a0c1, type: 2}
+  rainCenter: {x: 12, y: 14, z: 12}
+  rainAreaSize: 40
+  dropsPerSecond: 800
   sunnyColor: {r: 1, g: 0.96, b: 0.86, a: 1}
   rainyColor: {r: 0.62, g: 0.68, b: 0.78, a: 1}
   dryColor: {r: 1, g: 0.84, b: 0.58, a: 1}

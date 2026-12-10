@@ -63,3 +63,4 @@ Paketlerden sadece kullanılan dosyalar alındı.
 
 ### P3 Ses (`Assets/_Project/Audio/P3/`)
 - `rain-thunder.ogg` — "Rain + Long Thunder" by WuxiaScrub (https://opengameart.org/content/rain-long-thunder) — License: CC0
+- Yağmur damlaları hazır görsel kullanmaz: `WeatherVisuals.cs` Unity'nin parçacık sistemini koddan kurar, malzemesi `Art/RainDrop.mat`.
