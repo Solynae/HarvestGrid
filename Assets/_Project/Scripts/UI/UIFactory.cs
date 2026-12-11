@@ -23,6 +23,12 @@ public static class UIFactory
     public static Sprite PanelSprite;     // panellerin arka plan görseli (9-slice)
     public static Sprite ButtonSprite;    // butonların görseli (9-slice)
     public static Color TextColor = Color.white;
+
+    // Okunabilirlik: tüm yazılara ince koyu kenar, harf arası biraz açık, çok küçük yazılar biraz büyük
+    public static float TextOutlineWidth = 0.22f;
+    public static Color32 TextOutlineColor = new Color32(20, 35, 20, 230);
+    public static float TextCharacterSpacing = 1f;
+    public static float MinFontSize = 17f;
     public static Color PanelTint = new Color(0.20f, 0.30f, 0.20f, 0.92f);
 
     // Boş bir UI nesnesi (RectTransform'lu) oluşturur ve parent'ın altına koyar
@@ -82,10 +88,17 @@ public static class UIFactory
         RectTransform rt = CreateRect(name, parent);
         TextMeshProUGUI tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
         tmp.text = text;
-        tmp.fontSize = fontSize;
+        tmp.fontSize = Mathf.Max(fontSize, MinFontSize);
         tmp.alignment = alignment;
         tmp.color = TextColor;
         if (Font != null) tmp.font = Font;
+
+        // İnce koyu kenar: yazı hangi zeminin (çimen, panel, buton) üstünde olursa olsun seçilsin.
+        // Font atandıktan sonra ayarlanmalı (kenar fontun malzemesine yazılır).
+        tmp.outlineWidth = TextOutlineWidth;
+        tmp.outlineColor = TextOutlineColor;
+        tmp.characterSpacing = TextCharacterSpacing;
+
         tmp.raycastTarget = false;
         return tmp;
     }
