@@ -17,6 +17,9 @@ public class HUDController : MonoBehaviour
     private TextMeshProUGUI coinText;
     private TextMeshProUGUI levelText;
     private RectTransform xpFill;
+    private RectTransform dayFill;   // günün ne kadarı geçti (sarı çubuk)
+    private TextMeshProUGUI dayTimeText;   // yeni güne kalan süre (ör. 2:35)
+    private int shownSecondsLeft = -1;
     private TextMeshProUGUI reputationText;
     private TextMeshProUGUI dayText;
     private TextMeshProUGUI storageText;
@@ -29,6 +32,7 @@ public class HUDController : MonoBehaviour
     private bool dirty = true;
     private float hotbarTimer;
     private const float XpBarWidth = 160f;
+    private const float DayBarWidth = 220f;
 
     private void OnEnable()
     {
@@ -82,6 +86,8 @@ public class HUDController : MonoBehaviour
             RefreshHotbar();
         }
 
+        RefreshDayBar();
+
         if (hoverText != null)
             hoverText.text = InteractionManager.Instance != null ? InteractionManager.Instance.HoverLabel : "";
     }
@@ -104,10 +110,37 @@ public class HUDController : MonoBehaviour
 
         // XP çubuğu: koyu arka plan + genişliği XP oranına göre değişen yeşil dolgu
         Image xpBack = UIFactory.CreatePanel("XpBack", bar.transform, new Color(0f, 0f, 0f, 0.5f));
-        UIFactory.Place(xpBack.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-380f, -21f), new Vector2(XpBarWidth, 8f));
+        UIFactory.Place(xpBack.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-380f, -21f), new Vector2(XpBarWidth, 12f));
         Image fill = UIFactory.CreatePanel("XpFill", xpBack.transform, UIFactory.FreshColor);
         xpFill = fill.rectTransform;
-        UIFactory.Place(xpFill, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 8f));
+        UIFactory.Place(xpFill, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 12f));
+
+        // Gün çubuğu: "Gün X" yazısının altında, gün ilerledikçe dolan sarı çizgi (yeni güne ne kadar kaldı)
+        Image dayBack = UIFactory.CreatePanel("DayBack", bar.transform, new Color(0f, 0f, 0f, 0.5f));
+        UIFactory.Place(dayBack.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(110f, -21f), new Vector2(DayBarWidth, 12f));
+        Image dayFillImage = UIFactory.CreatePanel("DayFill", dayBack.transform, new Color(1f, 0.82f, 0.3f));
+        dayFill = dayFillImage.rectTransform;
+        UIFactory.Place(dayFill, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 12f));
+
+        // Çubuğun sağında kalan süre
+        dayTimeText = UIFactory.CreateText("DayTime", bar.transform, "", 18f, TextAlignmentOptions.Left);
+        UIFactory.Place(dayTimeText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(260f, -21f), new Vector2(70f, 24f));
+    }
+
+    // TimeManager.DayProgress 0 (gün başı) ile 1 (gün sonu) arasında; çubuğun genişliği buna göre
+    private void RefreshDayBar()
+    {
+        if (dayFill == null || TimeManager.Instance == null) return;
+        float progress = Mathf.Clamp01(TimeManager.Instance.DayProgress);
+        dayFill.sizeDelta = new Vector2(DayBarWidth * progress, dayFill.sizeDelta.y);
+
+        // Kalan süre (oyun saniyesi). Yazı sadece saniye değişince yenilenir.
+        int secondsLeft = Mathf.CeilToInt((1f - progress) * TimeManager.Instance.DayLengthSeconds);
+        if (dayTimeText != null && secondsLeft != shownSecondsLeft)
+        {
+            shownSecondsLeft = secondsLeft;
+            dayTimeText.text = $"{secondsLeft / 60}:{secondsLeft % 60:00}";
+        }
     }
 
     private TextMeshProUGUI CreateBarText(Transform parent, float x, float width)
