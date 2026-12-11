@@ -28,6 +28,8 @@ public class HUDController : MonoBehaviour
     private readonly Image[] slotIcons = new Image[ToolModeController.SlotCount];
     private readonly Image[] slotBadges = new Image[ToolModeController.SlotCount];
     private readonly TextMeshProUGUI[] slotBadgeTexts = new TextMeshProUGUI[ToolModeController.SlotCount];
+    private readonly Image[] slotFrames = new Image[ToolModeController.SlotCount];   // seçili slotun sarı çerçevesi
+    private readonly Vector2[] slotPositions = new Vector2[ToolModeController.SlotCount];
 
     private bool dirty = true;
     private float hotbarTimer;
@@ -199,10 +201,30 @@ public class HUDController : MonoBehaviour
         for (int i = 0; i < ToolModeController.SlotCount; i++)
         {
             int slot = i; // butonun tıklama fonksiyonu doğru slotu hatırlasın diye kopya
-            Button button = UIFactory.CreateButton($"Slot{i + 1}", bar, "", 18f, () => SelectSlot(slot));
+            Vector2 position = new Vector2(startX + i * (slotWidth + gap), 0f);
+            slotPositions[i] = position;
+
+            // Seçili slot çerçevesi: butondan biraz büyük, parlak sarı. Butondan ÖNCE oluşturulur
+            // ki butonun arkasında kalsın ve sadece kenarları görünsün.
+            // Panel görseli açık gri olduğu için sarıya boyanınca gerçekten sarı görünür
+            // (yeşil buton görseli boyanınca koyu yeşile dönüyordu).
+            Image frame = UIFactory.CreatePanel("SelectFrame", bar, new Color(1f, 0.82f, 0.15f, 1f));
+            if (UIFactory.PanelSprite != null) { frame.sprite = UIFactory.PanelSprite; frame.type = Image.Type.Sliced; }
+            frame.raycastTarget = false;
+            UIFactory.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), position, new Vector2(slotWidth + 18f, 106f));
+            frame.gameObject.SetActive(false);
+            slotFrames[i] = frame;
+
+            Button button = UIFactory.CreateButton($"Slot{i + 1}", bar, "", 20f, () => SelectSlot(slot));
             UIFactory.Place((RectTransform)button.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(startX + i * (slotWidth + gap), 0f), new Vector2(slotWidth, 88f));
+                position, new Vector2(slotWidth, 88f));
             slotButtons[i] = button;
+
+            // Ürün adı kalın ve koyu kenarlı olsun: yeşil butonun üstünde daha kolay okunur
+            TextMeshProUGUI label = UIFactory.GetLabelText(button);
+            label.fontStyle = FontStyles.Bold;
+            label.outlineWidth = 0.25f;
+            label.outlineColor = new Color32(30, 60, 30, 255);
 
             // Ürün ikonu: butonun üst ortasında. İkon yoksa gizlenir, sadece yazı kalır.
             Image icon = UIFactory.CreatePanel("Icon", button.transform, Color.white);
@@ -213,6 +235,7 @@ public class HUDController : MonoBehaviour
 
             // Kısayol tuşu: sol üst köşede küçük numara
             TextMeshProUGUI key = UIFactory.CreateText("Key", button.transform, $"{i + 1}", 18f, TextAlignmentOptions.TopLeft);
+            key.fontStyle = FontStyles.Bold;
             UIFactory.Place(key.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f, -4f), new Vector2(30f, 24f));
 
             // Rozet: sağ üst köşede tohum/gübre sayısı
@@ -275,7 +298,16 @@ public class HUDController : MonoBehaviour
             slotBadges[i].gameObject.SetActive(badge != "");
             slotBadgeTexts[i].text = badge;
 
-            UIFactory.SetButtonSelected(slotButtons[i], i == selected);
+            // Seçili slot: sarı çerçeve görünür, slot biraz yukarı kalkar ve büyür
+            bool isSelected = i == selected;
+            // Butonun rengi değişmesin (sarıyla boyanınca bulanık yeşile dönüyordu); vurguyu çerçeve yapıyor
+            UIFactory.SetButtonSelected(slotButtons[i], false);
+            slotFrames[i].gameObject.SetActive(isSelected);
+            float lift = isSelected ? 10f : 0f;
+            ((RectTransform)slotButtons[i].transform).anchoredPosition = slotPositions[i] + new Vector2(0f, lift);
+            slotFrames[i].rectTransform.anchoredPosition = slotPositions[i] + new Vector2(0f, lift);
+            slotButtons[i].transform.localScale = isSelected ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
+            slotFrames[i].transform.localScale = slotButtons[i].transform.localScale;
         }
     }
 
