@@ -14,6 +14,8 @@ public class ClipPlayer : MonoBehaviour
     bool[] loops;
     float[] weights;
     int target = -1;
+    Transform hipsBone;
+    Vector3 hipsRest;   // kalçanın başlangıçtaki yeri (iskeletin kendi uzayında)
 
     // model: iskeletli model. clips: oynatılacak klipler (boş olanlar atlanır). loops: hangileri dönsün.
     public void Init(GameObject model, AnimationClip[] clipList, bool[] loopList)
@@ -22,6 +24,8 @@ public class ClipPlayer : MonoBehaviour
         // Mixamo'dan gelen dosyada bu modelin kendisi, Blender'dan çıkanda araya giren "Armature" objesi.
         Transform hips = FindDeep(model.transform, "mixamorig:Hips");
         GameObject host = hips != null && hips.parent != null ? hips.parent.gameObject : model;
+        hipsBone = hips;
+        if (hips != null) hipsRest = hips.localPosition;
         foreach (var other in model.GetComponentsInChildren<Animator>()) if (other.gameObject != host) other.enabled = false;
         var animator = host.GetComponent<Animator>();
         if (animator == null) animator = host.AddComponent<Animator>();
@@ -86,6 +90,18 @@ public class ClipPlayer : MonoBehaviour
             if (loops[i] && length > 0 && clips[i].GetTime() >= length) clips[i].SetTime(clips[i].GetTime() - length);
         }
         graph.Evaluate(dt);
+    }
+
+    // Bazı Mixamo klipleri (örn. Happy Walk) "yerinde" değil, ileri yürüyerek kaydedilmiş: kalça klip boyunca öne gidiyor,
+    // klip başa dönünce geri zıplıyordu (köylü tezgahtan dönerken ileri gidip geri ışınlanıyordu).
+    // Karakteri zaten kod yürütüyor; bu yüzden kalçanın yatay kayması silinir, yukarı-aşağı sallanması kalır.
+    void LateUpdate()
+    {
+        if (hipsBone == null || hipsBone.parent == null) return;
+        Vector3 rest = hipsBone.parent.TransformPoint(hipsRest);
+        Vector3 delta = hipsBone.position - rest;
+        delta.y = 0f;
+        hipsBone.position -= delta;
     }
 
     void OnDestroy()

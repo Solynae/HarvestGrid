@@ -18,7 +18,7 @@ MonoBehaviour:
   agingPriceMultiplier: 0.6
   introLevelXP: 6400000096000000c8000000
   xpStepAfterIntro: 100
-  xpGrowthAfter10: 1.25
+  xpGrowthAfter10: 1.04
   landExpansionLevel: 3
   trainStationLevel: 5
   helipadLevel: 8

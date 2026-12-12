@@ -45,7 +45,7 @@ public class ToolModeController : MonoBehaviour
             if (Keyboard.current[slotKeys[i]].wasPressedThisFrame) SelectSlot(i);
         }
 
-        bool rightClick = Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame;
+        bool rightClick = CameraController.RightClickThisFrame;   // sağ tuşla sürükleme (kamera) aracı bırakmaz
         if (Keyboard.current.digit0Key.wasPressedThisFrame || rightClick) Clear();
     }
 
