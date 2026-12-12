@@ -107,3 +107,10 @@ Paketlerden sadece kullanılan dosyalar alındı.
 ### P3 Ses (`Assets/_Project/Audio/P3/`)
 - `rain-thunder.ogg` — "Rain + Long Thunder" by WuxiaScrub (https://opengameart.org/content/rain-long-thunder) — License: CC0
 - Yağmur damlaları hazır görsel kullanmaz: `WeatherVisuals.cs` Unity'nin parçacık sistemini koddan kurar, malzemesi `Art/RainDrop.mat`.
+
+### Tanıtım Fragmanı (`Harvest_Grid_Fragman.mp4`, oyuna dahil değil)
+- Müzik: "The Journey of Two Thousand Miles" by Luminewave (https://pixabay.com/users/luminewave-22072693/) — License: Pixabay Content License
+- Harvest Grid logosu düşerken: "Dramatic Reveal Riser 15" by aberrantrealities (https://pixabay.com/sound-effects/film-special-effects-dramatic-reveal-riser-15-538567/) — License: Pixabay Content License
+- ZESNA logosu gelirken: "Sparkles" by MagiaZ (https://pixabay.com/sound-effects/sparkles-458231/) — License: Pixabay Content License
+- "ÇOK YAKINDA..." yazısında: "Shine 6" by benkirb (https://pixabay.com/sound-effects/film-special-effects-shine-6-268910/) — License: Pixabay Content License
+- Oyun içi çekimler Unity Recorder ile kaydedildi; kamera hareketleri `TrailerDirector.cs` (Claude Code ile yazıldı) ile koddan yönetildi. Açılış animasyonu, 2D köy sahneleri, yazılar, logo animasyonu, kurgu ve ses miksajı Claude Code ile yazılan Python (OpenCV, Pillow, cairo) betikleri ve ffmpeg ile yapıldı. Logoların arka planı aynı yolla silindi.
