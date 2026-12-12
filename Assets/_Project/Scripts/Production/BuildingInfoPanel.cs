@@ -110,7 +110,7 @@ public class BuildingInfoPanel : MonoBehaviour
             return;
         }
 
-        if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame && !UIRoot.IsPointerOverUI)
+        if (CameraController.RightClickThisFrame && !UIRoot.IsPointerOverUI)   // sağ tuşla sürükleme (kamera) paneli açmaz
             HandleRightClick();
 
         if (target == null) return;

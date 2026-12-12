@@ -36,7 +36,7 @@ public class WorldIcon : MonoBehaviour
 
             if (!icons.TryGetValue(building, out FloatingLabel icon))
             {
-                icon = new FloatingLabel(UIRoot.Instance.WorldLayer, new Vector2(110f, 36f), 20f, false);
+                icon = new FloatingLabel(UIRoot.Instance.WorldLayer, new Vector2(building is FlourMill ? 150f : 110f, 36f), 20f, false); // "Buğday koy" sığsın (2. Kişi)
                 icons[building] = icon;
             }
 

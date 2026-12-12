@@ -62,6 +62,13 @@ Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney K
 - `fatma_normal.png`, `fatma_happy.png` — Balıkçı Fatma Teyze, ChatGPT (OpenAI) ile üretildi.
 - Olta, ip, şamandıra ve su halkası görsel dosyası kullanmaz, `FisherPanel.cs` içinde koddan çizilir.
 
+### P2 Ana Menü Süsleri (`Assets/_Project/Art/Menu/Resources/MenuDecor/`)
+- `CherryBombOne.ttf` — açılış ekranının yazı tipi, "Cherry Bomb One" by The Cherry Bomb Project Authors (https://github.com/satsuyako/CherryBomb), Google Fonts'tan — License: SIL Open Font License 1.1 (lisans metni yanında: `CherryBombOne_OFL.txt`).
+- `title_bg.png` — açılış ekranının çiftlik resmi, ChatGPT (OpenAI) ile üretildi. Menü kutusu (`menu_panel.png`, ahşap çerçeveli kâğıt) Claude Code ile yazılan bir Python (cairo) betiğiyle koddan çizildi. "Yeni Oyun" yükleme ekranındaki güneş (`loading_sun.png`) ve perdenin dalgalı kenarı (`loading_edge.png`) Claude Code ile yazılan bir Python (cairo) betiğiyle koddan çizildi; çubuk ve animasyon `LoadingScreen.cs` içinde. Pervanesiz kopyası da ChatGPT ile düzenlenerek üretildi; Claude Code ile yazılan bir Python (OpenCV) betiği iki resmi hizalayıp karşılaştırarak pervaneyi `title_sails.png` olarak kesti ve değirmenin tepesini pervanesiz resimle değiştirdi (pervane koddan döner). Üstündeki güneş parıltısı ve uçuşan polen ışıkları `MenuDecor.cs` içinde koddan çizilir.
+- `wood_sign.png` (düğme tabelası) — ChatGPT (OpenAI) ile üretildi, Claude Code ile kırpılıp küçültüldü.
+- `wood_click.wav` — "UI Click Wooden" by Qvantor (https://freesound.org/people/Qvantor/sounds/878238/) — License: CC0 — Sondaki sessizlik kırpıldı (ffmpeg).
+- Gün çubuğundaki güneş `DayClock.cs` içinde koddan çizilir.
+
 ### P2 Rehber Karakter Zesna (`Assets/_Project/Art/Characters/`)
 - `zesna_normal.png`, `zesna_talk.png`, `zesna_wave.png` — ChatGPT (OpenAI) ile üretildi. Arka plan temizliği ve `zesna_talk.png`'deki ağzın normal resme yerleştirilmesi Claude Code ile yazılan bir Python (OpenCV) betiğiyle yapıldı.
 - `zesna_worried.png` — endişeli Zesna, ChatGPT (OpenAI) ile üretildi. Siyah arka planı Claude Code ile yazılan bir Python (OpenCV) betiğiyle silindi.

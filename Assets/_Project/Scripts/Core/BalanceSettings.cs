@@ -15,7 +15,7 @@ public class BalanceSettings : ScriptableObject
     [Header("XP ve level")]
     public int[] introLevelXP = { 100, 150, 200 }; // L1, L2, L3 (kısa giriş)
     public int xpStepAfterIntro = 100;             // L4–L10: her level +100
-    public float xpGrowthAfter10 = 1.25f;          // L10 sonrası her level x1.25
+    public float xpGrowthAfter10 = 1.04f;          // L10 sonrası her level x1.04 (30. levele ~30.000 XP)
 
     [Header("Kilit açılımları (level)")]
     public int landExpansionLevel = 3;
