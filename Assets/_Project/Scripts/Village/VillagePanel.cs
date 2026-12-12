@@ -1094,7 +1094,7 @@ public class VillagePanel : MonoBehaviour
         {
             var q = qb.Quests[i];
             float y = -96f - i * 84f;
-            string status = q.claimed ? "  <color=#8FE08F>✔ Alındı</color>"
+            string status = q.claimed ? "  <color=#8FE08F>Alındı</color>"
                           : q.kind == QuestBoard.Kind.Deliver ? $"  <size=85%>(depoda {Count(q.item)})</size>"
                           : $"  <size=85%>({q.progress}/{q.target})</size>";
             var label = UIFactory.CreateText("Quest" + i, box, $"{QuestBoard.Describe(q)}{status}\n<size=80%><color=#F2D27A>Ödül: {QuestBoard.RewardText(q)}</color></size>", 21f, TMPro.TextAlignmentOptions.Left);
