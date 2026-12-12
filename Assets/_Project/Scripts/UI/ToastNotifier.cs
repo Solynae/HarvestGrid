@@ -56,6 +56,12 @@ public class ToastNotifier : MonoBehaviour
 
         // Mesajda bir ürün adı geçiyorsa ("Depoda yeterli Domates yok") yanında o ürünün resmi
         Sprite sprite = UIFactory.FindItemIconIn(message);
+
+        // Hemen alttaki fare etiketi aynı ürünün resmini zaten gösteriyorsa (örn. kümesin üstündeyken
+        // "Yumurta hazır!"), resmi ikinci kez koyma
+        if (sprite != null && InteractionManager.Instance != null
+            && UIFactory.FindItemIconIn(InteractionManager.Instance.HoverLabel) == sprite)
+            sprite = null;
         icon.sprite = sprite;
         icon.gameObject.SetActive(sprite != null);
 
