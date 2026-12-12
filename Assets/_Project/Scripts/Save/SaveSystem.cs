@@ -76,7 +76,18 @@ public class SaveSystem : MonoBehaviour
     {
         if (!HasSave) return false;
 
-        GameSaveData data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(SavePath));
+        // Oyun kayıt yazarken kapanırsa dosya yarım kalabilir. Okunamazsa hata vermek yerine
+        // false döneriz; MenuPanel bu durumda yeni oyun başlatır (bozuk kaydı da siler).
+        GameSaveData data;
+        try
+        {
+            data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(SavePath));
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning($"[SaveSystem] Kayıt okunamadı, yeni oyun başlayacak: {e.Message}");
+            return false;
+        }
         if (data == null) return false;
 
         isLoading = true;
