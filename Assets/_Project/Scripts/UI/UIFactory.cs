@@ -159,6 +159,36 @@ public static class UIFactory
     }
 
     // Ürünün oyunda görünen adı (ItemData'dan). Veri yoksa enum adı.
+    // Ürünün ikonu (ItemData'dan). Yoksa null.
+    public static Sprite ItemIcon(ItemType type)
+    {
+        if (InventoryManager.Instance == null) return null;
+        ItemData data = InventoryManager.Instance.GetData(type);
+        return data != null ? data.icon : null;
+    }
+
+    // Bir yazının içinde geçen İLK ürün adının ikonunu bulur ("Havuç büyüyor" -> havuç ikonu).
+    // Etiket ve bildirimlerin yanına ürün resmi koymak için. Hiç ürün adı yoksa null.
+    public static Sprite FindItemIconIn(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return null;
+
+        Sprite found = null;
+        int firstIndex = int.MaxValue;
+        foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
+        {
+            int index = text.IndexOf(ItemName(type), System.StringComparison.Ordinal);
+            if (index >= 0 && index < firstIndex)
+            {
+                Sprite icon = ItemIcon(type);
+                if (icon == null) continue;
+                firstIndex = index;
+                found = icon;
+            }
+        }
+        return found;
+    }
+
     public static string ItemName(ItemType type)
     {
         if (InventoryManager.Instance != null)

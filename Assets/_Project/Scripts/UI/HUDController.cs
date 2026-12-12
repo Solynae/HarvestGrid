@@ -24,6 +24,9 @@ public class HUDController : MonoBehaviour
     private TextMeshProUGUI dayText;
     private TextMeshProUGUI storageText;
     private TextMeshProUGUI hoverText;
+    private Image hoverBox;          // etiketin arkasındaki koyu kutu
+    private Image hoverIcon;         // etikette geçen ürünün resmi (varsa)
+    private string shownHoverLabel = "";
     private readonly Button[] slotButtons = new Button[ToolModeController.SlotCount];
     private readonly Image[] slotIcons = new Image[ToolModeController.SlotCount];
     private readonly Image[] slotBadges = new Image[ToolModeController.SlotCount];
@@ -35,6 +38,8 @@ public class HUDController : MonoBehaviour
     private float hotbarTimer;
     private const float XpBarWidth = 160f;
     private const float DayBarWidth = 220f;
+    private const float HoverPadding = 14f;    // etiket kutusunun iç kenar boşluğu
+    private const float HoverIconSize = 28f;
 
     private void OnEnable()
     {
@@ -90,8 +95,7 @@ public class HUDController : MonoBehaviour
 
         RefreshDayBar();
 
-        if (hoverText != null)
-            hoverText.text = InteractionManager.Instance != null ? InteractionManager.Instance.HoverLabel : "";
+        RefreshHoverLabel();
     }
 
     // ---------- Üst bar ----------
@@ -127,6 +131,31 @@ public class HUDController : MonoBehaviour
         // Çubuğun sağında kalan süre
         dayTimeText = UIFactory.CreateText("DayTime", bar.transform, "", 18f, TextAlignmentOptions.Left);
         UIFactory.Place(dayTimeText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(260f, -21f), new Vector2(70f, 24f));
+    }
+
+    // Farenin altındaki nesnenin yazısı. Yazı değişince kutunun genişliği yazıya göre ayarlanır,
+    // yazı boşsa kutu gizlenir.
+    private void RefreshHoverLabel()
+    {
+        if (hoverBox == null) return;
+        string label = InteractionManager.Instance != null ? InteractionManager.Instance.HoverLabel : "";
+        if (label == null) label = "";
+        if (label == shownHoverLabel) return;
+
+        shownHoverLabel = label;
+        hoverBox.gameObject.SetActive(label != "");
+        if (label == "") return;
+
+        Sprite icon = UIFactory.FindItemIconIn(label);
+        hoverIcon.sprite = icon;
+        hoverIcon.gameObject.SetActive(icon != null);
+
+        // Yazı sola yaslı: ikon varsa ikonun hemen bitişiğinden başlar
+        float textStart = icon != null ? HoverPadding + HoverIconSize + 6f : HoverPadding;
+        hoverText.text = label;
+        hoverText.margin = new Vector4(textStart, 0f, 0f, 0f);
+        float width = textStart + hoverText.GetPreferredValues(label).x + HoverPadding;
+        hoverBox.rectTransform.sizeDelta = new Vector2(width, hoverBox.rectTransform.sizeDelta.y);
     }
 
     // TimeManager.DayProgress 0 (gün başı) ile 1 (gün sonu) arasında; çubuğun genişliği buna göre
@@ -249,8 +278,26 @@ public class HUDController : MonoBehaviour
         }
 
         // Farenin altındaki nesnenin yazısı (örn. "Buğday büyüyor – 12 sn"), hotbar'ın hemen üstünde
-        hoverText = UIFactory.CreateText("HoverLabel", layer, "", 24f);
-        UIFactory.Place(hoverText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 36f));
+        // Açık, beyazımsı ve hafif saydam tek parça kutu: okunur ama oyunun önüne geçmez.
+        // İçinde koyu yeşil kalın yazı. Kutu yazının boyuna göre uzayıp kısalır.
+        hoverBox = UIFactory.CreatePanel("HoverLabel", layer, new Color(0.98f, 0.97f, 0.92f, 0.72f));
+        hoverBox.raycastTarget = false;
+        UIFactory.Place(hoverBox.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 132f), new Vector2(300f, 40f));
+
+        // Etikette bir ürün adı geçiyorsa (örn. "Havuç büyüyor") yazının hemen solunda o ürünün resmi
+        hoverIcon = UIFactory.CreatePanel("Icon", hoverBox.transform, Color.white);
+        hoverIcon.preserveAspect = true;
+        hoverIcon.raycastTarget = false;
+        UIFactory.Place(hoverIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(HoverPadding, 0f), new Vector2(HoverIconSize, HoverIconSize));
+        hoverIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
+
+        hoverText = UIFactory.CreateText("Text", hoverBox.transform, "", 21f, TextAlignmentOptions.Left);
+        hoverText.fontStyle = FontStyles.Bold;
+        hoverText.color = new Color(0.16f, 0.26f, 0.14f);
+        hoverText.outlineWidth = 0f;   // açık zeminde kenar çizgisine gerek yok
+        hoverText.textWrappingMode = TextWrappingModes.NoWrap;
+        UIFactory.Stretch(hoverText.rectTransform);
+        hoverBox.gameObject.SetActive(false);
     }
 
     private void SelectSlot(int slot)
