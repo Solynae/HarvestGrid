@@ -104,7 +104,7 @@ public class MenuPanel : MonoBehaviour
     private void FitBoxToView(RectTransform view)
     {
         // "Nasıl Oynanır" metni uzun olduğu için o sayfada kutu daha geniş
-        float width = view.gameObject == howToView ? 820f : 560f;
+        float width = view.gameObject == howToView ? 900f : 560f;
         box.sizeDelta = new Vector2(width, box.sizeDelta.y);
         view.sizeDelta = new Vector2(width - 40f, view.sizeDelta.y);
 
@@ -124,6 +124,8 @@ public class MenuPanel : MonoBehaviour
 
     // ---------- Oyunu başlatma ----------
 
+    // Kayıt varken onay sorusunu 2. Kişi'nin MenuDecor'u soruyor ("Evet" denince bu metodu çağırıyor).
+    // Burada ayrıca sorulursa oyuncu aynı soruyu iki kez görür, bu yüzden doğrudan başlatıyoruz.
     private void OnNewGame() => StartOrReload(StartRequest.NewGame);
     private void OnContinue() => StartOrReload(StartRequest.Continue);
 
@@ -270,7 +272,7 @@ public class MenuPanel : MonoBehaviour
         AddButton(settingsView, "Geri", () => ShowView(mainView));
 
         howToView = CreateView(box);
-        TextMeshProUGUI help = UIFactory.CreateText("Help", howToView.transform, HowToText, 19f, TextAlignmentOptions.TopLeft);
+        TextMeshProUGUI help = UIFactory.CreateText("Help", howToView.transform, HowToText, 18f, TextAlignmentOptions.TopLeft);
         help.rectTransform.sizeDelta = new Vector2(0f, 520f);
         helpText = help;
         AddButton(howToView, "Geri", () => ShowView(mainView));
@@ -360,20 +362,25 @@ public class MenuPanel : MonoBehaviour
     }
 
     private const string HowToText =
-        "<b>Amaç:</b> Çiftliğini büyüt, XP kazanıp level atla.\n\n" +
-        "• Boş parsele tıkla: toprak sürülür.\n" +
-        "• 1–5 ile tohum seç, sürülmüş parsele tıkla: ekilir. Tohum bitince ekim coin ister.\n" +
-        "• Sarı parsele tıkla: hasat. Ürün Silo/Ambar'a girer.\n" +
-        "• Silo ya da Ambar'a tıklayıp depoyu coin'le büyütebilirsin.\n" +
-        "• Kümes buğday, ahır mısır ister: binaya tıkla, ürün hazır olunca topla.\n" +
-        "• Pazarı açmak için tezgâha tıkla. Köylünün istediği ürün sende varsa köylüye tıkla: satış.\n" +
-        "• Yumurta ve sütü de köylülere satabilirsin. Hızlı servis yaparsan bahşiş alırsın.\n" +
-        "• Ürünler önce bayatlar (%60 fiyat), sonra bozulur. Bozukları komposta götür: gübre olur.\n" +
+        "<b>Amaç:</b> Çiftliğini büyüt, XP kazanıp level atla, koleksiyon kartlarını tamamla.\n\n" +
+        "<b>Çiftlik</b>\n" +
+        "• Boş parsele tıkla: sür. 1–5 ile tohum seç, parsele tıkla: ek. Tohum bitince ekim coin ister.\n" +
+        "• Sarı parsele tıkla: hasat. Ürünler Silo/Ambar'a girer; depoya tıklayıp coin'le büyütebilirsin.\n" +
+        "• Kümes buğday, ahır mısır ister. Binalara sağ tıkla: hayvanlar ve bilgi paneli.\n" +
+        "• Ürünler bayatlar (%60 fiyat), sonra bozulur. Bozukları komposta götür: gübre olur.\n" +
         "• 6 ile gübre seç, büyüyen ekine tıkla: 2 kat hızlı büyür.\n" +
-        "• Level atlayınca tezgâhın yanında çıkan sandığa tıkla: ödül.\n" +
-        "• Level 3: kilitli parsellere tıklayıp yeni arazi satın al.\n" +
-        "• Level 5 tren, Level 8 helikopter açılır: gelince tıkla, toplu siparişi teslim et (daha çok coin ve XP).\n" +
-        "• Hava panosu yarını gösterir: yağmur hızlandırır, kuraklık yavaşlatır.\n\n" +
-        "<b>Kontroller:</b> WASD / fareyle sürükle: kamera, tekerlek: zoom,\n" +
-        "sağ tık: aracı bırak, B: depo, Esc: menü.";
+        "• Hava panosu yarını gösterir: yağmur hızlandırır, kuraklık yavaşlatır.\n" +
+        "• Hırsız gelirse üstüne tıkla: yakalarsın, çaldıklarını geri bırakır.\n\n" +
+        "<b>Satış</b>\n" +
+        "• Pazarı açmak için tezgâha tıkla. Köylünün istediği ürün sende varsa köylüye tıkla. Hızlı servise bahşiş!\n" +
+        "• Level 3: yeni arazi. Level 5 tren, Level 8 helikopter: toplu siparişi teslim et.\n\n" +
+        "<b>Köy (V)</b>\n" +
+        "• Tohumcu'dan tohum ve gübre al, Koleksiyoncu'ya kart sat.\n" +
+        "• Level 10 ilan panosu (Hasan Amca'nın görevleri), Level 15 un değirmeni, Level 17 fırın,\n" +
+        "  Level 30 sahil (Fatma Teyze ile balık tut).\n\n" +
+        "<b>Koleksiyon (C)</b>\n" +
+        "• Bazı günler çiftliğe yapboz parçaları saklanır: bul ve tıkla. Kart dolunca albüme girer.\n" +
+        "  İtibarın düşükse parça alınamaz. Level atlayınca gelen sandığa da tıkla: ödül.\n\n" +
+        "<b>Kontroller:</b> WASD / sağ tıkla sürükle: kamera, tekerlek: zoom, sağ tık: aracı bırak,\n" +
+        "B: depo, C: albüm, V: köy, H: kısayollar, Esc: menü.";
 }

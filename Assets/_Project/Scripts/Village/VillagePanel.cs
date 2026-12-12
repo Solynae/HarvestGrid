@@ -72,7 +72,8 @@ public class VillagePanel : MonoBehaviour
         Instance = this;
         if (GetComponent<QuestBoard>() == null) gameObject.AddComponent<QuestBoard>(); // ilan panosunun görevleri
         if (GetComponent<KeyHints>() == null) gameObject.AddComponent<KeyHints>();     // sol alttaki kısayollar düğmesi
-        if (GetComponent<DayClock>() == null) gameObject.AddComponent<DayClock>();     // üst çubukta günün ilerleyişi
+        // DayClock eklenmiyor: günün ilerleyişini 3. Kişi'nin HUD'ındaki gün çubuğu gösteriyor (ekranda iki tane olmasın).
+        // Geri açmak için: if (GetComponent<DayClock>() == null) gameObject.AddComponent<DayClock>();
         if (GetComponent<MenuDecor>() == null) gameObject.AddComponent<MenuDecor>();   // ana menüde ahşap tabelalar ve ayçiçekleri
         var fisher = GetComponent<FisherPanel>();
         if (fisher == null) fisher = gameObject.AddComponent<FisherPanel>(); // Fatma Teyze'nin sahili

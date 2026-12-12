@@ -23,6 +23,12 @@ public static class UIFactory
     public static Sprite PanelSprite;     // panellerin arka plan görseli (9-slice)
     public static Sprite ButtonSprite;    // butonların görseli (9-slice)
     public static Color TextColor = Color.white;
+
+    // Okunabilirlik: tüm yazılara ince koyu kenar, harf arası biraz açık, çok küçük yazılar biraz büyük
+    public static float TextOutlineWidth = 0.22f;
+    public static Color32 TextOutlineColor = new Color32(20, 35, 20, 230);
+    public static float TextCharacterSpacing = 1f;
+    public static float MinFontSize = 17f;
     public static Color PanelTint = new Color(0.20f, 0.30f, 0.20f, 0.92f);
 
     // Boş bir UI nesnesi (RectTransform'lu) oluşturur ve parent'ın altına koyar
@@ -82,10 +88,20 @@ public static class UIFactory
         RectTransform rt = CreateRect(name, parent);
         TextMeshProUGUI tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
         tmp.text = text;
-        tmp.fontSize = fontSize;
+        tmp.fontSize = Mathf.Max(fontSize, MinFontSize);
         tmp.alignment = alignment;
         tmp.color = TextColor;
         if (Font != null) tmp.font = Font;
+
+        // İnce koyu kenar: yazı hangi zeminin (çimen, panel, buton) üstünde olursa olsun seçilsin.
+        // tmp.outlineWidth kullanmıyoruz: o her yazıya ayrı bir malzeme kopyası açıyor ve başka bir kod
+        // sonradan yazının fontunu değiştirirse (ör. açılış menüsü) kopya eski fontun harf dokusunu
+        // göstermeye devam edip yazıyı bozuyordu. Bunun yerine her font için TEK, paylaşılan bir
+        // "kenarlı" malzeme kullanıyoruz; font değişince TextMeshPro malzemeyi kendisi yeni fontunkine çeviriyor.
+        Material outline = GetOutlineMaterial(tmp.font);
+        if (outline != null) tmp.fontSharedMaterial = outline;
+        tmp.characterSpacing = TextCharacterSpacing;
+
         tmp.raycastTarget = false;
         return tmp;
     }
@@ -146,6 +162,53 @@ public static class UIFactory
     }
 
     // Ürünün oyunda görünen adı (ItemData'dan). Veri yoksa enum adı.
+    // Her font için bir kez oluşturulan, kenar çizgisi açık paylaşılan malzeme
+    private static readonly System.Collections.Generic.Dictionary<TMP_FontAsset, Material> outlineMaterials =
+        new System.Collections.Generic.Dictionary<TMP_FontAsset, Material>();
+
+    private static Material GetOutlineMaterial(TMP_FontAsset font)
+    {
+        if (font == null || font.material == null) return null;
+        if (outlineMaterials.TryGetValue(font, out Material cached) && cached != null) return cached;
+
+        Material mat = new Material(font.material) { name = font.material.name + " (Outline)" };
+        mat.EnableKeyword(ShaderUtilities.Keyword_Outline);
+        mat.SetFloat(ShaderUtilities.ID_OutlineWidth, TextOutlineWidth);
+        mat.SetColor(ShaderUtilities.ID_OutlineColor, TextOutlineColor);
+        outlineMaterials[font] = mat;
+        return mat;
+    }
+
+    // Ürünün ikonu (ItemData'dan). Yoksa null.
+    public static Sprite ItemIcon(ItemType type)
+    {
+        if (InventoryManager.Instance == null) return null;
+        ItemData data = InventoryManager.Instance.GetData(type);
+        return data != null ? data.icon : null;
+    }
+
+    // Bir yazının içinde geçen İLK ürün adının ikonunu bulur ("Havuç büyüyor" -> havuç ikonu).
+    // Etiket ve bildirimlerin yanına ürün resmi koymak için. Hiç ürün adı yoksa null.
+    public static Sprite FindItemIconIn(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return null;
+
+        Sprite found = null;
+        int firstIndex = int.MaxValue;
+        foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
+        {
+            int index = text.IndexOf(ItemName(type), System.StringComparison.Ordinal);
+            if (index >= 0 && index < firstIndex)
+            {
+                Sprite icon = ItemIcon(type);
+                if (icon == null) continue;
+                firstIndex = index;
+                found = icon;
+            }
+        }
+        return found;
+    }
+
     public static string ItemName(ItemType type)
     {
         if (InventoryManager.Instance != null)

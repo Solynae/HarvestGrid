@@ -2,7 +2,8 @@ using UnityEngine;
 
 // 3. Kişi – Havanın görünümü ve sesi.
 // Her yeni günde (GameEvents.OnDayStarted) güneş ışığının rengini ve parlaklığını havaya göre değiştirir:
-//   Güneşli: sıcak beyaz, parlak   Yağmurlu: gri-mavi, karanlık   Kurak: sarımsı, sıcak
+//   Güneşli: sıcak beyaz, parlak   Yağmurlu: gri-mavi, karanlık   Kurak: turuncu, sert ve sıcak
+// Gölgelerin rengi (ortam ışığı) de havaya göre değişir: kurakta turuncumsu, yağmurda serin.
 // Yağmurlu günde yağmur sesi gün boyu döngüde çalar, gök gürültüsü bir kez. İstenirse bir yağmur parçacık sistemi bağlanabilir.
 // Bunlar oyun mekaniği değil, sadece görünüm; büyüme çarpanları WeatherSystem/BalanceSettings'te (1. Kişi).
 public class WeatherVisuals : MonoBehaviour
@@ -33,14 +34,27 @@ public class WeatherVisuals : MonoBehaviour
     [SerializeField] private float rainyIntensity = 0.6f;
     [SerializeField] private float dryIntensity = 1.4f;
 
+    [Header("Ortam ışığı (gölgeli yerlerin rengi)")]
+    [Tooltip("Kurak günde her yer sıcak, turuncumsu bir tona bürünsün.")]
+    [SerializeField] private Color dryAmbient = new Color(0.86f, 0.68f, 0.48f);
+    [Tooltip("Yağmurlu günde gölgeler serin ve koyu.")]
+    [SerializeField] private Color rainyAmbient = new Color(0.45f, 0.5f, 0.6f);
+    // Güneşli günde sahnenin kendi ortam rengi kullanılır (oyun başında okunur)
+
     [Tooltip("Renk geçişi kaç saniye sürsün.")]
     [SerializeField] private float fadeSeconds = 2f;
 
     private Color targetColor;
     private float targetIntensity;
+    private Color sunnyAmbient;
+    private Color targetAmbient;
 
     private void Awake()
     {
+        // Sahnenin normal ortam rengi = güneşli gün
+        sunnyAmbient = RenderSettings.ambientLight;
+        targetAmbient = sunnyAmbient;
+
         if (sun == null) sun = FindDirectionalLight();
         if (sun != null)
         {
@@ -99,6 +113,7 @@ public class WeatherVisuals : MonoBehaviour
             case WeatherType.Rainy:
                 targetColor = rainyColor;
                 targetIntensity = rainyIntensity;
+                targetAmbient = rainyAmbient;
                 // Yağmur sesi gün boyu döngüde çalar (bitince baştan başlar)
                 if (AudioManager.Instance != null) AudioManager.Instance.PlayLoop(SfxId.Rain);
                 PlaySound(SfxId.Thunder);
@@ -106,10 +121,12 @@ public class WeatherVisuals : MonoBehaviour
             case WeatherType.Dry:
                 targetColor = dryColor;
                 targetIntensity = dryIntensity;
+                targetAmbient = dryAmbient;
                 break;
             default:
                 targetColor = sunnyColor;
                 targetIntensity = sunnyIntensity;
+                targetAmbient = sunnyAmbient;
                 break;
         }
 
@@ -125,6 +142,9 @@ public class WeatherVisuals : MonoBehaviour
 
     private void Update()
     {
+        float t0 = fadeSeconds > 0f ? Time.unscaledDeltaTime / fadeSeconds : 1f;
+        RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, targetAmbient, t0);
+
         if (sun == null) return;
 
         // Işığı hedef renge yavaşça yaklaştırır. Bu bir oyun zamanlayıcısı değil, görsel geçiş;

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 // 3. Kişi – Kısa bildirimler (toast).
 // Herhangi bir sistem GameEvents.RaiseToast("mesaj") çağırınca ekranın alt ortasında
-// birkaç saniye bir mesaj kutusu belirir, bildirim sesi çalar, sonra kaybolur.
+// birkaç saniye küçük bir mesaj kutusu belirir (mesajda ürün adı varsa yanında resmi), bildirim sesi çalar, sonra kaybolur.
 // Örnekler: "Depo dolu", "Level 5! Tren istasyonu açıldı", "Önce toprağı sür."
 public class ToastNotifier : MonoBehaviour
 {
@@ -13,6 +13,11 @@ public class ToastNotifier : MonoBehaviour
 
     private CanvasGroup group; // tüm kutunun saydamlığını tek değerle yönetir
     private TextMeshProUGUI text;
+    private Image box;
+    private Image icon;   // mesajda geçen ürünün resmi (varsa)
+    private const float Padding = 14f;
+    private static readonly Color NormalColor = new Color(0.18f, 0.3f, 0.18f, 0.85f);
+    private const float IconSize = 28f;
     private float timeLeft;
     private string pendingMessage; // UI oluşmadan önce gelen mesaj kaybolmasın
 
@@ -21,11 +26,19 @@ public class ToastNotifier : MonoBehaviour
 
     private void Start()
     {
-        Image box = UIFactory.CreateStyledPanel("Toast", UIRoot.Instance.ToastLayer);
-        UIFactory.Place(box.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 170f), new Vector2(760f, 56f));
+        // Küçük, tek parça, yarı saydam koyu yeşil kutu; genişliği mesaja göre ayarlanır (Show içinde)
+        box = UIFactory.CreatePanel("Toast", UIRoot.Instance.ToastLayer, NormalColor);
+        UIFactory.Place(box.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 182f), new Vector2(300f, 40f));
         box.raycastTarget = false; // bildirim tıklamayı engellemesin
 
-        text = UIFactory.CreateText("Text", box.transform, "", 26f);
+        icon = UIFactory.CreatePanel("Icon", box.transform, Color.white);
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        UIFactory.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(Padding, 0f), new Vector2(IconSize, IconSize));
+        icon.rectTransform.pivot = new Vector2(0f, 0.5f);
+
+        text = UIFactory.CreateText("Text", box.transform, "", 21f, TextAlignmentOptions.Left);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         UIFactory.Stretch(text.rectTransform);
 
         group = box.gameObject.AddComponent<CanvasGroup>();
@@ -42,7 +55,28 @@ public class ToastNotifier : MonoBehaviour
             return;
         }
 
+        // Hırsızla ilgili mesajlar kırmızı kutuda
+        box.color = UIFactory.IsThiefText(message) ? UIFactory.AlertColor : NormalColor;
+
+        // Mesajda bir ürün adı geçiyorsa ("Depoda yeterli Domates yok") yanında o ürünün resmi
+        Sprite sprite = UIFactory.FindItemIconIn(message);
+
+        // Hemen alttaki fare etiketi aynı ürünün resmini zaten gösteriyorsa (örn. kümesin üstündeyken
+        // "Yumurta hazır!"), resmi ikinci kez koyma
+        if (sprite != null && InteractionManager.Instance != null
+            && UIFactory.FindItemIconIn(InteractionManager.Instance.HoverLabel) == sprite)
+            sprite = null;
+        icon.sprite = sprite;
+        icon.gameObject.SetActive(sprite != null);
+
+        float textStart = sprite != null ? Padding + IconSize + 6f : Padding;
         text.text = message;
+        text.margin = new Vector4(textStart, 0f, 0f, 0f);
+        Vector2 size = text.GetPreferredValues(message);
+        float width = textStart + size.x + Padding;
+        float height = Mathf.Max(40f, size.y + 14f);   // iki satırlı mesajlar da sığsın
+        box.rectTransform.sizeDelta = new Vector2(width, height);
+
         timeLeft = showSeconds;
         group.alpha = 1f;
 
