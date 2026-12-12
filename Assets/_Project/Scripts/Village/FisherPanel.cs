@@ -24,6 +24,7 @@ public class FisherPanel : MonoBehaviour
     const float Overlap = 0.18f;                         // iki resim birbirine bu kadar biner (sahil resminin sol kenarı eriyerek)
     static readonly Vector2 BobberSpot = new Vector2(0.47f, 0.45f); // sahil resminde şamandıranın durduğu yer (0-1)
     const float WalkTime = 1.4f;
+    const float WavesVolume = 0.25f;                     // dalga sesi (arkada hafifçe)
     const float BiteWindow = 0.9f;                       // şamandıra batınca çekmek için süre
     static readonly Vector2 WaitRange = new Vector2(1.5f, 4.5f);
 
@@ -102,10 +103,10 @@ public class FisherPanel : MonoBehaviour
         for (float t = 0f; t < 0.4f; t += Time.unscaledDeltaTime)
         {
             curtain.color = new Color(0f, 0f, 0f, 1f - t / 0.4f);
-            if (open) waves.volume = Mathf.Lerp(0f, 0.6f * vol, t / 0.4f);
+            if (open) waves.volume = Mathf.Lerp(0f, WavesVolume * vol, t / 0.4f);
             yield return null;
         }
-        if (open) waves.volume = 0.6f * vol;
+        if (open) waves.volume = WavesVolume * vol;
         Destroy(curtain.gameObject);
         transitioning = false;
         if (open) ZesnaGuide.Instance?.OnFisherOpened(); // ilk gelişte Fatma Teyze kendini tanıtır
@@ -253,6 +254,7 @@ public class FisherPanel : MonoBehaviour
         // Olta ve şamandıra sahil resminin üstünde (resimle birlikte kayar)
         var layer = UIFactory.CreateRect("Fishing", beachPage);
         UIFactory.Stretch(layer);
+        layer.gameObject.AddComponent<RectMask2D>();   // olta resmin dışına taşmasın
         fishingGroup = layer.gameObject.AddComponent<CanvasGroup>();
 
         ring = MakeImage("Ring", layer, RingSprite(), new Color(1f, 1f, 1f, 0f));
@@ -344,9 +346,10 @@ public class FisherPanel : MonoBehaviour
 
         // Olta: sağ alttan uzanır, balık vurunca ucu titreyip eğilir
         float bend = state == FishState.Bite ? 10f + Mathf.Sin(Time.unscaledTime * 30f) * 4f : Mathf.Sin(Time.unscaledTime * 1.3f) * 2f;
-        Vector2 rodBase = new Vector2(size.x * 0.50f, -size.y * 0.58f);
-        Vector2 rodTip = new Vector2(size.x * 0.20f, -size.y * 0.04f - bend);
-        SetSegment(rod, rodBase, rodTip, 22f);
+        // Olta resmin sağ alt köşesinden (oyuncunun elinden) çıkar, resmin içinde kalır
+        Vector2 rodBase = new Vector2(size.x * 0.40f, -size.y * 0.53f);
+        Vector2 rodTip = new Vector2(size.x * 0.17f, -size.y * 0.12f - bend);
+        SetSegment(rod, rodBase, rodTip, 24f);
         reel.anchoredPosition = Vector2.Lerp(rodBase, rodTip, 0.14f) + new Vector2(-6f, -16f);
         reel.localEulerAngles = new Vector3(0f, 0f, state == FishState.Bite ? -Time.unscaledTime * 900f : 0f);
         rod.gameObject.SetActive(pos > 0.5f);

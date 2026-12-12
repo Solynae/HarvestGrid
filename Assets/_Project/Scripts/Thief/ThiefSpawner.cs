@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Hırsız sistemi (2. Kişi). Sahnede bir boş objeye eklenir.
@@ -45,8 +46,9 @@ public class ThiefSpawner : MonoBehaviour
     public Vector2Int stealAmount = new Vector2Int(3, 6);
 
     [Header("Yol")]
-    [Tooltip("Hırsızın çiftliğe girip çıktığı noktalar. Boşsa depodan dışarı doğru 10 birim uzaktan gelir.")]
+    [Tooltip("Hırsızın çiftliğe girdiği noktalar (boşsa depodan dışarı doğru 10 birim uzaktan gelir). Bir noktanın içine boş objeler (çocuk) koyarsan hırsız sırayla onların üstünden yürür.")]
     [SerializeField] Transform[] entryPoints;
+    [Tooltip("Hırsız deponun duvarından bu kadar uzakta durur")]
     [SerializeField] float stopBeforeStorage = 1.4f;
 
     [Header("Ödül")]
@@ -102,14 +104,20 @@ public class ThiefSpawner : MonoBehaviour
         if (current != null) return;
         if (thiefModel == null) { Debug.LogWarning("[Hırsız] Model atanmamış."); return; }
         if (!HasLoot()) return;   // depo boşsa çalacak bir şey yok
-        if (!FindStorage(out Vector3 storage)) return;
+        if (!FindStorage(out StorageUpgrade store)) return;
+        Vector3 storage = store.transform.position;
 
-        Vector3 exit = PickEntry(storage);
-        Vector3 toExit = exit - storage; toExit.y = 0f;
-        Vector3 stop = storage + toExit.normalized * stopBeforeStorage;
-        // Deponun merkezi yerden yüksekte olabilir; hırsız havada yürümesin, iki nokta da zemine
+        // Giriş ve (varsa) çocuk objelerden yol
+        Transform entry = PickEntryPoint();
+        Vector3 exit = entry != null ? entry.position : DefaultEntry(storage);
+        var path = new List<Vector3>();
+        if (entry != null) foreach (Transform w in entry) path.Add(w.position);
+        // Deponun duvarının önünde dur (ortasına doğru yürüyüp binaya girmesin)
+        Vector3 stop = StopNear(store, path.Count > 0 ? path[path.Count - 1] : exit);
+        // Deponun merkezi yerden yüksekte olabilir; hırsız havada yürümesin, hepsi zemine
         exit.y = GroundY(exit);
         stop.y = GroundY(stop);
+        for (int i = 0; i < path.Count; i++) { var p = path[i]; p.y = GroundY(p); path[i] = p; }
 
         // Kök (tıklama + davranış) > Visual (sallanma) > model (yön ve boy)
         var root = new GameObject("Thief");
@@ -137,7 +145,7 @@ public class ThiefSpawner : MonoBehaviour
         }
 
         current = root.AddComponent<Thief>();
-        current.Init(this, visual, stop, exit, animation);
+        current.Init(this, visual, stop, exit, path.ToArray(), animation);
 
         GameEvents.RaiseToast("Simit havlıyor! Bir hırsız depoya yaklaşıyor!");
         if (barkClip != null) audioSource.PlayOneShot(barkClip, GameSettings.Current.sfxVolume);
@@ -232,12 +240,28 @@ public class ThiefSpawner : MonoBehaviour
         return false;
     }
 
-    bool FindStorage(out Vector3 pos)
+    bool FindStorage(out StorageUpgrade store)
     {
         var stores = FindObjectsByType<StorageUpgrade>(FindObjectsSortMode.None);
-        if (stores.Length > 0) { pos = stores[Random.Range(0, stores.Length)].transform.position; return true; }
-        pos = Vector3.zero;
-        return false;
+        store = stores.Length > 0 ? stores[Random.Range(0, stores.Length)] : null;
+        return store != null;
+    }
+
+    // Deponun kapladığı alanın, geldiği yöne bakan kenarı + biraz pay
+    Vector3 StopNear(StorageUpgrade store, Vector3 from)
+    {
+        Bounds b = new Bounds(store.transform.position, Vector3.zero);
+        bool any = false;
+        foreach (var c in store.GetComponentsInChildren<Collider>())
+            if (!c.isTrigger) { if (any) b.Encapsulate(c.bounds); else { b = c.bounds; any = true; } }
+        if (!any)
+            foreach (var r in store.GetComponentsInChildren<Renderer>())
+            { if (any) b.Encapsulate(r.bounds); else { b = r.bounds; any = true; } }
+        Vector3 flatFrom = new Vector3(from.x, b.center.y, from.z);
+        Vector3 edge = b.ClosestPoint(flatFrom);
+        Vector3 dir = flatFrom - edge; dir.y = 0f;
+        if (dir.sqrMagnitude < 0.0001f) { dir = from - store.transform.position; dir.y = 0f; edge = store.transform.position; }
+        return edge + dir.normalized * stopBeforeStorage;
     }
 
     // Noktanın altındaki zeminin yüksekliği: yukarıdan aşağı ışın atılır, en alttaki yüzey zemin sayılır
@@ -250,13 +274,14 @@ public class ThiefSpawner : MonoBehaviour
         return y;
     }
 
-    Vector3 PickEntry(Vector3 storage)
+    Transform PickEntryPoint()
     {
-        if (entryPoints != null && entryPoints.Length > 0)
-        {
-            var t = entryPoints[Random.Range(0, entryPoints.Length)];
-            if (t != null) return t.position;
-        }
+        if (entryPoints == null || entryPoints.Length == 0) return null;
+        return entryPoints[Random.Range(0, entryPoints.Length)];
+    }
+
+    Vector3 DefaultEntry(Vector3 storage)
+    {
         // Giriş noktası yoksa: depodan çiftliğin dışına doğru 10 birim
         Vector3 center = new Vector3(12f, 0f, 12f);
         Vector3 dir = storage - center; dir.y = 0f;
@@ -286,6 +311,14 @@ public class ThiefSpawner : MonoBehaviour
     }
 
     // ---- Köyde satılan depo kilidi ----
+    // Oyuncu hırsızla uğraşmak isterse kilidi söküp çıkarabilir (para geri verilmez)
+    public void RemoveLock()
+    {
+        if (!HasLock) return;
+        HasLock = false;
+        GameEvents.RaiseToast("Depo kilidini söktün. Hırsızlar yine sık sık gelebilir!");
+    }
+
     public bool TryBuyLock()
     {
         if (HasLock) return false;

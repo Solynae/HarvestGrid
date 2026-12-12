@@ -71,6 +71,9 @@ public class VillagePanel : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
         if (GetComponent<QuestBoard>() == null) gameObject.AddComponent<QuestBoard>(); // ilan panosunun görevleri
+        if (GetComponent<KeyHints>() == null) gameObject.AddComponent<KeyHints>();     // sol alttaki kısayollar düğmesi
+        if (GetComponent<DayClock>() == null) gameObject.AddComponent<DayClock>();     // üst çubukta günün ilerleyişi
+        if (GetComponent<MenuDecor>() == null) gameObject.AddComponent<MenuDecor>();   // ana menüde ahşap tabelalar ve ayçiçekleri
         var fisher = GetComponent<FisherPanel>();
         if (fisher == null) fisher = gameObject.AddComponent<FisherPanel>(); // Fatma Teyze'nin sahili
         AudioClip longSteps = footstepClips == null ? null : System.Array.Find(footstepClips, c => c != null && c.length > 1.5f);
@@ -1021,7 +1024,8 @@ public class VillagePanel : MonoBehaviour
         // Depo kilidi: bir kez alınır, hırsız daha seyrek gelir
         if (thief != null)
         {
-            if (thief.HasLock) CreateRow(box, n + 1, "Depo kilidi  <size=80%><color=#8FE08F>takılı</color></size>", null, false, null);
+            if (thief.HasLock) CreateRow(box, n + 1, "Depo kilidi  <size=80%><color=#8FE08F>takılı</color></size>", "Sök", true,
+                () => { thief.RemoveLock(); RefreshShop(); });   // hırsız gelsin isteyen oyuncu çıkarabilir
             else CreateRow(box, n + 1, "Depo kilidi  <size=80%>(hırsız daha seyrek gelir)</size>",
                 $"Al ({thief.LockPrice})", CanAfford(thief.LockPrice), () =>
                 {

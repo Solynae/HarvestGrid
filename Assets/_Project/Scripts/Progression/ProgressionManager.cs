@@ -9,6 +9,7 @@ public class ProgressionManager : MonoBehaviour
     public int Level { get; private set; } = 1;
     public int XP { get; private set; }                      // bu level içindeki XP
     public int XPToNext => GetRequiredXP(Level);
+    const int MaxRequiredXP = 1000000000;                    // bir level için en fazla 1 milyar XP (int taşmasın)
 
 
     void Awake()
@@ -31,14 +32,17 @@ public class ProgressionManager : MonoBehaviour
         int last = introLevels[introLevels.Length - 1];
         if (level <= 10) return last + (level - introLevels.Length) * stepAfterIntro;
         int at10 = last + (10 - introLevels.Length) * stepAfterIntro;
-        return Mathf.RoundToInt(at10 * Mathf.Pow(steepAfter10, level - 10));
+        // Katlanarak artış çok yüksek levellerde int sınırını aşıyordu (L76'da eksi sayıya dönüp AddXP'deki
+        // döngüyü sonsuza sokuyor, Unity donuyordu). double ile hesaplanıp üst sınırda tutulur.
+        double required = at10 * Math.Pow(steepAfter10, level - 10);
+        return (int)Math.Min(required, MaxRequiredXP);
     }
 
     public void AddXP(int amount)
     {
         if (amount <= 0) return;
         XP += amount;
-        while (XP >= XPToNext)              // birden fazla level atlanabilir
+        while (XP >= XPToNext && XPToNext > 0)   // birden fazla level atlanabilir (0 ya da eksi gereksinimde dur)
         {
             XP -= XPToNext;
             Level++;

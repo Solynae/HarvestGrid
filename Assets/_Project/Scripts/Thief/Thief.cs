@@ -13,6 +13,9 @@ public class Thief : MonoBehaviour, IInteractable
     ThiefSpawner spawner;
     Transform visual;
     Vector3 storageSpot, exitSpot;
+    Vector3[] route = new Vector3[0];   // girişten depoya ara noktalar (çitlerin arasından yol); kaçarken tersinden
+    int routeIndex;                     // yolda kaçıncı noktaya varıldı
+    int backIndex = int.MinValue;       // kaçarken hangi noktaya dönülüyor
     Vector3 baseScale;
     State state = State.Sneaking;
 
@@ -26,8 +29,9 @@ public class Thief : MonoBehaviour, IInteractable
 
     static float Dt => TimeManager.GameDeltaTime;
 
-    public void Init(ThiefSpawner owner, Transform model, Vector3 storage, Vector3 exit, ClipPlayer animation = null)
+    public void Init(ThiefSpawner owner, Transform model, Vector3 storage, Vector3 exit, Vector3[] path, ClipPlayer animation = null)
     {
+        route = path ?? new Vector3[0];
         anim = animation;
         spawner = owner;
         visual = model;
@@ -35,7 +39,7 @@ public class Thief : MonoBehaviour, IInteractable
         storageSpot = storage;
         exitSpot = exit;
         transform.position = exit;
-        Face(storage);
+        Face(route.Length > 0 ? route[0] : storage);
 
         // Başının üstünde kırmızı ünlem
         var go = new GameObject("Mark");
@@ -65,10 +69,15 @@ public class Thief : MonoBehaviour, IInteractable
                 {
                     lookTimer -= dt;
                     if (lookTimer <= 0f) lookT = 0f;
-                    if (MoveTo(storageSpot, spawner.sneakSpeed, dt))
+                    Vector3 next = routeIndex < route.Length ? route[routeIndex] : storageSpot;
+                    if (MoveTo(next, spawner.sneakSpeed, dt))
                     {
-                        state = State.Stealing;
-                        stealTimer = spawner.stealTime;
+                        if (routeIndex < route.Length) routeIndex++;   // bir sonraki ara noktaya
+                        else
+                        {
+                            state = State.Stealing;
+                            stealTimer = spawner.stealTime;
+                        }
                     }
                 }
                 break;
@@ -79,17 +88,17 @@ public class Thief : MonoBehaviour, IInteractable
                 {
                     StealItems();
                     state = State.Escaping;
-                    Face(exitSpot);
+                    Face(BackTarget());
                 }
                 break;
 
             case State.Escaping:
-                if (MoveTo(exitSpot, spawner.runSpeed, dt)) Finish(false);
+                if (MoveBack(spawner.runSpeed, dt)) Finish(false);
                 break;
 
             case State.Caught:
                 caughtT += dt;
-                if (caughtT > CaughtPause && MoveTo(exitSpot, spawner.runSpeed * 1.4f, dt)) Finish(true);
+                if (caughtT > CaughtPause && MoveBack(spawner.runSpeed * 1.4f, dt)) Finish(true);
                 break;
         }
 
@@ -115,6 +124,20 @@ public class Thief : MonoBehaviour, IInteractable
 
     // Yakalanınca kaçmadan önce korkup durduğu süre (animasyonlu modelde biraz daha uzun)
     float CaughtPause => anim != null ? 1.2f : 0.6f;
+
+    // Kaçış: geldiği yolun tersinden girişe
+    Vector3 BackTarget()
+    {
+        if (backIndex == int.MinValue) backIndex = routeIndex - 1;
+        return backIndex >= 0 ? route[backIndex] : exitSpot;
+    }
+
+    bool MoveBack(float speed, float dt)
+    {
+        if (!MoveTo(BackTarget(), speed, dt)) return false;
+        if (backIndex >= 0) { backIndex--; return false; }
+        return true;
+    }
 
     bool MoveTo(Vector3 target, float speed, float dt)
     {

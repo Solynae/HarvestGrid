@@ -116,6 +116,14 @@ public class ZesnaGuide : MonoBehaviour
     };
     const int MillTipId = 106;
 
+    // Değirmen Tohumcu'da satılmaya başlayınca (BalanceSettings.millLevel) köye ilk gidişte
+    static readonly Line[] MillForSaleLines =
+    {
+        new Line("{ad}, bir müjdem var! Tohumcu artık un değirmeni satıyor. Buğdaylarını una çevirirsen çok daha kazançlı olur.", Focus.VillageSquare, true),
+        new Line("Değirmen biraz pahalı ama değer. Birkaç seviye sonra benim fırınım da açılacak, unlarını bana satarsın!", Focus.VillageSquare)
+    };
+    const int MillForSaleTipId = 110;
+
     // Sahil açılınca (BalanceSettings.fisherLevel) köye ilk gidişte, köy girişinde
     static readonly Line[] FisherTipLines =
     {
@@ -317,6 +325,15 @@ public class ZesnaGuide : MonoBehaviour
             pending.Add(new Pending { lines = HasanIntro, feature = HasanIntroId, village = true });
             added = true;
         }
+        // Değirmen satılmaya başladıysa Zesna haber verir (henüz alınmadıysa)
+        int lvl = ProgressionManager.Instance != null ? ProgressionManager.Instance.Level : 1;
+        if (BalanceSettings.Instance != null && lvl >= BalanceSettings.Instance.millLevel && !FlourMill.Owned
+            && !tipsSeen.Contains(MillForSaleTipId) && !pending.Exists(p => p.feature == MillForSaleTipId))
+        {
+            pending.Add(new Pending { lines = MillForSaleLines, feature = MillForSaleTipId, village = true });
+            added = true;
+        }
+
         // Sahil açıldıysa Zesna, Fatma Teyze'nin yardıma ihtiyacı olduğunu anlatır
         if (FisherPanel.IsUnlocked && !tipsSeen.Contains(FisherTipId) && !pending.Exists(p => p.feature == FisherTipId))
         {
@@ -353,7 +370,10 @@ public class ZesnaGuide : MonoBehaviour
 
     void Update()
     {
-        if (MenuPanel.IsOpen || CollectionAlbum.IsOpen) { menuClosedAt = Time.unscaledTime; return; } // başka pencere açıkken bekle
+        // Konuşma sürerken Esc ile menü açılırsa konuşma kutusu gizlenir (menünün üstünü kapatıp tıklamaları yutmasın),
+        // menü kapanınca kaldığı yerden geri gelir
+        if (root != null) root.SetActive(!MenuPanel.IsOpen);
+        if (MenuPanel.IsOpen || CollectionAlbum.IsOpen || LoadingScreen.IsShowing) { menuClosedAt = Time.unscaledTime; return; } // başka pencere açıkken bekle
         if (!ready || IsShowing || pending.Count == 0) return;
         if (Time.unscaledTime - menuClosedAt < startDelay) return; // pencere kapandıktan biraz sonra gelsin
 
@@ -416,6 +436,13 @@ public class ZesnaGuide : MonoBehaviour
         float sizeStart = cam != null ? cam.orthographicSize : 0f;
 
         BuildUI();
+        // Konuşmayı Zesna değil başkası açıyorsa ilk anda onun yüzü ve adı görünsün (Zesna bir an belirmesin)
+        if (p.lines.Length > 0)
+        {
+            Line first = p.lines[0];
+            if (first.fatma && fatmaNormalSprite != null) { portraitImage.sprite = fatmaNormalSprite; nameText.text = "Balıkçı Fatma Teyze"; namePlate.sizeDelta = new Vector2(290f, namePlate.sizeDelta.y); }
+            else if (first.hasan && hasanNormalSprite != null) { portraitImage.sprite = hasanNormalSprite; nameText.text = "Muhtar Hasan Amca"; namePlate.sizeDelta = new Vector2(270f, namePlate.sizeDelta.y); }
+        }
         yield return Fade(0f, 1f, 0.35f);
 
         Coroutine move = null;
@@ -578,7 +605,7 @@ public class ZesnaGuide : MonoBehaviour
     bool clickedBox;
     bool NextPressed()
     {
-        if (asking) return false;
+        if (asking || MenuPanel.IsOpen) return false;   // menü açıkken Enter/boşluk konuşmayı ilerletmesin
         var kb = Keyboard.current;
         bool pressed = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
         if (clickedBox) { clickedBox = false; pressed = true; }

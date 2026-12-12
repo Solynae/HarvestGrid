@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 // 3. Kişi – İzometrik ortografik kamera.
 //  - WASD / ok tuşları ile kaydırma
 //  - Fare ekran kenarına gelince kaydırma (sadece pencere odaklıyken)
-//  - Boş zemini sol tuşla sürükleyerek kaydırma
+//  - Sağ tuşla sürükleyerek kaydırma (sol tuş seçme/tıklama içindir)
 //  - Fare tekerleği ile zoom
 //  - Harita sınırları: kameranın baktığı zemin noktası grid'in (0–24) içinde kalır
 // Main Camera'ya eklenir. Açısı ve konumu Play'e basınca otomatik ayarlanır.
@@ -49,6 +49,21 @@ public class CameraController : MonoBehaviour
     private Vector3 focus;
     private bool dragging;
     private Vector2 lastMouse;
+    private Vector2 rightDownPos;
+    private bool rightDragged;
+
+    // Sağ tuş sürüklenmeden bırakıldıysa "sağ tık" sayılır (bina bilgisi, aracı bırakma).
+    // Sürükleyip kamerayı kaydırınca sağ tık sayılmaz.
+    public static bool RightClickThisFrame
+    {
+        get
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return false;
+            if (Instance == null) return mouse.rightButton.wasPressedThisFrame;
+            return mouse.rightButton.wasReleasedThisFrame && !Instance.rightDragged;
+        }
+    }
 
     private void Awake()
     {
@@ -103,7 +118,7 @@ public class CameraController : MonoBehaviour
         ApplyPosition();
     }
 
-    // Boş zemine sol tuşla basıp sürükleyince kamera kayar (Township gibi)
+    // Sağ tuşa basıp sürükleyince kamera kayar (strateji oyunlarındaki gibi). Sol tuş sadece seçer.
     private void HandleDrag(Vector3 right, Vector3 forward)
     {
         Mouse mouse = Mouse.current;
@@ -111,16 +126,20 @@ public class CameraController : MonoBehaviour
 
         Vector2 position = mouse.position.ReadValue();
 
-        if (mouse.leftButton.wasPressedThisFrame)
+        if (mouse.rightButton.wasPressedThisFrame)
         {
-            // Nesnenin ya da UI'ın üstünde başlayan basış tıklamadır, sürükleme değil
-            bool onObject = InteractionManager.Instance != null && InteractionManager.Instance.HasTarget;
-            dragging = !onObject && !UIRoot.IsPointerOverUI;
+            // UI'ın üstünde başlayan basış sürükleme değildir
+            dragging = !UIRoot.IsPointerOverUI;
+            rightDragged = false;
+            rightDownPos = position;
             lastMouse = position;
         }
 
-        if (!mouse.leftButton.isPressed) dragging = false;
+        if (!mouse.rightButton.isPressed) dragging = false;
         if (!dragging) return;
+
+        // Birkaç pikselden fazla kaydıysa bu bir sürüklemedir, bırakınca sağ tık sayılmaz
+        if ((position - rightDownPos).sqrMagnitude > 36f) rightDragged = true;
 
         Vector2 delta = position - lastMouse;
         lastMouse = position;
