@@ -16,7 +16,9 @@ public class DebugPanel : MonoBehaviour
     void Awake()
     {
 #if !(UNITY_EDITOR || DEVELOPMENT_BUILD)
-        Destroy(gameObject);
+        // Sadece bu bileşeni kaldır. Panel EconomyManagers objesinde duruyor;
+        // gameObject silinirse aynı objedeki Inventory/Economy/Progression/Unlock yöneticileri de silinir.
+        Destroy(this);
 #endif
     }
 

@@ -34,7 +34,10 @@ public class TrailerDirector : MonoBehaviour
 
     static readonly BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
+    // Sadece Editor ve Development Build'de oluşur (DebugPanel gibi). Final build'de F9 hiçbir şey yapmaz.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+#endif
     static void Create()
     {
         if (FindAnyObjectByType<TrailerDirector>() != null) return;
