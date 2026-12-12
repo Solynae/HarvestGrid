@@ -10,6 +10,8 @@ public class OrderStation : MonoBehaviour, IInteractable
 
     [SerializeField] OrderProfile profile;
     [SerializeField] GameObject vehicle; // tren/helikopter modeli (bu objenin çocuğu)
+    // Sipariş balonu (3. Kişi'nin RequestBubble'ı) aracın tam üstünde dursun diye aracın kendisi
+    public Transform Vehicle => vehicle != null ? vehicle.transform : null;
 
     [Header("İsteğe bağlı: boş gelir, dolu gider")]
     [SerializeField] GameObject emptyLook;  // vehicle'ın çocuğu: boş vagonlu model
@@ -148,8 +150,10 @@ public class OrderStation : MonoBehaviour, IInteractable
     {
         bool open = UnlockManager.Instance != null && UnlockManager.Instance.IsUnlocked(profile.requiredFeature);
         if (!open) return $"{profile.displayName}: Kilitli";
-        return current != null ? $"{profile.displayName}: {Describe(current)}\nÖdül: ~{EstimateReward(current)} coin, {profile.xpReward} XP"
-                               : $"{profile.displayName}: Sipariş bekleniyor";
+        // Ürün listesi baloncukta resimleriyle görünüyor (RequestBubble), etikette tekrar sayılmıyor.
+        // Araç yokken "sipariş bekleniyor" yerine henüz gelmediği söylenir (3. Kişi, 2. Kişi'nin onayıyla).
+        return current != null ? $"{profile.displayName} ödülü: ~{EstimateReward(current)} coin, {profile.xpReward} XP"
+                               : $"{profile.displayName}: Henüz gelmedi, birazdan gelir";
     }
 
     // Taze ürünlerle teslim edilirse alınacak coin
