@@ -179,6 +179,11 @@ public static class UIFactory
         return mat;
     }
 
+    // Hırsızla ilgili yazılar (bildirim, fare etiketi) kırmızı gösterilir: oyuncu hemen fark etsin.
+    // "ırsız" hem "Hırsız" hem "hırsız" hem "Hırsızlar" kelimesini yakalar.
+    public static readonly Color AlertColor = new Color(0.78f, 0.16f, 0.12f, 0.92f);
+    public static bool IsThiefText(string text) => !string.IsNullOrEmpty(text) && text.Contains("ırsız");
+
     // Ürünün ikonu (ItemData'dan). Yoksa null.
     public static Sprite ItemIcon(ItemType type)
     {
