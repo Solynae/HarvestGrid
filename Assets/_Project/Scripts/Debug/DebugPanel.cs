@@ -1,9 +1,7 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 // F1 ile açılır. Sadece Editor ve Development Build'de çalışır; final build'de kendini siler.
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 public class DebugPanel : MonoBehaviour
 {
     bool visible;
