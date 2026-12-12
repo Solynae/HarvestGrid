@@ -124,21 +124,9 @@ public class MenuPanel : MonoBehaviour
 
     // ---------- Oyunu başlatma ----------
 
-    // Kayıt varsa önce sor: yanlışlıkla "Yeni Oyun"a basan oyuncunun ilerlemesi silinmesin.
-    // İki seçenekli pencere Nazlı'nın RewardChoicePopup'ı (aynı UIFactory görünümüyle çizilir).
-    private void OnNewGame()
-    {
-        if (!SaveSystem.HasSave)
-        {
-            StartOrReload(StartRequest.NewGame);
-            return;
-        }
-
-        RewardChoicePopup.Show(
-            "Yeni oyuna başlarsan mevcut ilerlemen silinecek.\nEmin misin?",
-            "Evet, yeni oyun", () => StartOrReload(StartRequest.NewGame),
-            "Vazgeç", null);
-    }
+    // Kayıt varken onay sorusunu 2. Kişi'nin MenuDecor'u soruyor ("Evet" denince bu metodu çağırıyor).
+    // Burada ayrıca sorulursa oyuncu aynı soruyu iki kez görür, bu yüzden doğrudan başlatıyoruz.
+    private void OnNewGame() => StartOrReload(StartRequest.NewGame);
     private void OnContinue() => StartOrReload(StartRequest.Continue);
 
     private void StartOrReload(StartRequest request)
