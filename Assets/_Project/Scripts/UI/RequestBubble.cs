@@ -24,6 +24,7 @@ public class RequestBubble : MonoBehaviour
     private OrderStation[] stations = new OrderStation[0];
     private float rescanTimer;
     private readonly List<Sprite> iconBuffer = new List<Sprite>(); // her karede yeni liste oluşturmamak için
+    private readonly Dictionary<Customer, Renderer[]> customerRenderers = new Dictionary<Customer, Renderer[]>();
 
     private void LateUpdate()
     {
@@ -48,22 +49,27 @@ public class RequestBubble : MonoBehaviour
         {
             if (customer == null) continue; // bu arada yok edilmiş olabilir
 
-            FloatingLabel bubble = GetOrCreate(customerBubbles, customer, new Vector2(190f, 52f));
+            // Müşteri balonu küçük: sadece ürün resmi ve adet (adı fare etiketinde yazıyor).
+            // Yanındaki müşterilerin balonuyla karışmasın diye yerinden kaymaz, hep kendi başının üstünde durur.
+            bool isNew = !customerBubbles.ContainsKey(customer);
+            FloatingLabel bubble = GetOrCreate(customerBubbles, customer, new Vector2(110f, 60f));
+            if (isNew) bubble.AvoidOverlaps = false;
             if (!customer.IsWaiting)
             {
                 bubble.SetVisible(false);
                 continue;
             }
 
-            bubble.SetText($"{UIFactory.ItemName(customer.WantedItem)} x{customer.WantedAmount}");
+            bubble.SetText($"x{customer.WantedAmount}");
             iconBuffer.Clear();
             iconBuffer.Add(UIFactory.ItemIcon(customer.WantedItem));
             bubble.SetIcons(iconBuffer);
             bubble.SetBar(customer.Patience01);
-            bubble.Follow(customer.transform.position + Vector3.up * customerHeight);
+            bubble.Follow(GetHeadPoint(customer));
         }
 
         RemoveDestroyed(customerBubbles);
+        if (customerRenderers.Count > customerBubbles.Count + 10) customerRenderers.Clear();   // giden müşterilerin kaydı birikmesin
     }
 
     private void UpdateStations()
@@ -72,7 +78,7 @@ public class RequestBubble : MonoBehaviour
         {
             if (station == null) continue;
 
-            FloatingLabel bubble = GetOrCreate(stationBubbles, station, new Vector2(240f, 96f));
+            FloatingLabel bubble = GetOrCreate(stationBubbles, station, new Vector2(230f, 128f));
             Order order = station.CurrentOrder;
             if (order == null)
             {
@@ -92,17 +98,52 @@ public class RequestBubble : MonoBehaviour
             bubble.SetText(lines.TrimEnd());
             bubble.SetIcons(iconBuffer);
             bubble.SetBar(order.TimeLeft01);
-            bubble.Follow(station.transform.position + Vector3.up * stationHeight);
+            bubble.Follow(GetStationBubblePoint(station));
         }
 
         RemoveDestroyed(stationBubbles);
+    }
+
+    // Müşterinin başının hemen üstü: modelin görünen parçalarının en üst noktası (şapka dahil).
+    // Böylece kamera yakınlaşıp uzaklaşsa da balonun ucu hep başı gösterir.
+    private Vector3 GetHeadPoint(Customer customer)
+    {
+        if (!customerRenderers.TryGetValue(customer, out Renderer[] renderers) || renderers.Length == 0)
+        {
+            renderers = customer.GetComponentsInChildren<Renderer>();
+            customerRenderers[customer] = renderers;
+        }
+        if (renderers.Length == 0) return customer.transform.position + Vector3.up * customerHeight;
+
+        float top = float.MinValue;
+        foreach (Renderer r in renderers)
+            if (r != null && r.enabled) top = Mathf.Max(top, r.bounds.max.y);
+        if (top == float.MinValue) return customer.transform.position + Vector3.up * customerHeight;
+
+        return new Vector3(customer.transform.position.x, top + 0.15f, customer.transform.position.z);
+    }
+
+    // Balon istasyonun değil, gelen tren/helikopterin tam üstünde durur: aracın görünen
+    // parçalarının kapladığı alanın (bounds) ortasının üstü. Araç bulunamazsa eski yöntem.
+    private Vector3 GetStationBubblePoint(OrderStation station)
+    {
+        Transform vehicle = station.Vehicle;
+        if (vehicle == null || !vehicle.gameObject.activeInHierarchy)
+            return station.transform.position + Vector3.up * stationHeight;
+
+        Renderer[] renderers = vehicle.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return vehicle.position + Vector3.up * stationHeight;
+
+        Bounds bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+        return new Vector3(bounds.center.x, bounds.max.y + 0.3f, bounds.center.z);
     }
 
     private FloatingLabel GetOrCreate<T>(Dictionary<T, FloatingLabel> bubbles, T owner, Vector2 size)
     {
         if (!bubbles.TryGetValue(owner, out FloatingLabel bubble))
         {
-            bubble = new FloatingLabel(UIRoot.Instance.WorldLayer, size, 20f, true);
+            bubble = new FloatingLabel(UIRoot.Instance.WorldLayer, size, 23f, true, speechBubble: true);
             bubbles[owner] = bubble;
         }
         return bubble;
