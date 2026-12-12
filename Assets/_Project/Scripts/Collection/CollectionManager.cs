@@ -202,7 +202,7 @@ public class CollectionManager : MonoBehaviour
         {
             owned[c] = true;
             pieces[c] = piecesPerCard;
-            GameEvents.RaiseToast($"🎉 \"{cards[c].title}\" kartı tamamlandı! Albüme eklendi (C)");
+            GameEvents.RaiseToast($"\"{cards[c].title}\" kartı tamamlandı! Albüme eklendi (C)");
         }
         else GameEvents.RaiseToast($"Parça bulundu! {cards[c].title} {pieces[c]}/{piecesPerCard}");
 
@@ -238,7 +238,7 @@ public class CollectionManager : MonoBehaviour
         {
             owned[c] = true;
             pieces[c] = piecesPerCard;
-            GameEvents.RaiseToast($"🎉 \"{cards[c].title}\" kartı tamamlandı! Albüme eklendi (C)");
+            GameEvents.RaiseToast($"\"{cards[c].title}\" kartı tamamlandı! Albüme eklendi (C)");
         }
         else GameEvents.RaiseToast($"Kart parçası: {cards[c].title} {pieces[c]}/{piecesPerCard}");
         OnChanged?.Invoke();

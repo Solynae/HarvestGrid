@@ -28,6 +28,7 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     protected abstract string InputText { get; }          // etiket için: "2 buğday"
     protected abstract bool TryTakeInput();               // girdiyi envanterden alır
     protected virtual SfxId ReadySound => SfxId.None;     // üretim bitince çalacak ses
+    protected virtual SfxId CollectSound => SfxId.Notification; // ürün toplanınca çalacak kısa "pop" sesi
     protected virtual int XpOnStart => 0;                 // üretim başlatınca verilen XP
 
     // Girdi tek bir ürün türüyse (buğday, mısır) alt sınıf doldurur. Kompostta null kalır.
@@ -68,9 +69,14 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
         state = ProductionState.Ready;
         ShowProductIcon();
         GameEvents.RaiseToast($"{BuildingName}: {GetItemName(OutputItem)} hazır!");
-        // Kompostun sesi yok (SfxId.None). Sandbox'ta AudioManager olmayabilir.
-        if (AudioManager.Instance != null && ReadySound != SfxId.None)
-            AudioManager.Instance.Play(ReadySound);
+        PlaySound(ReadySound); // kompostun hazır sesi yok (SfxId.None)
+    }
+
+    // Sandbox'ta AudioManager olmayabilir. SfxId.None ise hiçbir şey çalmaz.
+    private void PlaySound(SfxId id)
+    {
+        if (AudioManager.Instance != null && id != SfxId.None)
+            AudioManager.Instance.Play(id);
     }
 
     // Çıktıyı envantere ekler. Depo doluysa InventoryManager toast gösterir, çıktı binada kalır.
@@ -86,6 +92,7 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
 
         state = ProductionState.Idle;
         if (productIcon != null) Destroy(productIcon);
+        PlaySound(CollectSound); // sadece ürün gerçekten envantere girince çalar
     }
 
     // Ürün hazır olunca resmini (ItemData.icon) binanın üstünde gösterir.
