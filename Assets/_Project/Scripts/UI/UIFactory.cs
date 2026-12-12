@@ -192,26 +192,32 @@ public static class UIFactory
         return data != null ? data.icon : null;
     }
 
-    // Bir yazının içinde geçen İLK ürün adının ikonunu bulur ("Havuç büyüyor" -> havuç ikonu).
-    // Etiket ve bildirimlerin yanına ürün resmi koymak için. Hiç ürün adı yoksa null.
+    // Bir yazının içinde geçen bütün ürün adlarının ikonlarını, yazıdaki sırayla verir (her ürün bir kez).
+    // Örn. "Sandıktan: 3 Buğday, 2 Havuç" -> [buğday, havuç]. Bildirimlerde birden çok resim için.
+    public static System.Collections.Generic.List<Sprite> FindItemIconsIn(string text)
+    {
+        var found = new System.Collections.Generic.List<(int index, Sprite icon)>();
+        if (!string.IsNullOrEmpty(text))
+        {
+            foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
+            {
+                int index = text.IndexOf(ItemName(type), System.StringComparison.Ordinal);
+                Sprite icon = index >= 0 ? ItemIcon(type) : null;
+                if (icon != null) found.Add((index, icon));
+            }
+            found.Sort((a, b) => a.index.CompareTo(b.index));
+        }
+
+        var icons = new System.Collections.Generic.List<Sprite>();
+        foreach (var item in found) icons.Add(item.icon);
+        return icons;
+    }
+
+    // Yazıda geçen İLK ürün adının ikonu ("Havuç büyüyor" -> havuç ikonu). Hiç ürün adı yoksa null.
     public static Sprite FindItemIconIn(string text)
     {
-        if (string.IsNullOrEmpty(text)) return null;
-
-        Sprite found = null;
-        int firstIndex = int.MaxValue;
-        foreach (ItemType type in System.Enum.GetValues(typeof(ItemType)))
-        {
-            int index = text.IndexOf(ItemName(type), System.StringComparison.Ordinal);
-            if (index >= 0 && index < firstIndex)
-            {
-                Sprite icon = ItemIcon(type);
-                if (icon == null) continue;
-                firstIndex = index;
-                found = icon;
-            }
-        }
-        return found;
+        var icons = FindItemIconsIn(text);
+        return icons.Count > 0 ? icons[0] : null;
     }
 
     public static string ItemName(ItemType type)

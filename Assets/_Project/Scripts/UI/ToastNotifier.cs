@@ -14,7 +14,8 @@ public class ToastNotifier : MonoBehaviour
     private CanvasGroup group; // tüm kutunun saydamlığını tek değerle yönetir
     private TextMeshProUGUI text;
     private Image box;
-    private Image icon;   // mesajda geçen ürünün resmi (varsa)
+    private readonly System.Collections.Generic.List<Image> icons = new System.Collections.Generic.List<Image>(); // mesajda geçen ürünlerin resimleri
+    private const int MaxIcons = 5;
     private const float Padding = 14f;
     private static readonly Color NormalColor = new Color(0.18f, 0.3f, 0.18f, 0.85f);
     private const float IconSize = 28f;
@@ -31,11 +32,17 @@ public class ToastNotifier : MonoBehaviour
         UIFactory.Place(box.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 182f), new Vector2(300f, 40f));
         box.raycastTarget = false; // bildirim tıklamayı engellemesin
 
-        icon = UIFactory.CreatePanel("Icon", box.transform, Color.white);
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-        UIFactory.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(Padding, 0f), new Vector2(IconSize, IconSize));
-        icon.rectTransform.pivot = new Vector2(0f, 0.5f);
+        // En fazla 5 ürün resmi yan yana (ör. sandıktan çıkan ürünler)
+        for (int i = 0; i < MaxIcons; i++)
+        {
+            Image icon = UIFactory.CreatePanel("Icon", box.transform, Color.white);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            UIFactory.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(Padding + i * (IconSize + 4f), 0f), new Vector2(IconSize, IconSize));
+            icon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            icon.gameObject.SetActive(false);
+            icons.Add(icon);
+        }
 
         text = UIFactory.CreateText("Text", box.transform, "", 21f, TextAlignmentOptions.Left);
         text.textWrappingMode = TextWrappingModes.NoWrap;
@@ -59,17 +66,22 @@ public class ToastNotifier : MonoBehaviour
         box.color = UIFactory.IsThiefText(message) ? UIFactory.AlertColor : NormalColor;
 
         // Mesajda bir ürün adı geçiyorsa ("Depoda yeterli Domates yok") yanında o ürünün resmi
-        Sprite sprite = UIFactory.FindItemIconIn(message);
+        var sprites = UIFactory.FindItemIconsIn(message);
 
-        // Hemen alttaki fare etiketi aynı ürünün resmini zaten gösteriyorsa (örn. kümesin üstündeyken
-        // "Yumurta hazır!"), resmi ikinci kez koyma
-        if (sprite != null && InteractionManager.Instance != null
-            && UIFactory.FindItemIconIn(InteractionManager.Instance.HoverLabel) == sprite)
-            sprite = null;
-        icon.sprite = sprite;
-        icon.gameObject.SetActive(sprite != null);
+        // Tek ürünlü mesajda, hemen alttaki fare etiketi aynı ürünün resmini zaten gösteriyorsa
+        // (örn. kümesin üstündeyken "Yumurta hazır!"), resmi ikinci kez koyma
+        if (sprites.Count == 1 && InteractionManager.Instance != null
+            && UIFactory.FindItemIconIn(InteractionManager.Instance.HoverLabel) == sprites[0])
+            sprites.Clear();
 
-        float textStart = sprite != null ? Padding + IconSize + 6f : Padding;
+        int shown = Mathf.Min(sprites.Count, MaxIcons);
+        for (int i = 0; i < icons.Count; i++)
+        {
+            icons[i].gameObject.SetActive(i < shown);
+            if (i < shown) icons[i].sprite = sprites[i];
+        }
+
+        float textStart = shown > 0 ? Padding + shown * (IconSize + 4f) + 2f : Padding;
         text.text = message;
         text.margin = new Vector4(textStart, 0f, 0f, 0f);
         Vector2 size = text.GetPreferredValues(message);
