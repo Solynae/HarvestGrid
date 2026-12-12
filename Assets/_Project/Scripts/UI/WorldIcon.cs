@@ -10,6 +10,7 @@ using UnityEngine.UI;
 // Konseptte "aç hayvanların üstünde yem ikonu" denmişti; sadeleştirme gereği ikon binanın üstünde.
 // Ayrıca büyüyen her parselin (FarmPlot, 1. Kişi) üstünde ekinin küçük resmi durur: uzaktan bakınca
 // hangi tarlada ne büyüdüğü görülür. Hasada hazır, boş ve kilitli parsellerde resim yoktur.
+// Gübre verilmiş parselin resminin arkasında parlak mor bir halka olur.
 public class WorldIcon : MonoBehaviour
 {
     [SerializeField] private float height = 2.5f;
@@ -26,6 +27,9 @@ public class WorldIcon : MonoBehaviour
     [SerializeField] private float plotIconHeight = 0.6f;
     [SerializeField] private float plotIconSize = 26f;
     private readonly Dictionary<FarmPlot, Image> plotIcons = new Dictionary<FarmPlot, Image>();
+    private readonly Dictionary<FarmPlot, Image> plotRings = new Dictionary<FarmPlot, Image>();  // gübreli parselin mor halkası
+    private static readonly Color FertilizedRingColor = new Color(0.72f, 0.3f, 1f, 0.95f);   // mor: büyüyen parsellerin yeşil kenarından ayrılsın
+    private static Sprite ringSprite;   // kodla çizilen yumuşak kenarlı daire (bir kez oluşturulur)
     private FarmPlot[] plots = new FarmPlot[0];
 
     private void LateUpdate()
@@ -92,11 +96,26 @@ public class WorldIcon : MonoBehaviour
                 icon.raycastTarget = false; // tıklama tarlaya gitsin
                 UIFactory.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(plotIconSize, plotIconSize));
                 plotIcons[plot] = icon;
+
+                // Halka resmin ARKASINDA olsun diye aynı katmanda resimden hemen önceye konur
+                Image ring = UIFactory.CreatePanel("FertilizedRing", UIRoot.Instance.WorldLayer, FertilizedRingColor);
+                ring.sprite = GetRingSprite();
+                ring.raycastTarget = false;
+                UIFactory.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(plotIconSize + 18f, plotIconSize + 18f));
+                ring.transform.SetSiblingIndex(icon.transform.GetSiblingIndex());
+                ring.gameObject.SetActive(false);
+                plotRings[plot] = ring;
             }
 
             bool show = sprite != null && FollowWorld(icon.rectTransform, plot.transform.position + Vector3.up * plotIconHeight);
             if (icon.gameObject.activeSelf != show) icon.gameObject.SetActive(show);
             if (show && icon.sprite != sprite) icon.sprite = sprite;
+
+            // Gübreliyse halka resmin olduğu yerde görünür
+            Image fertilizedRing = plotRings[plot];
+            bool showRing = show && plot.Growth.IsFertilized;
+            if (fertilizedRing.gameObject.activeSelf != showRing) fertilizedRing.gameObject.SetActive(showRing);
+            if (showRing) fertilizedRing.rectTransform.anchoredPosition = icon.rectTransform.anchoredPosition;
         }
     }
 
@@ -112,5 +131,29 @@ public class WorldIcon : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(UIRoot.Instance.WorldLayer, screen, null, out Vector2 local);
         rect.anchoredPosition = local;
         return true;
+    }
+
+    // Ortası dolu, kenarı yumuşakça kaybolan beyaz bir daire çizer (boyaması Image.color ile yapılır).
+    // Projede hazır daire resmi olmadığı için kodla 64x64 piksel olarak bir kez oluşturulur.
+    private static Sprite GetRingSprite()
+    {
+        if (ringSprite != null) return ringSprite;
+
+        const int size = 64;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        float radius = size * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(radius, radius)) / radius;
+                // Merkezde yarı saydam, kenara doğru parlak bir halka, en dışta kaybolur
+                float alpha = Mathf.Clamp01(1f - Mathf.Abs(distance - 0.75f) / 0.25f) + Mathf.Clamp01(0.75f - distance) * 0.35f;
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(alpha)));
+            }
+        }
+        texture.Apply();
+        ringSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        return ringSprite;
     }
 }
