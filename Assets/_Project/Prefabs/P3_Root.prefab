@@ -250,12 +250,12 @@ MonoBehaviour:
   rainCenter: {x: 12, y: 14, z: 12}
   rainAreaSize: 40
   dropsPerSecond: 800
-  sunnyColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+  sunnyColor: {r: 1, g: 0.98, b: 0.94, a: 1}
   rainyColor: {r: 0.62, g: 0.68, b: 0.78, a: 1}
-  dryColor: {r: 1, g: 0.84, b: 0.58, a: 1}
+  dryColor: {r: 1, g: 0.7, b: 0.4, a: 1}
   sunnyIntensity: 1.2
   rainyIntensity: 0.6
-  dryIntensity: 1.4
+  dryIntensity: 1.6
   fadeSeconds: 2
 --- !u!82 &3028155021676424945
 AudioSource:
