@@ -188,8 +188,11 @@ public class HUDController : MonoBehaviour
         // Hırsızın üstüne gelince yazı kırmızı (diğerleri koyu yeşil)
         hoverText.color = UIFactory.IsThiefText(label) ? UIFactory.AlertColor : HoverTextColor;
         hoverText.margin = new Vector4(textStart, 0f, 0f, 0f);
-        float width = textStart + hoverText.GetPreferredValues(label).x + HoverPadding;
-        hoverBox.rectTransform.sizeDelta = new Vector2(width, hoverBox.rectTransform.sizeDelta.y);
+        // Tren/helikopter gibi iki satırlı etiketler de sığsın: kutu yazının hem enine hem boyuna göre büyür
+        Vector2 textSize = hoverText.GetPreferredValues(label);
+        float width = textStart + textSize.x + HoverPadding;
+        float height = Mathf.Max(40f, textSize.y + 14f);
+        hoverBox.rectTransform.sizeDelta = new Vector2(width, height);
     }
 
     // TimeManager.DayProgress 0 (gün başı) ile 1 (gün sonu) arasında; çubuğun genişliği buna göre
