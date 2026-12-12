@@ -72,6 +72,7 @@ public class HUDController : MonoBehaviour
     {
         BuildTopBar();
         BuildHotbar();
+        BuildShortcutButtons();
 
         if (ToolModeController.Instance != null) ToolModeController.Instance.OnToolChanged += RefreshHotbar;
         RefreshHotbar();
@@ -96,6 +97,36 @@ public class HUDController : MonoBehaviour
         RefreshDayBar();
 
         RefreshHoverLabel();
+    }
+
+    // ---------- Kısayol butonları ----------
+
+    // Sağ üstte, "Depo (B)" butonunun solunda: Albüm (C) ve Köy (V).
+    // Tuşları bilmeyen oyuncu da bu pencereleri bulabilsin diye. Pencereler 2. Kişi'nin
+    // (CollectionAlbum, VillagePanel); butonlar sadece onların Open/Close metodlarını çağırır.
+    private void BuildShortcutButtons()
+    {
+        Transform layer = UIRoot.Instance.HudLayer;
+
+        Button album = UIFactory.CreateButton("AlbumButton", layer, "Albüm (C)", 22f, ToggleAlbum);
+        UIFactory.Place((RectTransform)album.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-176f, -90f), new Vector2(150f, 48f));
+
+        Button village = UIFactory.CreateButton("VillageButton", layer, "Köy (V)", 22f, ToggleVillage);
+        UIFactory.Place((RectTransform)village.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-336f, -90f), new Vector2(150f, 48f));
+    }
+
+    private void ToggleAlbum()
+    {
+        if (MenuPanel.IsOpen || ZesnaGuide.IsShowing) return; // C tuşuyla aynı kurallar
+        CollectionAlbum album = FindFirstObjectByType<CollectionAlbum>();
+        if (album == null) return;
+        if (CollectionAlbum.IsOpen) album.Close(); else album.Open();
+    }
+
+    private void ToggleVillage()
+    {
+        if (MenuPanel.IsOpen || ZesnaGuide.IsShowing || VillagePanel.Instance == null) return; // V tuşuyla aynı kurallar
+        if (VillagePanel.IsOpen) VillagePanel.Instance.Close(); else VillagePanel.Instance.Open();
     }
 
     // ---------- Üst bar ----------
