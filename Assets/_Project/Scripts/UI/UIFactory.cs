@@ -94,9 +94,12 @@ public static class UIFactory
         if (Font != null) tmp.font = Font;
 
         // İnce koyu kenar: yazı hangi zeminin (çimen, panel, buton) üstünde olursa olsun seçilsin.
-        // Font atandıktan sonra ayarlanmalı (kenar fontun malzemesine yazılır).
-        tmp.outlineWidth = TextOutlineWidth;
-        tmp.outlineColor = TextOutlineColor;
+        // tmp.outlineWidth kullanmıyoruz: o her yazıya ayrı bir malzeme kopyası açıyor ve başka bir kod
+        // sonradan yazının fontunu değiştirirse (ör. açılış menüsü) kopya eski fontun harf dokusunu
+        // göstermeye devam edip yazıyı bozuyordu. Bunun yerine her font için TEK, paylaşılan bir
+        // "kenarlı" malzeme kullanıyoruz; font değişince TextMeshPro malzemeyi kendisi yeni fontunkine çeviriyor.
+        Material outline = GetOutlineMaterial(tmp.font);
+        if (outline != null) tmp.fontSharedMaterial = outline;
         tmp.characterSpacing = TextCharacterSpacing;
 
         tmp.raycastTarget = false;
@@ -159,6 +162,23 @@ public static class UIFactory
     }
 
     // Ürünün oyunda görünen adı (ItemData'dan). Veri yoksa enum adı.
+    // Her font için bir kez oluşturulan, kenar çizgisi açık paylaşılan malzeme
+    private static readonly System.Collections.Generic.Dictionary<TMP_FontAsset, Material> outlineMaterials =
+        new System.Collections.Generic.Dictionary<TMP_FontAsset, Material>();
+
+    private static Material GetOutlineMaterial(TMP_FontAsset font)
+    {
+        if (font == null || font.material == null) return null;
+        if (outlineMaterials.TryGetValue(font, out Material cached) && cached != null) return cached;
+
+        Material mat = new Material(font.material) { name = font.material.name + " (Outline)" };
+        mat.EnableKeyword(ShaderUtilities.Keyword_Outline);
+        mat.SetFloat(ShaderUtilities.ID_OutlineWidth, TextOutlineWidth);
+        mat.SetColor(ShaderUtilities.ID_OutlineColor, TextOutlineColor);
+        outlineMaterials[font] = mat;
+        return mat;
+    }
+
     // Ürünün ikonu (ItemData'dan). Yoksa null.
     public static Sprite ItemIcon(ItemType type)
     {
