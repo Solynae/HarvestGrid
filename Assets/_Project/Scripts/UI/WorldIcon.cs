@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 // 3. Kişi – Bina üstü durum ikonları.
 // Kümes, ahır ve kompostun (ProductionBuilding, 1. Kişi) üstünde küçük bir kutu gösterir:
@@ -7,6 +8,8 @@ using UnityEngine;
 //   Hazır  -> "Topla!" (yeşil): ürün hazır, tıklayınca envantere girer
 //   Çalışıyor -> gizli
 // Konseptte "aç hayvanların üstünde yem ikonu" denmişti; sadeleştirme gereği ikon binanın üstünde.
+// Ayrıca büyüyen her parselin (FarmPlot, 1. Kişi) üstünde ekinin küçük resmi durur: uzaktan bakınca
+// hangi tarlada ne büyüdüğü görülür. Hasada hazır, boş ve kilitli parsellerde resim yoktur.
 public class WorldIcon : MonoBehaviour
 {
     [SerializeField] private float height = 2.5f;
@@ -19,6 +22,12 @@ public class WorldIcon : MonoBehaviour
     private ProductionBuilding[] buildings = new ProductionBuilding[0];
     private float rescanTimer;
 
+    [Header("Tarla ikonları")]
+    [SerializeField] private float plotIconHeight = 0.6f;
+    [SerializeField] private float plotIconSize = 26f;
+    private readonly Dictionary<FarmPlot, Image> plotIcons = new Dictionary<FarmPlot, Image>();
+    private FarmPlot[] plots = new FarmPlot[0];
+
     private void LateUpdate()
     {
         if (UIRoot.Instance == null) return;
@@ -28,7 +37,10 @@ public class WorldIcon : MonoBehaviour
         {
             rescanTimer = rescanSeconds;
             buildings = FindObjectsByType<ProductionBuilding>(FindObjectsSortMode.None);
+            plots = FindObjectsByType<FarmPlot>(FindObjectsSortMode.None);
         }
+
+        UpdatePlotIcons();
 
         foreach (ProductionBuilding building in buildings)
         {
@@ -59,5 +71,46 @@ public class WorldIcon : MonoBehaviour
                     break;
             }
         }
+    }
+
+    // Büyüyen parsellerin üstünde ekinin resmi. Sadece okunur: FarmPlot.State ve Growth.Crop.
+    private void UpdatePlotIcons()
+    {
+        foreach (FarmPlot plot in plots)
+        {
+            if (plot == null) continue;
+
+            CropData crop = plot.Growth != null ? plot.Growth.Crop : null;
+            bool growing = plot.State == PlotState.Growing && crop != null;
+            Sprite sprite = growing ? UIFactory.ItemIcon(crop.itemType) : null;
+
+            if (!plotIcons.TryGetValue(plot, out Image icon))
+            {
+                if (sprite == null) continue; // resim gerekene kadar oluşturma
+                icon = UIFactory.CreatePanel("PlotIcon", UIRoot.Instance.WorldLayer, new Color(1f, 1f, 1f, 0.9f));
+                icon.preserveAspect = true;
+                icon.raycastTarget = false; // tıklama tarlaya gitsin
+                UIFactory.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(plotIconSize, plotIconSize));
+                plotIcons[plot] = icon;
+            }
+
+            bool show = sprite != null && FollowWorld(icon.rectTransform, plot.transform.position + Vector3.up * plotIconHeight);
+            if (icon.gameObject.activeSelf != show) icon.gameObject.SetActive(show);
+            if (show && icon.sprite != sprite) icon.sprite = sprite;
+        }
+    }
+
+    // Bir UI öğesini dünyadaki noktanın ekrandaki yerine taşır. Kameranın arkasındaysa false döner.
+    private static bool FollowWorld(RectTransform rect, Vector3 worldPosition)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+
+        Vector3 screen = cam.WorldToScreenPoint(worldPosition);
+        if (screen.z < 0f) return false;
+
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(UIRoot.Instance.WorldLayer, screen, null, out Vector2 local);
+        rect.anchoredPosition = local;
+        return true;
     }
 }
