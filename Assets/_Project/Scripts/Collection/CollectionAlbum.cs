@@ -104,7 +104,7 @@ public class CollectionAlbum : MonoBehaviour
             }
         }
 
-        string status = owned ? "<color=#8FE08F>Tamamlandı ✓</color>" : $"{have}/{need}";
+        string status = owned ? "<color=#8FE08F>Tamamlandı</color>" : $"{have}/{need}";
         var label = UIFactory.CreateText("Label", frame, $"{card.title}\n<size=80%>{status}</size>", 20f);
         UIFactory.Place(label.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(cardSize.x + 20f, 56f));
     }
