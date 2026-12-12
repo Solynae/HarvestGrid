@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2821353276648333237
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6878132264273875817}
+  - component: {fileID: 2785388792304401551}
+  m_Layer: 0
+  m_Name: ThiefSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6878132264273875817
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2821353276648333237}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 104.77849, y: -82.49172, z: 111.1076}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2785388792304401551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2821353276648333237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7165e2e21fec484f89b4b2d96263c53f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThiefSpawner
+  thiefModel: {fileID: 919132149155446097, guid: 0dd65f712a0924948ac67e77e3a39e0e, type: 3}
+  modelScale: 1.9
+  modelYaw: 0
+  modelTexture: {fileID: 0}
+  sneakClip: {fileID: -203655887218126122, guid: 0dd65f712a0924948ac67e77e3a39e0e, type: 3}
+  runClip: {fileID: -203655887218126122, guid: 0a9827aed5fcd594caecf0140c325918, type: 3}
+  scaredClip: {fileID: -203655887218126122, guid: 0ab172ea422ebbd4991e986dc68b1bff, type: 3}
+  lookClip: {fileID: -203655887218126122, guid: f39fd5af1536f9748970dbf092be194c, type: 3}
+  sackModel: {fileID: 919132149155446097, guid: 018f2110a93f2ac499a8c15e813b541c, type: 3}
+  sackBone: mixamorig:Spine2
+  sackOffset: {x: 0, y: -0.15, z: -0.22}
+  sackRotation: {x: 0, y: 0, z: 0}
+  sackSize: 0.6
+  chancePerDay: 0.35
+  chanceWithLock: 0.1
+  lockPrice: 150
+  sneakSpeed: 0.9
+  runSpeed: 3.5
+  stealTime: 3
+  stealAmount: {x: 3, y: 6}
+  entryPoints: []
+  stopBeforeStorage: 1.4
+  catchCoins: 25
+  catchReputation: 3
+  barkClip: {fileID: 8300000, guid: 36ffbd178d0797645b8f7d5619073461, type: 3}

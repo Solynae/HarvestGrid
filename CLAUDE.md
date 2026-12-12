@@ -27,39 +27,45 @@ Başka birinin alanındaki bir script'i değiştirmen gerekiyorsa değiştirme. 
 ## Değişmez kurallar
 1. **Sahne sahipliği:** `Farm.unity`'yi sadece 1. Kişi düzenler, `UI_Canvas` prefab'ını sadece 3. Kişi düzenler. Herkes denemelerini kendi `Sandbox_P1/P2/P3.unity` sahnesinde yapar ve sistemini prefab olarak teslim eder.
 2. **Zaman:** Tüm zamanlayıcılar (büyüme, üretim, tazelik, sabır, sipariş) `TimeManager.GameDeltaTime` kullanır. `Time.deltaTime` veya `Time.time` doğrudan kullanılmaz. Pause için `Time.timeScale = 0` yapılır. Bir oyun günü 180 saniyedir.
-3. **Erişim:** Yöneticilere singleton ile erişilir (`Inventory.Instance`). Prefab'lar sahnedeki yöneticilere Inspector üzerinden değil, kodda `Instance` ile bağlanır.
+3. **Erişim:** Yöneticilere singleton ile erişilir (`InventoryManager.Instance`). Prefab'lar sahnedeki yöneticilere Inspector üzerinden değil, kodda `Instance` ile bağlanır.
 4. **Olaylar:** Sistemler birbirini mümkün olduğunca `GameEvents` üzerinden dinler.
 5. **UI:** UI oyun mantığını değiştirmez, sadece servis metodlarını çağırır.
-6. **Sayılar:** Denge değerleri kodda sabit sayı olarak yazılmaz. `CropData`, `ItemData` ya da tek ayar dosyasından okunur.
+6. **Sayılar:** Denge değerleri kodda sabit sayı olarak yazılmaz. `CropData`, `ItemData` ya da tek ayar dosyası `BalanceSettings`'tan okunur (`BalanceSettings.Instance.x`).
 7. **Basitlik:** Her özellik en basit hâliyle yapılır. Aşağıdaki "kapsam dışı" listesindeki hiçbir şey eklenmez. Yeni fikirler koda değil, v2 listesine yazılır.
 8. **Sözleşmeler:** `GameEvents`, enum'lar, arayüzler ve servis imzaları üç kişinin onayı olmadan değiştirilmez.
+9. **Hava etkileri veride:** Hava türleri (`WeatherType`: Sunny, Rainy, Dry) yalnızca kimlik taşır. Büyüme çarpanları `BalanceSettings` içinde tutulur. Sunny nötrdür, Rainy büyümeyi hızlandırır, Dry yavaşlatır. Değerler konsept dokümanından alınır. Yağmur partikülü ve diğer görsel etkiler kapsam dışıdır.
 
 ## Ortak sözleşmeler
 ```csharp
-enum ItemType { Wheat, Corn, Carrot, Tomato, Strawberry, Milk, Egg, Fertilizer }
+enum ItemType { Wheat, Corn, Carrot, Tomato, Strawberry, Egg, Milk, Fertilizer }
+enum StorageType { Silo, Barn }
+enum Freshness { Fresh, Aging, Spoiled }
 enum WeatherType { Sunny, Rainy, Dry }
 enum FeatureId { LandExpansion, TrainStation, Helipad }
 enum ToolMode { None, Seed, Fertilizer }
-enum SfxId { /* her kişi kendi seslerini ekler */ }
+enum SfxId { /* numaralı aralıklar: 1. Kişi 100–199, 2. Kişi 200–299, 3. Kişi 300–399 */ }
 
 // ScriptableObject
-ItemData: type, displayName, icon, basePrice, xpOnSell, storage (Silo/Barn), freshDays, agingDays
+ItemData: type, displayName, icon, basePrice, xpOnSell, storage (StorageType), perishable, freshDays, agingDays
 CropData: itemType, seedCost, startingSeeds, totalGrowSeconds, seedPrefab, sproutPrefab, maturePrefab, xpOnPlant, xpOnHarvest
 
-// GameEvents (static C# event'ler)
-OnDayStarted(WeatherType today, WeatherType tomorrow), OnItemsChanged, OnStorageFull(storage),
+// GameEvents (static C# event'ler). Yayınlamak için: GameEvents.RaiseX(...)
+OnDayStarted(WeatherType today, WeatherType tomorrow), OnItemsChanged, OnStorageFull(StorageType),
 OnCoinsChanged(int), OnXPChanged(int cur, int req), OnLevelUp(int), OnFeatureUnlocked(FeatureId),
 OnReputationChanged(int), OnCustomerServed, OnCustomerLeft, OnOrderCompleted, OnToast(string)
+// OnXPChanged 2 parametre; level için OnLevelUp veya ProgressionManager.Instance.Level.
+// OrderSystem.OnOrdersChanged GameEvents'e taşınmaz, OrderSystem'de kalır.
 
 interface IInteractable { void OnPrimaryClick(); void OnHoverEnter(); void OnHoverExit(); string GetLabel(); }
 
 // Servisler
-Inventory.TryAdd(type, n) / TryRemove(type, n) / GetCount(type) / TakeSpoiled(n)
-Economy.TrySpend(n) / AddCoins(n)
-Progression.AddXP(n) / IsUnlocked(FeatureId)
+InventoryManager.TryAdd(type, n) / TryRemove(type, n) / GetCount(type) / TakeSpoiled(n)
+EconomyManager.TrySpend(n) / AddCoins(n)
+ProgressionManager.AddXP(n)
+UnlockManager.IsUnlocked(FeatureId)
 AudioManager.Play(SfxId)
 TimeManager.GameDeltaTime / SkipDay()
-GridManager.TryOccupy(cell, size) / CellToWorld(cell) / WorldToCell(pos)
+GridManager.TryOccupy(Vector2Int cell, Vector2Int size) / CellToWorld(cell) / WorldToCell(pos)
 
 // Kayıt: her yönetici kendi [Serializable] veri sınıfını tutar
 GameSaveData { FarmSaveData farm; EconomySaveData economy; SettingsSaveData settings; }
@@ -105,14 +111,14 @@ Ekibin yapması gerekenler:
 - Önemli sohbetleri PDF veya Markdown olarak dışa aktarıp `AI_Logs` klasörüne koyun.
 - Hoca gerekirse sözlü açıklama, taslaklar ve **sürüm geçmişi** isteyebilir. Küçük ve anlamlı commit'ler atın, commit mesajlarını açık yazın.
 
-## Olay yayıncıları (taslak: üçünüz onaylayana kadar geçici)
+## Olay yayıncıları
 
 Bu bölüm, hangi olayı kimin yayınladığını ve kimin dinlediğini gösterir. Plan dokümanındaki 3.1 maddesinden farklı olan kararlar burada yazılıdır.
 
 | Olay | Yayınlayan | Dinleyenler | Durum |
 |---|---|---|---|
 | `TimeManager.OnNewDay(int gün)` | TimeManager (1. Kişi) | WeatherSystem (1. Kişi) | Sadece TimeManager'ın kendi olayı. `GameEvents`'te değil, sözleşme değişikliği yok. |
-| `GameEvents.OnDayStarted(WeatherType today, WeatherType tomorrow)` | WeatherSystem (1. Kişi) | 2. Kişi (ekonomi, tazelik), 3. Kişi (HUD, hava panosu) | **Plan 3.1'den farklı.** Plan, TimeManager'ın yayınlamasını söylüyor. Bu karar üçünüzün onayını bekliyor. |
+| `GameEvents.OnDayStarted(WeatherType today, WeatherType tomorrow)` | WeatherSystem (1. Kişi) | 2. Kişi (ekonomi, tazelik), 3. Kişi (HUD, hava panosu) | **Plan 3.1'den farklı.** Plan, TimeManager'ın yayınlamasını söylüyor. 1. ve 2. Kişi onayladı, 3. Kişi'nin onayı PR'da bekleniyor. |
 
 ### Sıra (önemli)
 1. TimeManager gün değiştirir ve `OnNewDay` yayınlar.
@@ -121,9 +127,8 @@ Bu bölüm, hangi olayı kimin yayınladığını ve kimin dinlediğini gösteri
 
 Bu sıra bozulursa 2. ve 3. Kişi yanlış hava bilgisiyle çalışır. Olayları sadece bu sırayla yayınlayın.
 
-### Onaylandığında yapılacaklar
+### Yapılacak
 - Plan dokümanındaki 3.1 satırında "gün başında OnDayStarted yayını" ifadesi, yayıncı WeatherSystem olacak şekilde güncellenir.
-- Bu bölümdeki "Durum" sütunundaki "onay bekliyor" ifadesi kaldırılır.
 
 ## Claude için çalışma şekli
 - Bir seferde tek script yaz. Her script'ten sonra Unity'de Inspector'da neyin bağlanacağını ve sahnede neyin kurulacağını kısaca yaz.
