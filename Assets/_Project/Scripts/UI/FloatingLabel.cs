@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,8 @@ public class FloatingLabel
     private readonly TextMeshProUGUI text;
     private readonly RectTransform barFill; // süre çubuğu (yoksa null)
     private readonly float barWidth;
+    private readonly List<Image> icons = new List<Image>(); // satır başındaki ürün resimleri (gerekince oluşturulur)
+    private const float IconSize = 24f;
 
     public FloatingLabel(RectTransform layer, Vector2 size, float fontSize, bool withBar)
     {
@@ -43,6 +46,52 @@ public class FloatingLabel
     }
 
     public void SetText(string value) => text.text = value;
+
+    // Her satırın başına bir ürün resmi koyar (satır sırasıyla). Resim yoksa yazı ortada kalır.
+    // Örn. müşteri: [domates] "Domates x2"   tren: [buğday] "Buğday x6" / [mısır] "Mısır x4"
+    public void SetIcons(IList<Sprite> sprites)
+    {
+        int count = sprites != null ? sprites.Count : 0;
+
+        // Yeterli resim kutusu yoksa oluştur (bir kez oluşturulanlar tekrar kullanılır)
+        while (icons.Count < count)
+        {
+            Image icon = UIFactory.CreatePanel("Icon", root, Color.white);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            UIFactory.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(IconSize, IconSize));
+            icon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            icons.Add(icon);
+        }
+
+        // Satırlar kutunun ortasında; çubuk varsa yazı alanı biraz yukarıda (alt boşluk 12, üst 4)
+        float lineHeight = text.fontSize * 1.25f;
+        float centerY = barFill != null ? 4f : 0f;
+        bool anyIcon = false;
+        for (int i = 0; i < icons.Count; i++)
+        {
+            bool show = i < count && sprites[i] != null;
+            icons[i].gameObject.SetActive(show);
+            if (!show) continue;
+
+            anyIcon = true;
+            icons[i].sprite = sprites[i];
+            float y = centerY + ((count - 1) * 0.5f - i) * lineHeight;
+            icons[i].rectTransform.anchoredPosition = new Vector2(8f, y);
+        }
+
+        // Resim varsa yazı sola yaslanıp resimlerin hemen sağından başlar
+        // (Bu metod her karede çağrılıyor; yazı sadece değer gerçekten değişince yeniden çizilsin)
+        TextAlignmentOptions alignment = anyIcon ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
+        if (text.alignment != alignment) text.alignment = alignment;
+        float left = anyIcon ? 8f + IconSize + 6f : 8f;
+        if (!Mathf.Approximately(text.margin.x, left))
+        {
+            Vector4 margin = text.margin;
+            margin.x = left;
+            text.margin = margin;
+        }
+    }
 
     public void SetColor(Color color) => background.color = color;
 
