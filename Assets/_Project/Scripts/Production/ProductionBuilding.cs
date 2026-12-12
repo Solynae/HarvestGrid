@@ -28,7 +28,7 @@ public abstract class ProductionBuilding : MonoBehaviour, IInteractable
     protected abstract string InputText { get; }          // etiket için: "2 buğday"
     protected abstract bool TryTakeInput();               // girdiyi envanterden alır
     protected virtual SfxId ReadySound => SfxId.None;     // üretim bitince çalacak ses
-    protected virtual SfxId CollectSound => SfxId.Harvest; // ürün toplanınca çalacak ses (tarla hasadıyla aynı)
+    protected virtual SfxId CollectSound => SfxId.Notification; // ürün toplanınca çalacak kısa "pop" sesi
     protected virtual int XpOnStart => 0;                 // üretim başlatınca verilen XP
 
     // Girdi tek bir ürün türüyse (buğday, mısır) alt sınıf doldurur. Kompostta null kalır.
