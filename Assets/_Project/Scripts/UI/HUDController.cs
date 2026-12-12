@@ -38,6 +38,7 @@ public class HUDController : MonoBehaviour
     private float hotbarTimer;
     private const float XpBarWidth = 160f;
     private const float DayBarWidth = 220f;
+    private static readonly Color HoverTextColor = new Color(0.16f, 0.26f, 0.14f);
     private const float HoverPadding = 14f;    // etiket kutusunun iç kenar boşluğu
     private const float HoverIconSize = 28f;
 
@@ -184,6 +185,8 @@ public class HUDController : MonoBehaviour
         // Yazı sola yaslı: ikon varsa ikonun hemen bitişiğinden başlar
         float textStart = icon != null ? HoverPadding + HoverIconSize + 6f : HoverPadding;
         hoverText.text = label;
+        // Hırsızın üstüne gelince yazı kırmızı (diğerleri koyu yeşil)
+        hoverText.color = UIFactory.IsThiefText(label) ? UIFactory.AlertColor : HoverTextColor;
         hoverText.margin = new Vector4(textStart, 0f, 0f, 0f);
         float width = textStart + hoverText.GetPreferredValues(label).x + HoverPadding;
         hoverBox.rectTransform.sizeDelta = new Vector2(width, hoverBox.rectTransform.sizeDelta.y);
@@ -324,7 +327,7 @@ public class HUDController : MonoBehaviour
 
         hoverText = UIFactory.CreateText("Text", hoverBox.transform, "", 21f, TextAlignmentOptions.Left);
         hoverText.fontStyle = FontStyles.Bold;
-        hoverText.color = new Color(0.16f, 0.26f, 0.14f);
+        hoverText.color = HoverTextColor;
         hoverText.outlineWidth = 0f;   // açık zeminde kenar çizgisine gerek yok
         hoverText.textWrappingMode = TextWrappingModes.NoWrap;
         UIFactory.Stretch(hoverText.rectTransform);

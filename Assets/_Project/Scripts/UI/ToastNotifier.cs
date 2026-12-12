@@ -16,6 +16,7 @@ public class ToastNotifier : MonoBehaviour
     private Image box;
     private Image icon;   // mesajda geçen ürünün resmi (varsa)
     private const float Padding = 14f;
+    private static readonly Color NormalColor = new Color(0.18f, 0.3f, 0.18f, 0.85f);
     private const float IconSize = 28f;
     private float timeLeft;
     private string pendingMessage; // UI oluşmadan önce gelen mesaj kaybolmasın
@@ -26,7 +27,7 @@ public class ToastNotifier : MonoBehaviour
     private void Start()
     {
         // Küçük, tek parça, yarı saydam koyu yeşil kutu; genişliği mesaja göre ayarlanır (Show içinde)
-        box = UIFactory.CreatePanel("Toast", UIRoot.Instance.ToastLayer, new Color(0.18f, 0.3f, 0.18f, 0.85f));
+        box = UIFactory.CreatePanel("Toast", UIRoot.Instance.ToastLayer, NormalColor);
         UIFactory.Place(box.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 182f), new Vector2(300f, 40f));
         box.raycastTarget = false; // bildirim tıklamayı engellemesin
 
@@ -53,6 +54,9 @@ public class ToastNotifier : MonoBehaviour
             pendingMessage = message;
             return;
         }
+
+        // Hırsızla ilgili mesajlar kırmızı kutuda
+        box.color = UIFactory.IsThiefText(message) ? UIFactory.AlertColor : NormalColor;
 
         // Mesajda bir ürün adı geçiyorsa ("Depoda yeterli Domates yok") yanında o ürünün resmi
         Sprite sprite = UIFactory.FindItemIconIn(message);
