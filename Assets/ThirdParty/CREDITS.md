@@ -20,13 +20,13 @@ Dosyalar kısaltıldı (başından ve sonundan kırpıldı, sonuna kısılma ekl
 - `hasan_laugh.wav` — "Santa Claus Laugh" by Universfield (https://pixabay.com/sound-effects/people-santa-claus-laugh-252035/) — License: Pixabay Content License (ücretsiz kullanım, atıf zorunlu değil) — Sondaki sessizlik kırpıldı, ses seviyesi yükseltildi (Claude Code ile yazılan bir ffmpeg komutuyla).
 - `sfx_crowd.wav` — "Mumbling crowd - people talking background sound" (#746444) by imagefilm berlin (https://freesound.org/s/746444/) — License: CC BY 4.0 — Ses seviyesi yükseltildi (Claude Code ile yazılan bir ffmpeg komutuyla).
 
-### Müzik (`Assets/_Project/Audio/Music/`)
+### P2 Müzik (`Assets/_Project/Audio/Music/`)
 - `music_farm.mp3` — "Farm Music" by migfus20 (https://opengameart.org/content/farm-music) — License: OGA-BY 4.0 (yazarın adının belirtilmesi gerekir)
 
 ### P2 Modeller (`Assets/_Project/Art/Models/`)
 AI ile üretildi: referans görseller ChatGPT (OpenAI) ile çizildi, 3D modeller Tencent Hunyuan 3D ile görselden üretildi (OBJ + PBR doku). Dokular 4096'dan 1024'e küçültüldü, metallic/roughness haritaları kullanılmadı.
 Lisans: Tencent Hunyuan 3D Community License (AB, Birleşik Krallık ve Güney Kore'de geçerli değil). AI kullanımı raporda Bölüm 4.7 ve Ek E'de beyan edildi.
-- `Villagers/Villager1-3` — köylü müşteriler
+- `Villagers/Villager1-3` — köylü müşteriler. Tezgâha gelen köylülerin animasyonlu halleri (`Villagers/Animated/*.fbx`: yürüme, bekleme, mutlu, kızgın) için iskelet ve animasyonlar Adobe Mixamo (https://www.mixamo.com) ile eklendi; Mixamo animasyonları oyunlarda ücretsiz kullanılabilir.
 - `Stand` — pazar tezgâhı
 - `Train/Empty`, `Train/Full` — boş ve dolu vagonlu tren
 - `Station` — tren istasyonu platformu
